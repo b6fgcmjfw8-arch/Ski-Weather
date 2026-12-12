@@ -1,4 +1,4 @@
-import { columns, lines, hideTip } from "./charts.js";
+import { columns, lines, hideTip } from "./charts.js?v=__V__";
 
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
@@ -267,16 +267,12 @@ function renderWind() {
 
 function renderAll() {
   hideTip();
-  renderHeader();
-  renderRecent();
-  renderDays();
-  renderDetail();
-  renderSnowTotals();
-  renderPlume(renderTiming());
-  renderTemp();
-  renderStorms();
-  renderFzl();
-  renderWind();
+  // Each card renders on its own: one failure must not blank the rest of the page.
+  const steps = [renderHeader, renderRecent, renderDays, renderDetail, renderSnowTotals,
+    () => renderPlume(renderTiming()), renderTemp, renderStorms, renderFzl, renderWind];
+  for (const fn of steps) {
+    try { fn(); } catch (e) { console.error(`${fn.name || "render"} failed`, e); }
+  }
 }
 
 async function getJSON(url) {

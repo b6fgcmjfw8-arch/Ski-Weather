@@ -80,6 +80,10 @@ jobs:
             history/
           retention-days: 3
 
+      - name: Stamp asset versions (cache busting)
+        if: github.ref == 'refs/heads/main'
+        run: sed -i "s/__V__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g" site/index.html site/app.js
+
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
