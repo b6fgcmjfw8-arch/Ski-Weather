@@ -85,7 +85,7 @@ function feelsLine(P) {
 
 function detailHTML(d) {
   const R = d.rating, C = d.confidence;
-  const W = R.weights || { fresh: 30, wind: 20, vis: 25, temp: 13, surface: 12 };
+  const W = R.weights || { fresh: 30, wind: 20, vis: 20, temp: 20, surface: 10 };
   const parts = [["Fresh snow", R.parts.fresh, W.fresh], ["Visibility", R.parts.vis, W.vis], ["Wind", R.parts.wind, W.wind], ["Temperature", R.parts.temp, W.temp], ["Surface", R.parts.surface, W.surface]];
   return `<div class="ddetail">
     ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}

@@ -69,8 +69,8 @@ LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
 EXTREME_WIND = 100           # informational only: lifts may hold
 RAIN_CAP = 30
-# Points per part. Flat light is the biggest penalty: Sunshine is high, open alpine.
-WEIGHTS = {"fresh": 30, "wind": 20, "vis": 25, "temp": 13, "surface": 12}
+# Points per part. Temperature, visibility and wind weigh the same (owner preference).
+WEIGHTS = {"fresh": 30, "wind": 20, "vis": 20, "temp": 20, "surface": 10}
 
 
 def _wmean(pairs):

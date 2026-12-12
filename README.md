@@ -22,10 +22,10 @@ score of which models are most accurate for this hill.
   - The output is a weighted median, a p10–p90 range, chances of 5+ and 15+ cm,
     and a confidence level.
 - **Day rating (0–100):** fresh snow 30 (last 4 days fading, plus snow
-  during the day, reduced by wind), visibility 25 (flat light is the biggest
-  penalty), wind comfort 20 (steep curve), feels-like temperature 13, and snow
-  surface 12 (crust, corn, slush, rain). Rain caps the day at 30. Epic 88+,
-  Great 78+, Good 62+, Fair 45+. Details in `docs/DESIGN.md`.
+  during the day, reduced by wind); visibility, wind comfort and feels-like
+  temperature 20 each; snow surface 10 (crust, corn, slush, rain). Rain caps
+  the day at 30. Epic 88+, Great 78+, Good 62+, Fair 45+. Details in
+  `docs/DESIGN.md`.
 - **Observations:**
   - Alberta Environment snow pillow 05BB803 at the Village (water equivalent).
   - The Sunshine snow report and the resort forecaster's text.
