@@ -245,6 +245,9 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
             for var in blend.HOURLY_VARS:
                 pairs = [(det[m][p][var][i], w) for m, w in dw.items()]
                 v = wmean(pairs)
+                if v is None and var in ("w700", "cloud_low", "vis"):
+                    # Not in ensembles: keep using the long-range deterministic models
+                    v = wmean([(det[m][p][var][i], w) for m, w in det_w("mid").items()])
                 if v is None and var not in ("cloud_low", "vis", "rh", "w700"):
                     # fall back to ensemble mean
                     ep = []
