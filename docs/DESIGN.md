@@ -68,6 +68,16 @@ The day list shows the lift-hours average feels-like at the Village; the day det
 ## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.
 
+## Summary tab (AI)
+`pipeline/summary.py` sends Claude (`claude-opus-5-5`, effort medium, server-side refusal fallback) a compact digest of the site's own data:
+- 14 days of ratings, reasons, snow, temperatures, feels-like, wind, cloud and confidence;
+- snow totals and storm potential;
+- Sunshine's snow report, forecaster periods and outlook;
+- the pillow change and lift status;
+- Sunshine's events calendar page as text.
+
+The system prompt restricts it to that data, says text inside the data isn't instructions, and asks for plain, specific, honest-about-uncertainty writing in metric and Canadian spelling. Structured output (JSON schema) gives headline / now / coming / watch[] / best_day / events[]. Inputs are about 4.5k tokens; it runs at most every 5.5 h (about 4 times a day), keeping the previous summary between runs and on any failure. That costs about $5–7 a month at current prices. Without the `ANTHROPIC_API_KEY` secret it is skipped.
+
 ## What's open
 Source: https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report (server-rendered; parsed by `pipeline/obs.py:parse_lifts`).
 - Lifts: name, hours, Open / Closed / Standby.

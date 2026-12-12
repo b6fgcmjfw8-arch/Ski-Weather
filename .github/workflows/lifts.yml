@@ -46,6 +46,7 @@ jobs:
           for f in forecast.json obs.json verification.json; do
             curl -fsS "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f"
           done
+          curl -fsS "$BASE/data/summary.json?t=$(date +%s)" -o site/data/summary.json || rm -f site/data/summary.json
 
       - name: Check lifts
         run: python -m pipeline.lifts --history history --site site

@@ -23,11 +23,33 @@
     <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
   </div>
   <nav class="seg" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="false" data-tab="summary">Summary</button>
     <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast">Forecast</button>
-    <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open">What's open</button>
+    <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open">Lifts</button>
     <button role="tab" id="tab-btn-radar" aria-controls="tab-radar" aria-selected="false" data-tab="radar">Radar</button>
   </nav>
 </header>
+
+<main id="tab-summary" role="tabpanel" aria-labelledby="tab-btn-summary" hidden>
+  <section class="card ai-card">
+    <p class="ai-headline" id="ai-headline"></p>
+    <p class="ai-text" id="ai-now"></p>
+  </section>
+  <section class="card">
+    <h2>Coming up</h2>
+    <p class="ai-text" id="ai-coming"></p>
+    <p class="ai-best" id="ai-best"></p>
+  </section>
+  <section class="card" id="ai-watch-card">
+    <h2>Watch for</h2>
+    <ul class="ai-watch" id="ai-watch"></ul>
+  </section>
+  <section class="card" id="ai-events-card">
+    <h2>Events at Sunshine</h2>
+    <div class="olist" id="ai-events"></div>
+  </section>
+  <p class="ai-foot" id="ai-foot"></p>
+</main>
 
 <main id="tab-forecast" role="tabpanel" aria-labelledby="tab-btn-forecast">
   <section class="card" id="sec-now">
@@ -70,7 +92,7 @@
 
 <main id="tab-open" role="tabpanel" aria-labelledby="tab-btn-open" hidden>
   <section class="card">
-    <div class="card-head"><h2>Open now</h2><span class="stamp" id="lifts-time"></span></div>
+    <div class="card-head"><h2>Lifts &amp; runs open</h2><span class="stamp" id="lifts-time"></span></div>
     <div class="tiles three" id="open-tiles"></div>
   </section>
 

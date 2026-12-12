@@ -3,7 +3,7 @@ import { columns, lines, hideTip } from "./charts.js?v=__V__";
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS, LIFTS;
+let F, OBS, LIFTS, SUM;
 
 const SKY = { sun: "☀️", partly: "⛅", cloud: "☁️", fog: "🌫️", snow: "🌨️", "snow-heavy": "❄️", rain: "🌧️", mix: "🌨️", unknown: "·" };
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -325,11 +325,39 @@ async function openMapTab() {
   mapMod.openMap({ lat: p.lat, lon: p.lon });
 }
 
+// ---------------------------------------------------------------- summary (AI)
+function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function renderSummary() {
+  if (!SUM) {
+    $("#ai-headline").textContent = "Summary not available yet.";
+    $("#ai-now").textContent = "It's written automatically a few times a day.";
+    for (const id of ["#ai-coming", "#ai-best", "#ai-foot"]) $(id).textContent = "";
+    $("#ai-watch-card").hidden = $("#ai-events-card").hidden = true;
+    return;
+  }
+  $("#ai-headline").textContent = SUM.headline || "";
+  $("#ai-now").textContent = SUM.now || "";
+  $("#ai-coming").textContent = SUM.coming || "";
+  $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day:</b> ${esc(SUM.best_day)}` : "";
+  const w = SUM.watch || [];
+  $("#ai-watch-card").hidden = !w.length;
+  $("#ai-watch").innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join("");
+  const ev = SUM.events || [];
+  $("#ai-events-card").hidden = !ev.length;
+  $("#ai-events").innerHTML = ev.map((e) => {
+    const ok = /^\d{4}-\d{2}-\d{2}/.test(e.date || "");
+    return `<div class="ev"><div class="d">${ok ? dayShort(e.date) : ""}<small>${ok ? dateShort(e.date) : esc(e.date)}</small></div>
+      <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
+  }).join("");
+  $("#ai-foot").textContent = `Written by Claude from this site's forecast, Sunshine's report and events calendar · ${stampFor(SUM.generated_local)}`;
+}
+
 // ---------------------------------------------------------------- tabs
-const TABS = ["forecast", "open", "radar"];
+const TABS = ["summary", "forecast", "open", "radar"];
 function showTab(name) {
   if (name === "map") name = "radar";   // old links
-  const t = TABS.includes(name) ? name : "forecast";
+  if (name === "lifts") name = "open";
+  const t = TABS.includes(name) ? name : (SUM ? "summary" : "forecast");
   document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   for (const x of TABS) $(`#tab-${x}`).hidden = t !== x;
   hideTip();
@@ -391,9 +419,11 @@ async function main() {
   OBS = await getJSON("data/obs.json").catch(() => null);
   try { renderHeader(); } catch (e) { console.error(e); }
   document.querySelectorAll("nav.seg button").forEach((b) => b.addEventListener("click", () => {
-    history.replaceState(null, "", b.dataset.tab === "forecast" ? "#" : `#${b.dataset.tab}`);
+    history.replaceState(null, "", `#${b.dataset.tab === "open" ? "lifts" : b.dataset.tab}`);
     showTab(b.dataset.tab);
   }));
+  SUM = await getJSON("data/summary.json").catch(() => null);
+  try { renderSummary(); } catch (e) { console.error("renderSummary failed", e); }
   showTab(location.hash.slice(1));
   LIFTS = await getJSON("data/lifts.json").catch(() => null);
   try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
