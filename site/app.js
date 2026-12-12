@@ -81,6 +81,7 @@ function detailHTML(d) {
   const parts = [["Fresh snow", R.parts.fresh, 35], ["Wind", R.parts.wind, 20], ["Visibility", R.parts.vis, 15], ["Temperature", R.parts.temp, 15], ["Surface", R.parts.surface, 15]];
   return `<div class="ddetail">
     ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}
+    ${d.points[ELEV].wind_lift != null ? `<div class="conf-line">Village: wind ~${d.points[ELEV].wind_lift} km/h, feels like ${deg(d.points[ELEV].feels_min)} at the coldest</div>` : ""}
     <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
     <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>
   </div>`;
@@ -109,7 +110,7 @@ function renderDays() {
       <div class="sk" aria-hidden="true">${SKY[d.sky] || ""}</div>
       <div class="sc"><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${pg}</div>
       <div class="sn"><div>${snowTxt}${hold}</div>${chip}</div>
-      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span></div>
+      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span>${P.feels_min != null ? `<small class="fl">feels ${deg(P.feels_min)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
   }).join("");
 
@@ -207,13 +208,22 @@ function renderTemp() {
   const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
   const ts = T.slice(i0, i1);
   const vals = H.temp.slice(i0, i1);
+  const feels = (H.feels || []).slice(i0, i1);
+  const wind = (H.wind_est || H.wind).slice(i0, i1);
+  const series = [{ values: vals, color: "var(--series-2)", name: "Temperature" }];
+  if (feels.length) series.push({ values: feels, color: "var(--series-1)", name: "Feels like" });
   lines($("#chart-temp"), {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
-    series: [{ values: vals, color: "var(--series-2)", name: "Village" }],
-    refs: [{ y: 0, label: "0°C" }], height: 190,
+    series, refs: [{ y: 0, label: "0°C" }], height: 200,
     yFmt: (v) => `${v}°`,
-    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br><b>${deg(vals[i])}</b> at the Village`,
+    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b>` +
+      `<div class="row"><span class="sw" style="background:var(--series-2)"></span>Temperature <b>${deg(vals[i])}</b></div>` +
+      (feels.length ? `<div class="row"><span class="sw" style="background:var(--series-1)"></span>Feels like <b>${deg(feels[i])}</b></div><div>Wind ~${r0(wind[i])} km/h</div>` : ""),
   });
+  const leg = document.createElement("div");
+  leg.className = "legend";
+  leg.innerHTML = series.map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
+  $("#chart-temp").appendChild(leg);
 }
 
 function hourlyAxis() {

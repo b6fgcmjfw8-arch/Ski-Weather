@@ -308,6 +308,18 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                         H[var][i] = target / len(idxs)
         hourly[p] = H
 
+    # Estimated wind and feels-like (wind chill) at each point -------------------
+    # Model 10 m winds are smoothed over the terrain and run light; part of the
+    # free-air (700 hPa) wind mixes down. Rough exposure factors, to be tuned:
+    # base (treed valley) 0.2, Village (partly sheltered bowl) 0.3, summit (ridge) 0.6.
+    EXPOSURE = {"base": 0.2, "mid": 0.3, "summit": 0.6}
+    for p in pts:
+        H = hourly[p]
+        k = EXPOSURE.get(p, 0.3)
+        w700 = hourly["summit"]["w700"] if "summit" in hourly else H["w700"]
+        H["wind_est"] = [None if w is None and r is None else max(w or 0, k * (r or 0)) for w, r in zip(H["wind"], w700)]
+        H["feels"] = [physics.wind_chill(t, w) if t is not None else None for t, w in zip(H["temp"], H["wind_est"])]
+
     # Surface state (melt-freeze crust tracking) per point ------------------
     surface = {p: score.track_surface({**hourly[p], "_times": times}) for p in pts}
 
@@ -366,6 +378,10 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
             entry["points"][p] = {
                 "snow": dist, "tmax": r1(max(temps)), "tmin": r1(min(temps)),
                 "t_lift": r1(sum(lt) / len(lt)) if lt else None,
+                "feels_min": r0(min(x for x in (H["feels"][i] for i in lift) if x is not None))
+                if any(H["feels"][i] is not None for i in lift) else None,
+                "wind_lift": r0(sum(x for x in (H["wind_est"][i] for i in lift) if x is not None) /
+                                max(1, sum(1 for i in lift if H["wind_est"][i] is not None))),
                 "gust_max": r0(max(lg)) if lg else None,
                 "ridge_max": r0(max(lr)) if lr else None,
                 "wind_mean": r0(sum(lw) / len(lw)) if lw else None,
@@ -396,7 +412,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
     storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of, lo=1, hi=14)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
-    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700") else r0(v) for v in arr]
+    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700", "wind_est") else r0(v) for v in arr]
                       for k, arr in hourly[p].items()} for p in pts}
 
     # Per-model hourly at headline point (temp, snow, gust) for comparison charts

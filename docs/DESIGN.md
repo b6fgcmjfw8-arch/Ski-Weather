@@ -53,6 +53,9 @@ Whole-day scenarios: every deterministic run and ensemble member (weighted like 
 
 Sanity checks (synthetic days): bluebird 25 cm overnight → 96 Epic; same but overcast → 91; 25 cm with 70 km/h wind → 70; snowing 15 cm all day → 68; dry sunny −8 calm → 65; sunny −25 calm → 53; −15 with 45 km/h → 53; spring corn → 76; slush → 49; rain → 30.
 
+## Village wind and feels-like
+Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind at each point = max(model 10 m wind, k × 700 hPa wind) with exposure k = 0.2 base, 0.3 Village (partly sheltered bowl), 0.6 summit. These are judgement calls to tune if a Village anemometer feed turns up. Feels-like = Environment Canada wind chill from that point's temperature and estimated wind. The day list shows the coldest feels-like at the Village during lift hours. The rating's temperature part still uses upper-mountain exposure (summit wind), since that's what you feel on the lifts.
+
 ## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.
 

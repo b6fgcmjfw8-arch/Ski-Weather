@@ -219,3 +219,5 @@ table.score th { color: var(--text-secondary); font-weight: 500; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
 .card-head h2 { margin: 0; }
 .stamp { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+
+.drow .tt .fl { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
