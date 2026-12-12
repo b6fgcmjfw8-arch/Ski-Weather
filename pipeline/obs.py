@@ -142,3 +142,53 @@ def swe_at(sw, ts, window_h=1):
     t0 = dt.datetime.fromisoformat(ts)
     vals = [v for t, v in sw if abs((dt.datetime.fromisoformat(t) - t0).total_seconds()) <= window_h * 3600]
     return statistics.median(vals) if vals else None
+
+
+# ------------------------------------------------------------------ lifts & trails
+
+LIFTS_URL = "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report"
+
+
+def _hidden(block, cls):
+    m = re.search(cls + r'[^>]*>\s*<span class="visually-hidden">\s*([^<]+?)\s*</span>', block)
+    return html.unescape(m.group(1).strip()) if m else None
+
+
+def _title(block):
+    """Name = first text run inside the title div, after an optional difficulty icon."""
+    m = re.search(r'class="h4 m-0 title">\s*(?:<div class="f-icon icon-level.*?</div>)?\s*([^<]+)', block, re.S)
+    return html.unescape(re.sub(r"\s+", " ", m.group(1))).strip() if m else None
+
+
+def parse_lifts(page):
+    """Sunshine's Lifts & Trails Report (server-rendered Drupal)."""
+    out = {"source": LIFTS_URL, "lifts": [], "areas": []}
+    lifts_part = page.split('class="row trails"')[0]
+    trails_part = page.split('class="row trails"')[1] if 'class="row trails"' in page else ""
+    for blk in re.split(r'(?=<div data-history-node-id="\d+" class="node node--type-lift)', lifts_part)[1:]:
+        name = _title(blk)
+        hours = re.search(r'class="t-micetype[^"]*hours">\s*([^<]+?)\s*</div>', blk)
+        out["lifts"].append({"name": name, "hours": hours.group(1).strip() if hours else None,
+                             "status": _hidden(blk, "icon-status")})
+    for sec in re.split(r"(?=<details>)", trails_part)[1:]:
+        sm = re.search(r"<summary[^>]*>(.*?)</summary>", sec, re.S)
+        area = html.unescape(re.sub(r"<[^>]+>", "", sm.group(1))).strip() if sm else "Other"
+        trails = []
+        for blk in re.split(r'(?=<div data-history-node-id="\d+" class="node node--type-trail)', sec)[1:]:
+            trails.append({"name": _title(blk), "level": _hidden(blk, "icon-level"),
+                           "groomed": _hidden(blk, "icon-condition") == "Groomed",
+                           "status": _hidden(blk, "icon-status")})
+        if trails:
+            out["areas"].append({"name": area, "trails": trails})
+    lifts, trails = out["lifts"], [t for a in out["areas"] for t in a["trails"]]
+    out["summary"] = {
+        "lifts_open": sum(1 for x in lifts if x["status"] == "Open"), "lifts_total": len(lifts),
+        "trails_open": sum(1 for t in trails if t["status"] == "Open"), "trails_total": len(trails),
+        "groomed": sum(1 for t in trails if t["groomed"] and t["status"] == "Open"),
+    }
+    return out
+
+
+def fetch_lifts():
+    import time
+    return parse_lifts(_get(f"{LIFTS_URL}?t={int(time.time())}"))  # bypass their CDN cache

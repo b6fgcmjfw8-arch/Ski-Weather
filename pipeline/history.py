@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-from . import obs
+from . import lifts, obs
 
 BUCKETS = [("1 day", 1, 1), ("2–3 days", 2, 3), ("4–6 days", 4, 6), ("7–10 days", 7, 10), ("11–15 days", 11, 15)]
 
@@ -233,6 +233,7 @@ def main():
     saved = archive_run(hist, site)
     print(f"archived: {saved}", file=sys.stderr)
     o, resort_db, pillow_db = update_obs(hist)
+    lifts.update(hist, site)
     print(f"obs errors: {o['errors']}", file=sys.stderr)
     truth = truth_by_date(resort_db, pillow_db)
     v = verify(hist, truth)

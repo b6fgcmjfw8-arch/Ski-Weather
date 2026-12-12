@@ -28,6 +28,12 @@ score of which models are most accurate for this hill.
 - **Observations:**
   - Alberta Environment snow pillow 05BB803 at the Village (water equivalent).
   - The Sunshine snow report and the resort forecaster's text.
+- **What's open tab:** lifts (hours and status) and runs (difficulty, groomed,
+  open or closed) by area, from Sunshine's Lifts & Trails Report. Re-checked
+  every 30 minutes, 8 am to 5:30 pm, by `.github/workflows/lifts.yml`. That job
+  only reads the lifts page, not the weather models. Snapshots are saved on the
+  `data` branch under `obs/lifts/` so wind-hold thresholds can be checked
+  against what actually happened.
 - **Verification:** every run is archived on the `data` branch and scored
   against the snow pillow (mm of water) and the resort's 24 h report (cm),
   by forecast lead time.

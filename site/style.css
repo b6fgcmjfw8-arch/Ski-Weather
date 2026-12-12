@@ -221,3 +221,33 @@ table.score th { color: var(--text-secondary); font-weight: 500; }
 .stamp { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
 
 .drow .tt .fl { display: block; font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+/* What's open */
+.tiles.three { grid-template-columns: repeat(3, 1fr); }
+.tile .val .of { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+.olist .orow { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--grid); }
+.olist .orow.closed .nm { color: var(--text-secondary); }
+.olist .nm { font-weight: 600; }
+.olist .hrs { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; white-space: nowrap; min-width: 64px; justify-content: flex-end; }
+.st .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.st.open .dot { background: var(--good); }
+.st.closed .dot { background: var(--axis); }
+.st.standby .dot { background: var(--warning); }
+details.area { border-top: 1px solid var(--grid); }
+details.area > summary { list-style: none; cursor: pointer; padding: 11px 0; display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
+details.area > summary::-webkit-details-marker { display: none; }
+details.area > summary .cnt { font-weight: 500; color: var(--text-secondary); font-size: 14px; }
+details.area > summary .cnt::after { content: " ›"; display: inline-block; transition: transform .15s; }
+details.area[open] > summary .cnt::after { transform: rotate(90deg); }
+.run { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); font-size: 14px; }
+.run.closed { color: var(--text-secondary); }
+.run .grm { font-size: 11px; color: var(--text-secondary); }
+.lvl { display: inline-block; width: 14px; height: 14px; }
+.lvl.green { background: #0aac23; border-radius: 50%; }
+.lvl.blue { background: #257de0; border-radius: 2px; }
+.lvl.black, .lvl.dbl { background: var(--text-primary); transform: rotate(45deg) scale(0.8); border-radius: 1px; }
+.lvl.dbl { box-shadow: 9px -9px 0 var(--text-primary); transform: rotate(45deg) scale(0.62); }
+.run.closed .lvl { opacity: 0.45; }
+.shown-closed { font-size: 13px; color: var(--text-secondary); padding: 6px 0 10px; }
+.toggle-closed { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; padding: 4px 0 10px; cursor: pointer; }

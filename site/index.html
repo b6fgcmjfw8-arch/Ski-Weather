@@ -22,9 +22,13 @@
     </div>
     <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
   </div>
+  <nav class="seg" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast">Forecast</button>
+    <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open">What's open</button>
+  </nav>
 </header>
 
-<main>
+<main id="tab-forecast" role="tabpanel" aria-labelledby="tab-btn-forecast">
   <section class="card" id="sec-now">
     <div class="card-head"><h2>Snow report</h2><span class="stamp" id="report-time"></span></div>
     <div class="tiles" id="recent-tiles"></div>
@@ -60,6 +64,23 @@
   <section class="card">
     <h2>Wind at the summit</h2>
     <div class="chart" id="chart-wind"></div>
+  </section>
+</main>
+
+<main id="tab-open" role="tabpanel" aria-labelledby="tab-btn-open" hidden>
+  <section class="card">
+    <div class="card-head"><h2>Open now</h2><span class="stamp" id="lifts-time"></span></div>
+    <div class="tiles three" id="open-tiles"></div>
+  </section>
+
+  <section class="card">
+    <h2>Lifts</h2>
+    <div class="olist" id="lift-list"></div>
+  </section>
+
+  <section class="card">
+    <h2>Runs</h2>
+    <div id="run-areas"></div>
   </section>
 </main>
 <div class="tip" id="tip" role="tooltip" hidden></div>

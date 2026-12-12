@@ -68,6 +68,15 @@ The day list shows the lift-hours average feels-like at the Village; the day det
 ## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.
 
+## What's open
+Source: https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report (server-rendered; parsed by `pipeline/obs.py:parse_lifts`).
+- Lifts: name, hours, Open / Closed / Standby.
+- Runs: grouped by area (Goat's Eye, Lookout, Standish), with difficulty, a groomed flag, and status.
+- Timestamp: the page shows none, so the site shows when it was checked.
+- Fetching: a cache-busting query avoids their CDN copy (max-age 86400).
+- Schedule: a light 30-minute workflow during operating hours re-reads only this page and redeploys, reusing the live forecast data.
+- History: snapshots are saved under `obs/lifts/YYYY-MM-DD.json`, to calibrate wind-hold thresholds later.
+
 ## Verification
 - **Truth**, per 24 h window ending 06:00 local:
   - Snow pillow SWE change, as objective water equivalent.

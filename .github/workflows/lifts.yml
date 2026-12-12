@@ -1,0 +1,80 @@
+name: Update lifts
+
+# Lift and run status changes through the day (wind holds, openings), so it's
+# re-checked every 30 minutes during operating hours, 08:00-17:30 Banff time
+# (UTC-6). Only Sunshine's lifts page is read; weather models are not fetched,
+# so this doesn't use the forecast API quota.
+on:
+  schedule:
+    - cron: '*/30 14-23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-forecast-refs/heads/main   # same group as the forecast job: never overlap
+  cancel-in-progress: false
+
+jobs:
+  lifts:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch history (data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data:refs/remotes/origin/data
+            git worktree add -B data history origin/data
+          else
+            git worktree add --orphan -b data history
+          fi
+
+      - name: Pull the live forecast data (unchanged)
+        run: |
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          mkdir -p site/data
+          for f in forecast.json obs.json verification.json; do
+            curl -fsS "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f"
+          done
+
+      - name: Check lifts
+        run: python -m pipeline.lifts --history history --site site
+
+      - name: Commit lift history
+        run: |
+          cd history
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "lifts: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
+          for i in 1 2 3; do git push -q origin data && break; sleep 5; git pull -q --rebase origin data || true; done
+
+      - name: Stamp asset versions
+        run: |
+          V="${GITHUB_SHA::7}"
+          sed -i "s/__V__/$V/g" site/index.html site/app.js
+          echo "$V" > site/version.txt
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: lifts
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

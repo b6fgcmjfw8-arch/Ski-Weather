@@ -3,7 +3,7 @@ import { columns, lines, hideTip } from "./charts.js?v=__V__";
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS;
+let F, OBS, LIFTS;
 
 const SKY = { sun: "☀️", partly: "⛅", cloud: "☁️", fog: "🌫️", snow: "🌨️", "snow-heavy": "❄️", rain: "🌧️", mix: "🌨️", unknown: "·" };
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -265,6 +265,67 @@ function renderWind() {
   $("#chart-wind").appendChild(leg);
 }
 
+// ---------------------------------------------------------------- what's open
+const LEVEL = { "Easiest": ["green", "Easiest"], "More Difficult": ["blue", "More difficult"], "Most Difficult": ["black", "Most difficult"], "Experts Only": ["dbl", "Experts only"] };
+const LEVEL_ORDER = ["Easiest", "More Difficult", "Most Difficult", "Experts Only"];
+const statusChip = (st) => {
+  const k = (st || "").toLowerCase();
+  return `<span class="st ${k}"><span class="dot"></span>${st || "–"}</span>`;
+};
+function shortLift(n) {
+  return n.replace(/ (Luxury )?(Express |Fixed Grip )?(Quad|Six Pack|Conveyor)$/i, (m) => (/Conveyor/i.test(m) ? " (carpet)" : ""));
+}
+function stampFor(iso) {
+  if (!iso) return "";
+  const today = (F && F.generated_local ? F.generated_local : iso).slice(0, 10);
+  const when = iso.slice(0, 10) === today ? "" : `${dayShort(iso)} `;
+  const hh = hourOf(iso), mm = iso.slice(14, 16);
+  return `${when}${hh % 12 || 12}:${mm} ${hh < 12 ? "am" : "pm"}`;
+}
+
+function renderOpen() {
+  const L = LIFTS;
+  if (!L) { $("#open-tiles").innerHTML = `<p class="note">Lift status not available yet.</p>`; return; }
+  const S = L.summary;
+  $("#lifts-time").textContent = `Sunshine · checked ${stampFor(L.checked_local)}`;
+  const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div></div>`;
+  $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null);
+
+  const lifts = [...L.lifts].sort((a, b) => (a.status === "Open" ? 0 : 1) - (b.status === "Open" ? 0 : 1) || a.name.localeCompare(b.name));
+  $("#lift-list").innerHTML = lifts.map((x) => `<div class="orow ${(x.status || "").toLowerCase()}">
+      <div class="nm">${shortLift(x.name)}</div><div class="hrs">${x.hours || ""}</div>${statusChip(x.status)}</div>`).join("");
+
+  $("#run-areas").innerHTML = L.areas.map((a, k) => {
+    const open = a.trails.filter((t) => t.status === "Open");
+    const closed = a.trails.filter((t) => t.status !== "Open");
+    const byLevel = (x, y) => LEVEL_ORDER.indexOf(x.level) - LEVEL_ORDER.indexOf(y.level) || x.name.localeCompare(y.name);
+    const row = (t) => {
+      const [cls, lbl] = LEVEL[t.level] || ["", t.level || ""];
+      return `<div class="run ${t.status === "Open" ? "" : "closed"}"><span class="lvl ${cls}" title="${lbl}" aria-label="${lbl}"></span>
+        <span>${t.name}</span><span class="grm">${t.groomed ? "Groomed" : ""}</span>${t.status === "Open" ? "<span></span>" : statusChip(t.status)}</div>`;
+    };
+    return `<details class="area" ${k === 0 ? "" : ""}><summary><span>${a.name}</span><span class="cnt">${open.length} of ${a.trails.length} open</span></summary>
+      ${open.sort(byLevel).map(row).join("")}
+      ${closed.length ? `<button class="toggle-closed" data-k="${k}">Show ${closed.length} closed</button><div class="closed-list" id="closed-${k}" hidden>${closed.sort(byLevel).map(row).join("")}</div>` : ""}
+    </details>`;
+  }).join("");
+  $("#run-areas").querySelectorAll(".toggle-closed").forEach((b) => b.addEventListener("click", () => {
+    const el = document.getElementById(`closed-${b.dataset.k}`);
+    el.hidden = !el.hidden;
+    b.textContent = el.hidden ? `Show ${el.children.length} closed` : "Hide closed";
+  }));
+}
+
+// ---------------------------------------------------------------- tabs
+function showTab(name) {
+  const t = name === "open" ? "open" : "forecast";
+  document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  $("#tab-forecast").hidden = t !== "forecast";
+  $("#tab-open").hidden = t !== "open";
+  hideTip();
+  if (t === "forecast" && F) renderAll();   // charts need a visible container to size
+}
+
 function renderAll() {
   hideTip();
   // Each card renders on its own: one failure must not blank the rest of the page.
@@ -316,9 +377,15 @@ async function main() {
     return;
   }
   OBS = await getJSON("data/obs.json").catch(() => null);
-  renderAll();
+  document.querySelectorAll("nav.seg button").forEach((b) => b.addEventListener("click", () => {
+    history.replaceState(null, "", b.dataset.tab === "open" ? "#open" : "#");
+    showTab(b.dataset.tab);
+  }));
+  showTab(location.hash === "#open" ? "open" : "forecast");
+  LIFTS = await getJSON("data/lifts.json").catch(() => null);
+  try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
   let w = window.innerWidth;
-  window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; renderAll(); } });
+  window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; if (!$("#tab-forecast").hidden) renderAll(); } });
 }
 
 main();
