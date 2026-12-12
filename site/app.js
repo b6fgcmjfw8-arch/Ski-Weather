@@ -51,7 +51,9 @@ function renderHeader() {
   const okModels = F.models.filter((m) => m.ok).length;
   const okEns = F.ensembles.filter((m) => m.ok);
   const members = okEns.reduce((a, m) => a + (m.members || 0), 0);
-  $("#updated").textContent = `Updated ${dayShort(g)} ${fmtHour(hourOf(g))} · ${okModels} models + ${okEns.length} ensembles (${members} runs)`;
+  const nStale = [...F.models, ...F.ensembles].filter((m) => m.ok && m.stale).length;
+  $("#updated").textContent = `Updated ${dayShort(g)} ${fmtHour(hourOf(g))} · ${okModels} models + ${okEns.length} ensembles (${members} runs)` +
+    (nStale ? ` · ${nStale} from an earlier run` : "");
   const seg = $("#elev-seg");
   seg.innerHTML = F.resort.points.map((p) => `<button role="tab" data-k="${p.key}" aria-selected="${p.key === state.elev}">${p.short}<small>${p.elev.toLocaleString()} m</small></button>`).join("");
   seg.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
@@ -317,10 +319,11 @@ function renderHeat() {
   let h = `<table class="heat"><thead><tr><th class="m"></th>${days.map((d) => `<th>${d.lead === 0 ? "Tdy" : dayShort(d.date).slice(0, 2)}<br>${ymd(d.date)[2]}</th>`).join("")}</tr></thead><tbody>`;
   h += row("Blend", days.map((d) => d.points[e].snow && d.points[e].snow.p50), "blend");
   h += `<tr class="sep"><th class="m" colspan="${days.length + 1}">Models</th></tr>`;
-  for (const m of F.models.filter((x) => x.ok)) h += row(m.label, days.map((d) => (d.points[e].models || {})[m.id]));
+  for (const m of F.models.filter((x) => x.ok)) h += row(m.label + (m.stale ? " *" : ""), days.map((d) => (d.points[e].models || {})[m.id]));
   h += `<tr class="sep"><th class="m" colspan="${days.length + 1}">Ensemble medians</th></tr>`;
-  for (const m of F.ensembles.filter((x) => x.ok)) h += row(m.label, days.map((d) => { const x = (d.points[e].ens || {})[m.id]; return x ? x.p50 : null; }));
+  for (const m of F.ensembles.filter((x) => x.ok)) h += row(m.label + (m.stale ? " *" : ""), days.map((d) => { const x = (d.points[e].ens || {})[m.id]; return x ? x.p50 : null; }));
   h += "</tbody></table>";
+  if ([...F.models, ...F.ensembles].some((m) => m.ok && m.stale)) h += `<p class="note">* Couldn't be refreshed this time; showing that model's previous run.</p>`;
   $("#heat").innerHTML = h;
   $("#models-sub").textContent = `Daily snowfall (cm) at ${point(e).short} by model. Darker = more snow. Blank = beyond that model's range.`;
 }

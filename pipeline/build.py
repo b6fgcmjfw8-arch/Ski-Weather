@@ -25,9 +25,15 @@ def load_config():
 
 # ---------------------------------------------------------------- fetching
 
-def fetch_all(cfg, raw_dir=None, save_raw=None):
+def fetch_all(cfg, raw_dir=None, save_raw=None, cache_dir=None, now_utc=None, max_age_h=18):
+    """Fetch every model. On failure fall back to the last good copy in cache_dir.
+
+    Returns det, ens, errors, stale where stale maps model key -> fetched_utc of
+    the cached copy that was used instead of fresh data.
+    """
     pts, tz = cfg["points"], cfg["timezone"]
-    det, ens, errors = {}, {}, {}
+    det, ens, errors, stale = {}, {}, {}, {}
+    daily_limited = {"det": False, "ens": False}
 
     def load_or_fetch(kind, mid):
         fname = f"{kind}_{mid}.json"
@@ -37,27 +43,53 @@ def fetch_all(cfg, raw_dir=None, save_raw=None):
                 raise RuntimeError("no raw dump")
             with open(path) as f:
                 return json.load(f)
-        if kind == "det":
-            data = om.fetch_deterministic(mid, pts, tz)
-        else:
-            data = om.fetch_ensemble(mid, pts, tz)
-        if save_raw:
-            os.makedirs(save_raw, exist_ok=True)
-            with open(os.path.join(save_raw, fname), "w") as f:
-                json.dump(data, f)
+        if daily_limited[kind]:
+            raise om.DailyLimit("skipped: daily limit already hit this run")
+        try:
+            if kind == "det":
+                data = om.fetch_deterministic(mid, pts, tz)
+            else:
+                data = om.fetch_ensemble(mid, pts, tz)
+        except om.DailyLimit:
+            daily_limited[kind] = True
+            raise
+        for d in (save_raw, cache_dir):
+            if d:
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, fname), "w") as f:
+                    json.dump({"fetched_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "data": data}
+                              if d == cache_dir else data, f)
         return data
+
+    def from_cache(kind, mid):
+        if not cache_dir:
+            return None
+        path = os.path.join(cache_dir, f"{kind}_{mid}.json")
+        try:
+            with open(path) as f:
+                c = json.load(f)
+            t = dt.datetime.strptime(c["fetched_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+            if (now_utc - t).total_seconds() <= max_age_h * 3600:
+                return c["fetched_utc"], c["data"]
+        except (OSError, ValueError, KeyError):
+            pass
+        return None
 
     jobs = [("det", m["id"]) for m in cfg["deterministic_models"]] + \
            [("ens", m["id"]) for m in cfg["ensemble_models"]]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         futs = {ex.submit(load_or_fetch, k, m): (k, m) for k, m in jobs}
         for fut, (k, m) in futs.items():
             try:
                 data = fut.result()
-                (det if k == "det" else ens)[m] = data
             except Exception as e:  # noqa: BLE001
                 errors[f"{k}:{m}"] = str(e)[:200]
-    return det, ens, errors
+                c = from_cache(k, m)
+                if not c:
+                    continue
+                stale[f"{k}:{m}"], data = c
+            (det if k == "det" else ens)[m] = data
+    return det, ens, errors, stale
 
 
 # ---------------------------------------------------------------- helpers
@@ -85,7 +117,8 @@ def day_sum(arr, idxs, min_cov=20):
 
 # ---------------------------------------------------------------- main build
 
-def build(cfg, det_raw, ens_raw, errors, now_utc):
+def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
+    stale = stale or {}
     tz = ZoneInfo(cfg["timezone"])
     now_local = now_utc.astimezone(tz)
     pts = [p["key"] for p in cfg["points"]]
@@ -97,7 +130,8 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
     ens_models = [m for m in cfg["ensemble_models"] if m["id"] in ens_raw]
     if not det_models:
         raise RuntimeError(f"No deterministic models available: {errors}")
-    times = det_raw[det_models[0]["id"]][pts[0]]["time"]
+    fresh = [m for m in det_models if f"det:{m['id']}" not in stale] or det_models
+    times = det_raw[fresh[0]["id"]][pts[0]]["time"]
     T = len(times)
     tindex = {t: i for i, t in enumerate(times)}
     now_key = now_local.strftime("%Y-%m-%dT%H:00")
@@ -345,6 +379,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
     for m in cfg["deterministic_models"]:
         meta = dict(m)
         meta["ok"] = m["id"] in det
+        meta["stale"] = stale.get(f"det:{m['id']}")
         if meta["ok"]:
             pr = det[m["id"]][hp]["precip"]
             last = max((i for i, v in enumerate(pr) if v is not None), default=None)
@@ -354,6 +389,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
     for m in cfg["ensemble_models"]:
         meta = dict(m)
         meta["ok"] = m["id"] in ens
+        meta["stale"] = stale.get(f"ens:{m['id']}")
         if meta["ok"]:
             meta["members"] = len(ens[m["id"]][hp])
         ens_meta.append(meta)
@@ -371,6 +407,8 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
             ap["blend"][d] = [r1(sum(hourly[p]["snow"][i] or 0 for i in w)),
                               r1(sum(hourly[p]["precip"][i] or 0 for i in w))]
             for mid, dd in det.items():
+                if f"det:{mid}" in stale:
+                    continue  # reused data: don't count it twice in verification
                 sn, pr = day_sum(dd[p]["snow"], w, 24), day_sum(dd[p]["precip"], w, 24)
                 if pr is None:
                     continue
@@ -387,7 +425,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
         "times": times, "now_index": now_i,
         "hourly": hourly_out, "models_hourly": models_hourly,
         "days": days_out, "recent": recent, "plume": plume,
-        "models": model_meta, "ensembles": ens_meta, "errors": errors,
+        "models": model_meta, "ensembles": ens_meta, "errors": errors, "stale": stale,
         "weights": cfg["weights"],
     }
 
@@ -449,18 +487,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw")
     ap.add_argument("--save-raw")
+    ap.add_argument("--cache", help="dir holding the last good response per model (fallback)")
     ap.add_argument("--out", default=os.path.join(ROOT, "site", "data", "forecast.json"))
     ap.add_argument("--now", help="override current time (UTC ISO) for testing")
     args = ap.parse_args()
     cfg = load_config()
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=dt.timezone.utc) if args.now \
         else dt.datetime.now(dt.timezone.utc)
-    det, ens, errors = fetch_all(cfg, raw_dir=args.raw, save_raw=args.save_raw)
+    det, ens, errors, stale = fetch_all(cfg, raw_dir=args.raw, save_raw=args.save_raw,
+                                        cache_dir=args.cache, now_utc=now)
     print(f"deterministic ok: {sorted(det)}", file=sys.stderr)
     print(f"ensembles ok: {sorted(ens)}", file=sys.stderr)
     if errors:
         print(f"errors: {errors}", file=sys.stderr)
-    out = build(cfg, det, ens, errors, now)
+    if stale:
+        print(f"using cached copies: {stale}", file=sys.stderr)
+    fresh_det = [m for m in det if f"det:{m}" not in stale]
+    if not fresh_det and not args.raw:
+        print("No fresh deterministic data this run; keeping the previous site.", file=sys.stderr)
+        sys.exit(1)
+    out = build(cfg, det, ens, errors, now, stale)
     archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(os.path.join(os.path.dirname(args.out), "archive_snapshot.json"), "w") as f:

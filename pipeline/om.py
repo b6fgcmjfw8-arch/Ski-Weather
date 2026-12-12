@@ -1,11 +1,17 @@
 """Open-Meteo fetching helpers (stdlib only)."""
 import json
+import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
-FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
-ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble"
+# With a (paid) Open-Meteo API key the customer endpoints are used, which are not
+# subject to the shared free-tier IP limits that GitHub's runners sometimes hit.
+API_KEY = os.environ.get("OPEN_METEO_API_KEY", "").strip()
+_PFX = "customer-" if API_KEY else ""
+FORECAST_URL = f"https://{_PFX}api.open-meteo.com/v1/forecast"
+ENSEMBLE_URL = f"https://{_PFX}ensemble-api.open-meteo.com/v1/ensemble"
 
 DET_HOURLY = [
     "temperature_2m", "relative_humidity_2m", "precipitation", "rain", "snowfall",
@@ -21,7 +27,13 @@ ENS_HOURLY = [
 UA = "ski-weather-dashboard/1.0 (personal, non-commercial)"
 
 
+class DailyLimit(RuntimeError):
+    pass
+
+
 def _get(url, params, retries=3):
+    if API_KEY:
+        params = {**params, "apikey": API_KEY}
     q = urllib.parse.urlencode(params, safe=",")
     full = f"{url}?{q}"
     last = None
@@ -33,10 +45,24 @@ def _get(url, params, retries=3):
             if isinstance(data, dict) and data.get("error"):
                 raise RuntimeError(data.get("reason", "error"))
             return data
-        except Exception as e:  # noqa: BLE001
-            last = e
+        except urllib.error.HTTPError as e:
+            try:
+                reason = json.loads(e.read().decode("utf-8")).get("reason", "")
+            except Exception:  # noqa: BLE001
+                reason = ""
+            last = f"HTTP {e.code} {reason}".strip()
+            if e.code == 429:
+                if "daily" in reason.lower() or "hourly" in reason.lower() or "monthly" in reason.lower():
+                    raise DailyLimit(last) from None
+                time.sleep(62)  # per-minute limit: wait it out once
+                continue
+            if 400 <= e.code < 500:
+                break
             time.sleep(3 * (attempt + 1))
-    raise RuntimeError(f"{url} failed: {last}")
+        except Exception as e:  # noqa: BLE001
+            last = str(e)
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"{url.split('/')[2]} failed: {last}")
 
 
 def _loc_params(points):

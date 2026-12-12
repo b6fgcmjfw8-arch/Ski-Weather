@@ -37,8 +37,24 @@ jobs:
             git worktree add --orphan -b data history
           fi
 
+      - name: Restore last good model data
+        uses: actions/cache/restore@v4
+        with:
+          path: om_cache
+          key: om-${{ github.run_id }}
+          restore-keys: om-
+
       - name: Build forecast
-        run: python -m pipeline.build --save-raw raw
+        env:
+          OPEN_METEO_API_KEY: ${{ secrets.OPEN_METEO_API_KEY }}
+        run: python -m pipeline.build --save-raw raw --cache om_cache
+
+      - name: Save model data cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: om_cache
+          key: om-${{ github.run_id }}
 
       - name: Archive, observations, verification
         run: python -m pipeline.history --history history --site site
