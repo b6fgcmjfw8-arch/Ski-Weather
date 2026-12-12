@@ -182,7 +182,11 @@ table.score th { color: var(--text-secondary); font-weight: 500; }
 .storm .ic { font-size: 26px; line-height: 1; }
 .storm .hd { font-size: 17px; font-weight: 650; }
 .storm .sd { font-size: 14px; color: var(--text-secondary); }
-.strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
-.strip .c { border-radius: 8px; padding: 6px 2px; text-align: center; background: var(--page); }
-.strip .c .dl { font-size: 11px; color: inherit; opacity: 0.85; }
-.strip .c .pv { font-size: 14px; font-weight: 650; }
+.ext { margin-top: 2px; }
+.ext .row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+.ext .dn { font-weight: 600; }
+.ext .dn small { font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+.ext .chip { min-width: 74px; text-align: center; border-radius: 6px; padding: 3px 8px; font-size: 13px; font-weight: 650; background: var(--page); }
+.ext .tt { min-width: 76px; text-align: right; }
+.ext .tt b { font-weight: 650; }
+.ext .tt span { color: var(--text-secondary); }

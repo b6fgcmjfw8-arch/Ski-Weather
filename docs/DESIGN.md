@@ -41,7 +41,7 @@ Snow from the 96 h before 9 am, each hour weighted 1 − age/96: 100% just befor
 
 Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day: fresh snow, ridge wind, flat light, temperature/wind chill and rain, with the lift-hold and rain caps applied per scenario. Past hours come from the blend. The headline score is the weighted average; P(80+), P(lift hold) and P(rain) are weighted shares. Ridge wind = max(10 m gust, 700 hPa wind); ensemble members lack 700 hPa wind and use the blended value (a fixed gust→ridge multiplier was tried and rejected: GFS's very low 10 m gusts made it triple realistic ECMWF gusts). Using medians instead under-scores later days, because the median of skewed snowfall is ~0 and sums of medians understate totals. The melt-freeze crust is still tracked on the blend.
 
-## Storm watch (days 7–14)
+## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.
 
 ## Verification

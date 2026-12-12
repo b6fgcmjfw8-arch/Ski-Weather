@@ -188,30 +188,48 @@ function renderPlume(n) {
   $("#plume-legend").innerHTML = `<span><i style="background:var(--series-1)"></i>Best estimate</span><span><i class="box" style="background:var(--band)"></i>Likely range</span><span><i style="background:var(--muted-line)"></i>Each model</span>`;
 }
 
+function renderTemp() {
+  // Village temperature, next 7 days, hourly
+  const T = F.times, H = F.hourly[ELEV];
+  const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
+  const ts = T.slice(i0, i1);
+  const vals = H.temp.slice(i0, i1);
+  lines($("#chart-temp"), {
+    t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
+    series: [{ values: vals, color: "var(--series-2)", name: "Village" }],
+    refs: [{ y: 0, label: "0°C" }], height: 190,
+    yFmt: (v) => `${v}°`,
+    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br><b>${deg(vals[i])}</b> at the Village`,
+  });
+}
+
 function renderStorms() {
   const S = F.storm_watch;
   if (!S) return;
-  const range = (a, b) => (a === b ? `${dayShort(a)} ${dateShort(a)}` : `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`);
+  const range = (a, b) => `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
   let h = "";
   if (S.storms.length) {
     for (const st of S.storms) {
-      const big = st.p30 >= 0.3 ? `, ${Math.round(st.p30 * 100)}% chance of 30+` : "";
+      const big = st.p30 >= 0.3 ? `, ${Math.round(st.p30 * 100)}% chance of ${S.big_storm_cm}+` : "";
       h += `<div class="storm"><div class="ic">${st.level === "likely" ? "❄️" : "🌨️"}</div><div>
-        <div class="hd">Storm ${st.level} ${range(st.start, st.end)}</div>
-        <div class="sd">${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm${big} · ~${r0(st.med)} cm, up to ${r0(st.p90)}${st.det_n ? ` · ${st.det_yes} of ${st.det_n} models` : ""}</div>
+        <div class="hd">Storm potential ${range(st.start, st.end)}</div>
+        <div class="sd">${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm${big} · ~${r0(st.med)} cm, up to ${r0(st.p90)}</div>
       </div></div>`;
     }
   } else {
-    h = `<div class="storm"><div class="ic">☀️</div><div><div class="hd">No storm signal</div>
-      <div class="sd">${Math.round(S.p_any15 * 100)}% chance of a ${S.storm_cm}+ cm storm</div></div></div>`;
+    h = `<div class="storm"><div class="ic">☀️</div><div><div class="hd">No storm in sight</div>
+      <div class="sd">${Math.round(S.p_any15 * 100)}% chance of a ${S.storm_cm}+ cm storm in days 7–14</div></div></div>`;
   }
   $("#storms").innerHTML = h;
-  // Day strip: chance that the 3 days around each day bring a storm
+  // One row per day: storm chance (3 days around the day) + Village high / low
   const shade = (p) => (p >= 0.6 ? ["var(--seq-600)", "#fff"] : p >= 0.4 ? ["var(--seq-400)", "#fff"] : p >= 0.25 ? ["var(--seq-200)", "#0b0b0b"] : p >= 0.1 ? ["var(--seq-100)", "#0b0b0b"] : [null, null]);
-  $("#storm-strip").innerHTML = S.days.slice(0, 8).map((x) => {
+  const byDate = Object.fromEntries(F.days.map((d) => [d.date, d]));
+  $("#ext-rows").innerHTML = S.days.slice(0, 8).map((x) => {
     const [bg, ink] = shade(x.p15);
-    return `<div class="c" style="${bg ? `background:${bg};color:${ink}` : ""}" title="${dayShort(x.date)} ${dateShort(x.date)}: ${Math.round(x.p15 * 100)}% chance of ${S.storm_cm}+ cm in 3 days, ~${r0(x.med)} cm">
-      <div class="dl">${dayShort(x.date)}<br>${ymd(x.date)[2]}</div><div class="pv">${Math.round(x.p15 * 100)}%</div></div>`;
+    const P = byDate[x.date] && byDate[x.date].points[ELEV];
+    return `<div class="row"><div class="dn">${dayShort(x.date)}<small>${dateShort(x.date)}</small></div>
+      <div class="chip" style="${bg ? `background:${bg};color:${ink}` : ""}" title="Chance of ${S.storm_cm}+ cm in the 3 days around this day">❄ ${Math.round(x.p15 * 100)}%</div>
+      <div class="tt"><b>${P ? deg(P.tmax) : "–"}</b> <span>/ ${P ? deg(P.tmin) : "–"}</span></div></div>`;
   }).join("");
 }
 
@@ -255,6 +273,7 @@ function renderAll() {
   renderDetail();
   renderSnowTotals();
   renderPlume(renderTiming());
+  renderTemp();
   renderStorms();
   renderFzl();
   renderWind();
