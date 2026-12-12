@@ -31,10 +31,10 @@ jobs:
       - name: Fetch history (data branch)
         run: |
           if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-            git fetch --depth=1 origin data
-            git worktree add history FETCH_HEAD
+            git fetch --depth=1 origin data:refs/remotes/origin/data
+            git worktree add -B data history origin/data
           else
-            mkdir -p history
+            git worktree add --orphan -b data history
           fi
 
       - name: Build forecast
@@ -46,19 +46,12 @@ jobs:
       - name: Commit history to data branch
         if: github.ref == 'refs/heads/main'
         run: |
-          git config --global user.name "forecast-bot"
-          git config --global user.email "forecast-bot@users.noreply.github.com"
           cd history
-          if [ ! -e .git ]; then
-            git init -q -b data
-            git remote add origin "$(git -C .. remote get-url origin)"
-            git -C .. config --get http.https://github.com/.extraheader >/dev/null && \
-              git config http.https://github.com/.extraheader "$(git -C .. config --get http.https://github.com/.extraheader)"
-          fi
-          git checkout -q -B data
+          git config user.name "forecast-bot"
+          git config user.email "forecast-bot@users.noreply.github.com"
           git add -A
           git commit -qm "data: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
-          git push -q origin HEAD:data
+          for i in 1 2 3; do git push -q origin data && break; sleep 5; git pull -q --rebase origin data || true; done
 
       - name: Upload debug bundle
         if: github.ref != 'refs/heads/main'
