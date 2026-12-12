@@ -392,6 +392,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
 
     # Cumulative snow plume at headline point (from now) ---------------------
     plume = build_plume(cfg, det, ens, hourly, hp, now_i, T, lead_of, times)
+    storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
     hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700") else r0(v) for v in arr]
@@ -454,10 +455,96 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
         "resort": {k: cfg[k] for k in ("name", "region", "timezone", "lift_hours", "points", "headline_point")},
         "times": times, "now_index": now_i,
         "hourly": hourly_out, "models_hourly": models_hourly,
-        "days": days_out, "recent": recent, "plume": plume,
+        "days": days_out, "recent": recent, "plume": plume, "storm_watch": storms,
         "models": model_meta, "ensembles": ens_meta, "errors": errors, "stale": stale,
         "weights": cfg["weights"],
     }
+
+
+STORM_CM, BIG_STORM_CM = 15, 30   # 3-day snowfall at the Village
+
+
+def storm_watch(cfg, det, ens, p, dates, day_idx, lead_of, lo=7, hi=14):
+    """Week-2 storm signal from the pooled ensembles.
+
+    For each day in [lo, hi] days ahead: the chance that the 3 days centred on it
+    (day before, day, day after) bring >= 15 cm (a storm) or >= 30 cm (a big storm).
+    Consecutive days with a real signal are grouped into one storm, and we count how
+    many deterministic models show >= 15 cm in that window.
+    """
+    ew = blend.normalise({k: v for k, v in cfg["weights"]["long"]["ens"].items() if k in ens})
+
+    def daily(series):
+        out = {}
+        for d in dates:
+            idx = day_idx[d]
+            vals = [series[i] for i in idx]
+            out[d] = None if sum(v is None for v in vals) > 3 else sum(v or 0 for v in vals)
+        return out
+
+    members = []  # (weight, {date: snow})
+    for e, w in ew.items():
+        mems = ens[e][p]
+        for mm in mems:
+            members.append((w / len(mems), daily(mm["snow"])))
+    det_daily = {m: daily(det[m][p]["snow"]) for m in det}
+
+    def win(dd, d):
+        i = dates.index(d)
+        if i == 0 or i + 1 >= len(dates):
+            return None
+        vals = [dd.get(dates[j]) for j in (i - 1, i, i + 1)]
+        return None if any(v is None for v in vals) else sum(vals)
+
+    days = []
+    for d in dates:
+        L = lead_of(d)
+        if not lo <= L <= hi:
+            continue
+        pool = [(w, win(dd, d)) for w, dd in members]
+        pool = [(w, v) for w, v in pool if v is not None]
+        if not pool:
+            continue
+        W = sum(w for w, _ in pool)
+        q = blend.wquantiles([(v, w) for w, v in pool], [0.5, 0.9])
+        days.append({"date": d, "lead": L, "p15": round(sum(w for w, v in pool if v >= STORM_CM) / W, 2),
+                     "p30": round(sum(w for w, v in pool if v >= BIG_STORM_CM) / W, 2),
+                     "med": r1(q[0]), "p90": r1(q[1])})
+
+    # Group days with a signal (>= 25% chance of 15+ cm) into storms
+    storms, cur = [], None
+    for x in days:
+        if x["p15"] >= 0.25:
+            if cur and dates.index(x["date"]) == dates.index(cur[-1]["date"]) + 1:
+                cur.append(x)
+            else:
+                cur = [x]
+                storms.append(cur)
+        else:
+            cur = None
+    out = []
+    for grp in storms:
+        peak = max(grp, key=lambda x: x["p15"])
+        i = dates.index(peak["date"])
+        yes = n = 0
+        for m, dd in det_daily.items():
+            v = win(dd, peak["date"])
+            if v is not None:
+                n += 1
+                yes += v >= STORM_CM
+        out.append({"start": dates[i - 1], "end": dates[i + 1], "peak": peak["date"],
+                    "p15": peak["p15"], "p30": peak["p30"], "med": peak["med"], "p90": peak["p90"],
+                    "level": "likely" if peak["p15"] >= 0.6 else "possible",
+                    "det_yes": yes, "det_n": n})
+
+    # Chance of at least one storm somewhere in the window
+    def any_storm(dd, thr):
+        return any((v := win(dd, x["date"])) is not None and v >= thr for x in days)
+    W = sum(w for w, _ in members) or 1
+    return {"lo": lo, "hi": hi, "days": days, "storms": out,
+            "p_any15": round(sum(w for w, dd in members if any_storm(dd, STORM_CM)) / W, 2),
+            "p_any30": round(sum(w for w, dd in members if any_storm(dd, BIG_STORM_CM)) / W, 2),
+            "storm_cm": STORM_CM, "big_storm_cm": BIG_STORM_CM}
 
 
 def build_plume(cfg, det, ens, hourly, p, now_i, T, lead_fn=None, times=None):

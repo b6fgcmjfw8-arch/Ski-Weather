@@ -176,3 +176,13 @@ table.score th { color: var(--text-secondary); font-weight: 500; }
   main { padding-top: 18px; }
   .day { flex-basis: 104px; }
 }
+
+/* Storm watch */
+.storm { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0 10px; }
+.storm .ic { font-size: 26px; line-height: 1; }
+.storm .hd { font-size: 17px; font-weight: 650; }
+.storm .sd { font-size: 14px; color: var(--text-secondary); }
+.strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 4px; }
+.strip .c { border-radius: 8px; padding: 6px 2px; text-align: center; background: var(--page); }
+.strip .c .dl { font-size: 11px; color: inherit; opacity: 0.85; }
+.strip .c .pv { font-size: 14px; font-weight: 650; }
