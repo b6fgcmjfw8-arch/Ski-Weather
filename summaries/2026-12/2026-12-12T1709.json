@@ -1,0 +1,95 @@
+{
+ "headline": "58 cm this week leaves great snow for Sunday; next real storm looks likely Dec 18\u201320.",
+ "recent": "A stormy week dropped 58 cm at the upper mountain (57 cm mid), including 12 cm in the 24 h to Saturday morning. The Village snow pillow gained 32 mm of water over four days, so this is a solid refresh, with no rain. Strong summit winds of 63\u201377 km/h on Dec 8\u201310 likely wind-loaded the alpine, but temperatures stayed below freezing all week (warmest about \u22122\u00b0C on Thursday).",
+ "today": "Lifts are done for Saturday, so this covers Sunday. Expect soft, settled powder from this week's storms, with cloud in the morning and sunny periods late morning and afternoon. It will be a cold, breezy day: about \u221211\u00b0C at the Village, feels-like \u221219\u00b0C and summit gusts near 55 km/h. Nine of 12 lifts and 66 of 139 runs are open; Goat's Eye and Great Divide are closed.",
+ "next_days": "Monday stays dry but turns greyer and windier, with summit wind around 61 km/h, flat light and a high near \u22128\u00b0C (Fair). Tuesday brings the week's main frontal system, with a best guess of 3\u20134 cm (range 1\u20138 cm), overcast flat light and a mild \u22127\u00b0C. Wednesday clears to partly cloudy at around \u221210\u00b0C, with a light top-up underfoot.",
+ "ahead": "Thursday is quiet, then a storm looks likely Friday to Sunday (Dec 18\u201320): about two-thirds odds of 15+ cm, a middle estimate near 19 cm and an upper end around 30 cm. A colder spell may follow around Dec 22\u201323, with feels-like temperatures near \u221224\u00b0C. Beyond that, the run-up to Christmas looks unsettled with occasional light snow, though confidence is low.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-13",
+   "end_date": "2026-12-14",
+   "kind": "wind",
+   "title": "Breezy to windy up top",
+   "detail": "Summit winds around 55\u201361 km/h Sunday and Monday, with feels-like temperatures near \u221219\u00b0C; high confidence."
+  },
+  {
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-15",
+   "kind": "snow",
+   "title": "Light snow with front",
+   "detail": "Best guess 3\u20134 cm (1\u20138 cm range) with flat light; medium confidence."
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 67% chance of 15+ cm, middle estimate around 19 cm and up to about 31 cm; low-to-medium confidence on timing."
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Village highs near \u221217\u00b0C with feels-like around \u221224\u00b0C; low confidence."
+  }
+ ],
+ "best_day": "Sunday (Dec 13) is the best bet, with this week's 58 cm still fresh and sunny periods in the afternoon, though it will be cold and breezy; Saturday the 19th could rival it if the storm delivers.",
+ "events": [
+  {
+   "date": "2026-12-12",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Mr. and Mrs. Claus skiing the mountain, through Sunday."
+  },
+  {
+   "date": "2026-12-13",
+   "title": "Sean Marko Memorial Rail Jam",
+   "time": "11:00am-3:00pm",
+   "note": "Community rail jam honouring Nitro rider Sean Marko."
+  },
+  {
+   "date": "2026-12-13",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Electronic beats and dance classics apr\u00e8s set."
+  },
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Santa visit returns, Dec 19\u201320, likely on fresh snow."
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "2000s club anthems, hip hop and pop apr\u00e8s."
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Electronic and dance floor classics apr\u00e8s set."
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": "Nighttime torch-lit descent down the slopes."
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Dress as Santa, an elf or the Grinch for a ticket discount."
+  }
+ ],
+ "generated_utc": "2026-12-12T23:09:28Z",
+ "generated_local": "2026-12-12T17:09",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9472,
+  "output": 2465
+ }
+}
