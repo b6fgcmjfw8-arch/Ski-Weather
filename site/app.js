@@ -52,6 +52,17 @@ function renderRecent() {
   const tiles = up
     ? [["Overnight", up.overnight], ["24 hours", up.h24], ["7 days", up.d7], ["Base", up.base]]
     : [["12 hours", r.h12], ["24 hours", r.h24], ["72 hours", r.h72], ["7 days", r.h168]];
+  // When Sunshine last updated their report
+  let stamp = up ? "Sunshine" : "Model estimate";
+  if (up && rep.updated_iso) {
+    const u = rep.updated_iso, today = F.generated_local.slice(0, 10);
+    const [y, m, d] = ymd(today);
+    const yest = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+    const when = u.slice(0, 10) === today ? "Today" : u.slice(0, 10) === yest ? "Yesterday" : `${dayShort(u)} ${dateShort(u)}`;
+    const hh = hourOf(u), mm = u.slice(14, 16);
+    stamp = `Sunshine · ${when} ${hh % 12 || 12}:${mm} ${hh < 12 ? "am" : "pm"}`;
+  }
+  $("#report-time").textContent = stamp;
   $("#recent-tiles").innerHTML = tiles.map(([l, v]) => `<div class="tile"><div class="lbl">${l}</div><div class="val">${v == null ? "–" : Math.round(v)}<small>cm</small></div></div>`).join("");
   // Only speak up when it matters: an unburied melt-freeze crust
   const today = F.days.find((d) => d.lead === 0);

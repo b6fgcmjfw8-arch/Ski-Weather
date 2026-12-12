@@ -215,3 +215,7 @@ table.score th { color: var(--text-secondary); font-weight: 500; }
 .ddetail .reasons { margin-top: 2px; }
 .ddetail .conf-line { font-size: 13px; color: var(--text-secondary); margin: 2px 0 4px; }
 #best .line { display: block; margin: 2px 0; }
+
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.card-head h2 { margin: 0; }
+.stamp { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
