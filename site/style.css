@@ -81,6 +81,9 @@ main { max-width: 860px; margin: 0 auto; padding: 12px 10px 40px; }
 .tile .val { font-size: 24px; font-weight: 650; }
 .tile .val small { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 1px; }
 .note { font-size: 13px; color: var(--text-secondary); margin: 8px 0 0; }
+.note.warn { color: var(--text-primary); font-weight: 600; }
+#sec-now h2 { margin-bottom: 6px; }
+#best { font-size: 14px; color: var(--text-primary); }
 .hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
 .hero .big { font-size: 48px; font-weight: 650; line-height: 1; }
 .hero .txt { font-size: 14px; }
