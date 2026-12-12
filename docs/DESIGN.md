@@ -77,7 +77,7 @@ Source: https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-repor
 - Schedule: a light 30-minute workflow during operating hours re-reads only this page and redeploys, reusing the live forecast data.
 - History: snapshots are saved under `obs/lifts/YYYY-MM-DD.json`, to calibrate wind-hold thresholds later.
 
-## Map tab (own radar + forecast)
+## Radar tab (own radar + forecast)
 Leaflet (vendored, `site/vendor/leaflet`) over OpenStreetMap tiles, centred on Sunshine; one timeline:
 - **Past ~2 h:** Environment Canada 1 km radar, rain (`RADAR_1KM_RRAI`) and snow (`RADAR_1KM_RSNO`) rates, every 12 min. GeoMet only allows one layer per GetMap, so the two are stacked as separate image overlays.
 - **Forecast:** 3-hour precipitation by type (`*_PrecipType-Significant3h`: snow / mixed / rain / freezing, darker = more). Regional model (RDPS, 10 km) to ~84 h, then global (GDPS, 15 km) to day 7.

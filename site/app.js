@@ -325,13 +325,14 @@ async function openMapTab() {
 }
 
 // ---------------------------------------------------------------- tabs
-const TABS = ["forecast", "open", "map"];
+const TABS = ["forecast", "open", "radar"];
 function showTab(name) {
+  if (name === "map") name = "radar";   // old links
   const t = TABS.includes(name) ? name : "forecast";
   document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   for (const x of TABS) $(`#tab-${x}`).hidden = t !== x;
   hideTip();
-  if (t === "map") openMapTab();
+  if (t === "radar") openMapTab();
   else if (mapMod) mapMod.pauseMap();
   if (t === "forecast" && F) renderAll();   // charts need a visible container to size
 }
