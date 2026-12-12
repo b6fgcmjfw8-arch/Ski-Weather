@@ -41,17 +41,17 @@ Comfort-and-conditions score for a recreational skier at the Village, lift hours
 
 | Part | Points | Rule |
 |---|---|---|
-| Fresh snow | 35 | Snow of the last 96 h before 9 am, each hour weighted 1 − age/96, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/5/10/20/30 cm → 0/25/50/85/100%. A clean spring corn cycle counts at least 40%. |
-| Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. 25/40/55/70/90 km/h → 100/75/45/20/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
-| Visibility | 15 | Graded per hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0.3; cloud > 85% → 0.65; 40–85% → 0.9; clearer → 1.0. |
-| Temperature | 15 | Cold side uses the Village feels-like (wind chill + sun, below): −15 → 100%, −25 → 70%, −32 → 30%, −40 → 0. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
-| Surface | 15 | Rain → 0; spring corn (overnight ≤ −3 °C, day max 0 to +7 °C, mostly sunny) → 0.9; slush (no overnight freeze) → 0.35; unburied melt-freeze crust → 0.1–0.2 (partial credit as new snow buries it); softening → 0.6. |
+| Fresh snow | 30 | Snow of the last 96 h before 9 am, each hour weighted 1 − age/96, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/5/10/20/30 cm → 0/25/50/85/100%. A clean spring corn cycle counts at least 40%. |
+| Visibility | 25 | The biggest penalty; the owner's call, since Sunshine is high, open alpine. Graded per lift hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0; overcast (> 85%) → 0.4; mostly cloudy (60–85%) → 0.75; 40–60% → 0.9; clearer → 1.0. |
+| Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. Steep comfort curve: 20/30/40/50/60/75 km/h → 100/80/55/30/12/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
+| Temperature | 13 | Cold side uses the Village feels-like (wind chill + sun, below): −15 → 100%, −25 → 70%, −32 → 30%, −40 → 0. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
+| Surface | 12 | Rain → 0; spring corn (overnight ≤ −3 °C, day max 0 to +7 °C, mostly sunny) → 0.9; slush (no overnight freeze) → 0.35; unburied melt-freeze crust → 0.1–0.2 (partial credit as new snow buries it); softening → 0.6. |
 
 Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, Fair 45+, else Poor. "% great" is the share of scenarios scoring 78+.
 
 Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day and the headline is the weighted average. Past hours come from the blend. Ensemble members lack 700 hPa wind and use the blended value. Long-range reasons quote probabilities ("X% chance of 5+ cm fresh") rather than the ensemble mean, which is inflated by a few snowy members.
 
-Sanity checks (synthetic days): bluebird 25 cm overnight → 96 Epic; same but overcast → 91; 25 cm with 70 km/h wind → 70; snowing 15 cm all day → 68; dry sunny −8 calm → 65; sunny −25 calm → 53; −15 with 45 km/h → 53; spring corn → 76; slush → 49; rain → 30.
+Sanity checks (synthetic days): bluebird 25 cm overnight → 97 Epic; same overcast → 82; same in fog → 72; 25 cm with 45 km/h wind → 84, with 70 km/h → 69; dry sunny −8 calm → 70; dry overcast → 55; dry fog → 45; dry sunny with 40 km/h → 61; snowing 15 cm all day → 57; spring corn → 80.
 
 ## Village wind and feels-like
 **Wind.** Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind = max(model 10 m wind, k × 700 hPa wind), k = 0.2 base, 0.3 Village (partly sheltered bowl), 0.6 summit (`physics.EXPOSURE`). Judgement calls; tune if a Village anemometer feed turns up.

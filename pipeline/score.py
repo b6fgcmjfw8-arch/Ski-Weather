@@ -61,7 +61,7 @@ def track_surface(H):
 
 FRESH = [(0, 0), (5, 0.25), (10, 0.5), (20, 0.85), (30, 1.0)]
 FRESH_WINDOW_H = 96          # snow older than this no longer counts as fresh
-WIND = [(25, 1.0), (40, 0.75), (55, 0.45), (70, 0.2), (90, 0.0)]       # felt wind, km/h
+WIND = [(20, 1.0), (30, 0.8), (40, 0.55), (50, 0.3), (60, 0.12), (75, 0.0)]   # felt wind, km/h
 WIND_ON_SNOW = [(45, 1.0), (65, 0.7), (85, 0.45)]                      # wind-affected powder
 COLD = [(-40, 0.0), (-32, 0.3), (-25, 0.7), (-15, 1.0)]                # feels-like (wind chill), C
 WARM = [(-2, 1.0), (0, 0.8), (5, 0.6)]                                 # actual temp, C
@@ -69,6 +69,8 @@ LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
 EXTREME_WIND = 100           # informational only: lifts may hold
 RAIN_CAP = 30
+# Points per part. Flat light is the biggest penalty: Sunshine is high, open alpine.
+WEIGHTS = {"fresh": 30, "wind": 20, "vis": 25, "temp": 13, "surface": 12}
 
 
 def _wmean(pairs):
@@ -160,10 +162,12 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
                 cl, v = None, None  # ensembles have neither; judge from total cloud + snow
             if snh >= 1.0 or (cl is not None and cl > 80) or (v is not None and v < 1.0) or \
                     (cl is None and c is not None and c > 90 and snh > 0.2):
-                vis_scores.append(0.3)
+                vis_scores.append(0.0)      # whiteout / fog / socked-in
                 flat += 1
             elif c is not None and c > 85:
-                vis_scores.append(0.65)
+                vis_scores.append(0.4)      # overcast: flat light up high
+            elif c is not None and c > 60:
+                vis_scores.append(0.75)     # mostly cloudy
             elif c is not None and c >= 40:
                 vis_scores.append(0.9)
             else:
@@ -244,7 +248,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         else:
             fs = 1.0
         r["f"]["surface"] = fs
-        t = 35 * r["f"]["fresh"] + 20 * r["f"]["wind"] + 15 * r["f"]["vis"] + 15 * r["f"]["temp"] + 15 * fs
+        t = sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS)
         if r["rain"] >= 1:
             t = min(t, RAIN_CAP)
         totals.append((w, t))
@@ -291,13 +295,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         reasons.append(f"~{dur:.0f} cm falling during the day")
 
     if wmed is not None:
-        if wmed >= 70:
+        if wmed >= 60:
             reasons.append(f"very windy up top (~{wmed:.0f} km/h)")
-        elif wmed >= 55:
+        elif wmed >= 45:
             reasons.append(f"windy up top (~{wmed:.0f} km/h)")
-        elif wmed >= 40:
+        elif wmed >= 32:
             reasons.append(f"breezy up top (~{wmed:.0f} km/h)")
-        elif wmed < 25:
+        elif wmed < 20:
             reasons.append("light wind")
     if p_hold >= 0.3:
         flags.append("lift-hold")
@@ -305,8 +309,10 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
     if flat >= 0.5:
         reasons.append("flat light likely" + (" (ski the trees)" if (fresh_med or 0) >= 10 else ""))
-    elif parts["vis"] <= 0.75:
-        reasons.append("overcast, some flat light")
+    elif parts["vis"] <= 0.6:
+        reasons.append("overcast, flat light")
+    elif parts["vis"] <= 0.8:
+        reasons.append("cloudy, some flat light")
     elif cmean is not None and cmean < 25:
         reasons.append("sunny")
 
@@ -338,7 +344,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
     label = next(lbl for thr, lbl in LABELS if total >= thr)
     return {
-        "score": total, "label": label, "reasons": reasons[:5], "flags": flags, "parts": parts,
+        "score": total, "label": label, "reasons": reasons[:5], "flags": flags, "parts": parts, "weights": WEIGHTS,
         "p_great": round(p_great, 2), "great_at": GREAT, "p_hold": round(p_hold, 2), "p_rain": round(p_rain, 2),
         "n_scenarios": len(scens),
         "fresh_cm": round(fresh_cm, 1), "p_fresh10": round(p10, 2), "snow_24h": round(s24, 1),
