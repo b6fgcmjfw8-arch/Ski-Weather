@@ -62,7 +62,7 @@ TEMP = [(-28, 0.0), (-20, 0.5), (-12, 1.0), (-3, 1.0), (0, 0.6), (5, 0.4)]
 LABELS = [(85, "Epic"), (70, "Great"), (55, "Good"), (40, "Fair"), (0, "Poor")]
 
 
-def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
+def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None):
     hp = cfg["headline_point"]
     H, S = hourly[hp], hourly.get("summit", hourly[hp])
     lift0, lift1 = cfg["lift_hours"]
@@ -78,23 +78,56 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
     during = sum(sn[i] or 0 for i in lift)
     # Fresh snow: everything from the last 4 days, each hour's snow weighted by a
     # straight-line fade from 100% (just before 9 am) to 0% (96 h earlier).
-    fresh_cm = 0.0
-    for age in range(1, FRESH_WINDOW_H + 1):
-        i = i9 - age
-        if i < 0:
-            break
-        fresh_cm += (sn[i] or 0) * (1 - (age - 0.5) / FRESH_WINDOW_H)
+    def fresh_of(series):
+        tot = 0.0
+        for age in range(1, FRESH_WINDOW_H + 1):
+            i = i9 - age
+            if i < 0:
+                break
+            v = sn[i] if (i < now_i or series is sn) else series[i]
+            if v is None:
+                return None
+            tot += v * (1 - (age - 0.5) / FRESH_WINDOW_H)
+        return tot
+
+    # Hours already past use the blend (closest thing to what fell); future hours
+    # come from each scenario. Points are averaged over scenarios (expected score),
+    # so a 20% chance of a dump earns partial credit instead of being lost in a median.
+    scen = []
+    if pool and i9 > now_i:
+        for w, series in pool:
+            f = fresh_of(series)
+            if f is not None and w > 0:
+                scen.append((w, f))
+    if scen:
+        W = sum(w for w, _ in scen)
+        f_fresh = sum(w * interp(f, FRESH) for w, f in scen) / W
+        fresh_cm = sum(w * f for w, f in scen) / W
+        p10 = sum(w for w, f in scen if f >= 10) / W
+    else:
+        fresh_cm = fresh_of(sn) or 0.0
+        f_fresh = interp(fresh_cm, FRESH)
+        p10 = 1.0 if fresh_cm >= 10 else 0.0
+    future_frac = min(1.0, max(0, i9 - now_i) / FRESH_WINDOW_H)
     reasons, flags = [], []
 
-    f_fresh = interp(fresh_cm, FRESH)
-    if overnight >= 10:
-        reasons.append(f"{overnight:.0f} cm overnight")
-    elif s24 >= 3:
-        reasons.append(f"{s24:.0f} cm in 24 h")
-    if s96 >= max(5, s24 + 3):
-        reasons.append(f"{s96:.0f} cm over 4 days")
-    elif s96 < 1:
-        reasons.append("no new snow")
+    if future_frac > 0.5 and scen:
+        # Mostly forecast: describe it probabilistically
+        if p10 >= 0.15:
+            reasons.append(f"{round(p10 * 100)}% chance of 10+ cm fresh")
+        elif fresh_cm >= 3:
+            reasons.append(f"~{fresh_cm:.0f} cm fresh expected")
+        elif s96 < 1:
+            reasons.append("probably no new snow")
+    else:
+        if overnight >= 10:
+            reasons.append(f"{overnight:.0f} cm overnight")
+        elif s24 >= 3:
+            reasons.append(f"{s24:.0f} cm in 24 h")
+        if s96 >= max(5, s24 + 3):
+            reasons.append(f"{s96:.0f} cm over 4 days")
+        elif s96 < 1:
+            reasons.append("no new snow")
 
     # Model 10 m gusts are smoothed over a grid cell and run light on an exposed
     # ridge; free-air wind at summit height (700 hPa) is a better ridge proxy.
@@ -171,7 +204,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
         "score": total, "label": label, "reasons": reasons[:4], "flags": flags,
         "parts": {"fresh": round(f_fresh, 2), "wind": round(f_wind, 2), "vis": round(f_vis, 2),
                   "temp": round(f_temp, 2), "surface": round(f_surf, 2)},
-        "fresh_cm": round(fresh_cm, 1), "snow_24h": round(s24, 1), "snow_96h": round(s96, 1),
+        "fresh_cm": round(fresh_cm, 1), "p_fresh10": round(p10, 2), "snow_24h": round(s24, 1), "snow_96h": round(s96, 1),
         "overnight_cm": round(overnight, 1),
         "during_cm": round(during, 1), "gust_max": None if gmax is None else round(gmax),
         "t_lift": None if tmean is None else round(tmean, 1),

@@ -311,6 +311,26 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
     # Surface state (melt-freeze crust tracking) per point ------------------
     surface = {p: score.track_surface({**hourly[p], "_times": times}) for p in pts}
 
+    # Scenario pool for the rating: every deterministic run and ensemble member is a
+    # possible future, weighted like the blend for that day's tier.
+    def snow_pool(d, p):
+        tier = blend.tier_for_lead(max(0, lead_of(d)), wcfg)
+        share = wcfg[tier]["det_share"]
+        nine = tindex.get(f"{d}T{cfg['lift_hours'][0]:02d}:00")
+        if nine is None:
+            return []
+        covers = lambda arr: arr[nine - 1] is not None  # noqa: E731  (data up to 9 am)
+        dw = blend.normalise({m: w for m, w in det_w(tier).items() if covers(det[m][p]["snow"])}) if share else {}
+        ew = blend.normalise({e: w for e, w in ens_w(tier).items()
+                              if any(covers(mm["snow"]) for mm in ens[e][p])})
+        dshare = share if dw else 0.0
+        eshare = (1 - dshare) if ew else 0.0
+        pool = [(dshare * w, det[m][p]["snow"]) for m, w in dw.items()]
+        for e, w in ew.items():
+            mems = [mm["snow"] for mm in ens[e][p] if covers(mm["snow"])]
+            pool += [(eshare * w / len(mems), sn) for sn in mems]
+        return pool
+
     # Daily summaries ---------------------------------------------------------
     hp = cfg["headline_point"]
     days_out = []
@@ -349,7 +369,8 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
         if hp not in entry["points"]:
             continue
         if lead >= 0:
-            entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i)
+            entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i,
+                                               snow_pool(d, hp))
             entry["confidence"] = score.confidence(lead, entry["points"][hp]["snow"])
             entry["sky"] = score.sky(entry["points"][hp], lead)
         days_out.append(entry)
