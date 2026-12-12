@@ -6,7 +6,7 @@ name: Update lifts
 # so this doesn't use the forecast API quota.
 on:
   schedule:
-    - cron: '*/30 14-23 * * *'
+    - cron: '5,35 14-23 * * *'
   workflow_dispatch:
 
 permissions:
