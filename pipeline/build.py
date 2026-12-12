@@ -313,7 +313,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
 
     # Scenario pool for the rating: every deterministic run and ensemble member is a
     # possible future, weighted like the blend for that day's tier.
-    def snow_pool(d, p):
+    def scenario_pool(d, p):
         tier = blend.tier_for_lead(max(0, lead_of(d)), wcfg)
         share = wcfg[tier]["det_share"]
         nine = tindex.get(f"{d}T{cfg['lift_hours'][0]:02d}:00")
@@ -325,11 +325,20 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                               if any(covers(mm["snow"]) for mm in ens[e][p])})
         dshare = share if dw else 0.0
         eshare = (1 - dshare) if ew else 0.0
-        pool = [(dshare * w, det[m][p]["snow"]) for m, w in dw.items()]
+        pool = []
+        for m, w in dw.items():
+            P, Sm = det[m][p], det[m].get("summit", det[m][p])
+            pool.append({"w": dshare * w, "kind": "det", "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
+                         "wind": P["wind"], "cloud": P["cloud"], "cloud_low": P["cloud_low"], "vis": P["vis"],
+                         "gust": Sm["gust"], "w700": Sm["w700"]})
         for e, w in ew.items():
-            mems = [mm["snow"] for mm in ens[e][p] if covers(mm["snow"])]
-            pool += [(eshare * w / len(mems), sn) for sn in mems]
+            mids, sums = ens[e][p], ens[e].get("summit", ens[e][p])
+            pairs = [(mm, sums[k] if k < len(sums) else mm) for k, mm in enumerate(mids) if covers(mm["snow"])]
+            for mm, sm in pairs:
+                pool.append({"w": eshare * w / len(pairs), "kind": "ens", "snow": mm["snow"], "rain": mm["rain"],
+                             "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"]})
         return pool
+
 
     # Daily summaries ---------------------------------------------------------
     hp = cfg["headline_point"]
@@ -370,7 +379,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
             continue
         if lead >= 0:
             entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i,
-                                               snow_pool(d, hp))
+                                               scenario_pool(d, hp))
             entry["confidence"] = score.confidence(lead, entry["points"][hp]["snow"])
             entry["sky"] = score.sky(entry["points"][hp], lead)
         days_out.append(entry)

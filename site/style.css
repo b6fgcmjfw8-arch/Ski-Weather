@@ -107,6 +107,7 @@ main { max-width: 860px; margin: 0 auto; padding: 12px 10px 40px; }
 .conf i { width: 5px; height: 5px; border-radius: 50%; background: var(--axis); display: block; }
 .conf i.on { background: var(--text-secondary); }
 .flag { font-size: 11px; }
+.pgreat { font-size: 11px; color: var(--text-secondary); margin-left: 5px; white-space: nowrap; }
 
 /* Detail */
 .detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }

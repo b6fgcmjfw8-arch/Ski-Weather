@@ -39,9 +39,7 @@ Exact cm at day 12 would be false precision.
 ## Day rating: fresh snow
 Snow from the 96 h before 9 am, each hour weighted 1 − age/96: 100% just before 9 am, 75% a day old, 50% two days, 25% three days, 0% after four. The weighted total maps to points: 0 cm 0%, 5 cm 40%, 10 cm 70%, 20+ cm 100% of 35.
 
-For future days the fresh-snow points are an expected value: computed for every deterministic run and ensemble member (past hours from the blend, future hours from that scenario), then averaged with the blend weights. Using the daily median instead systematically under-scored later days (medians of skewed snowfall are ~0, and sums of medians understate totals).
-
-Known remaining bias: wind, cloud and temperature for days 7+ come from averaged ensembles, which smooth out peaks, so long-range days can look calmer than they will be.
+Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day: fresh snow, ridge wind, flat light, temperature/wind chill and rain, with the lift-hold and rain caps applied per scenario. Past hours come from the blend. The headline score is the weighted average; P(80+), P(lift hold) and P(rain) are weighted shares. Ridge wind = max(10 m gust, 700 hPa wind); ensemble members lack 700 hPa wind and use the blended value (a fixed gust→ridge multiplier was tried and rejected: GFS's very low 10 m gusts made it triple realistic ECMWF gusts). Using medians instead under-scores later days, because the median of skewed snowfall is ~0 and sums of medians understate totals. The melt-freeze crust is still tracked on the blend.
 
 ## Verification
 - **Truth**, per 24 h window ending 06:00 local:

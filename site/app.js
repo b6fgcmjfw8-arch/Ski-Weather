@@ -112,7 +112,7 @@ function renderDays() {
       <div class="dname">${dayName(d)}</div>
       <div class="ddate">${dateShort(d.date)} ${confDots(d.confidence)}</div>
       <div class="sky" aria-hidden="true">${SKY[d.sky] || ""}</div>
-      <div><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span></div>
+      <div><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat" title="Chance of a great day (80+)">${Math.round(d.rating.p_great * 100)}% 80+</span>` : ""}</div>
       <div class="snow">${snowTxt}</div>
       <div class="temps">${deg(P.tmax)} / ${deg(P.tmin)}</div>
       <div class="wind">💨 ${r0(wind)} km/h${d.rating.flags.includes("lift-hold") ? " ⚠️" : ""}</div>
@@ -146,10 +146,11 @@ function renderDetail() {
     [`Snow at ${point(state.elev).short}`, s.p50 == null ? "–" : `${cm(s.p50)} cm`, s.p90 != null && s.p90 >= 1 ? `range ${r0(s.p10)}–${r0(s.p90)} · ${s.prob5}% chance 5+ cm` : ""],
     ["Overnight before", `${cm(R.overnight_cm)} cm`, "4 pm – 9 am, Village"],
     ["Fresh snow", `${cm(R.fresh_cm)} cm`, d.lead >= 2 ? `expected · ${Math.round((R.p_fresh10 || 0) * 100)}% chance of 10+ cm` : `weighted, from ${cm(R.snow_96h)} cm in 4 days`],
-    ["Ridge wind (max)", `${r0(Math.max(d.points.summit.gust_max || 0, d.points.summit.ridge_max || 0))} km/h`, "lift hours"],
+    ...(d.lead >= 1 && R.p_great != null ? [["Chance of a great day", `${Math.round(R.p_great * 100)}%`, `scoring 80+, across ${R.n_scenarios} scenarios`]] : []),
+    ["Ridge wind (max)", `${r0(R.gust_max)} km/h`, d.lead >= 1 ? `typical · ${Math.round((R.p_hold || 0) * 100)}% chance of lift holds` : "lift hours"],
     ["Freezing level", P.fzl_max == null ? "–" : `${r0(P.fzl_min)}–${r0(P.fzl_max)} m`, ""],
     ["Low cloud", P.cloud_low == null ? (P.cloud == null ? "–" : `${P.cloud}% cloud`) : `${P.cloud_low}%`, "lift hours"],
-    ["Rain", s.rain_mm >= 0.5 ? `${r1(s.rain_mm)} mm` : "none", ""],
+    ["Rain", s.rain_mm >= 0.5 ? `${r1(s.rain_mm)} mm` : "none", d.lead >= 1 && R.p_rain ? `${Math.round(R.p_rain * 100)}% chance during lift hours` : ""],
     ...pts.map((p) => [`${p.short} ${p.elev} m`, `${deg(d.points[p.key].tmax)} / ${deg(d.points[p.key].tmin)}`, "high / low"]),
   ];
   if (R.wind_chill != null && R.wind_chill < -20) facts.push(["Wind chill", `${R.wind_chill}°`, "coldest, Village"]);
@@ -363,7 +364,7 @@ function renderAbout() {
     <p><b>Sources.</b> Weather models via <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0): ${F.models.filter((m) => m.ok).map((m) => `${m.label} (${m.provider})`).join(", ")}. Ensembles: ${F.ensembles.filter((m) => m.ok).map((m) => `${m.label} ×${m.members}`).join(", ")}. Snow pillow: Alberta Environment and Protected Areas, station 05BB803 (provisional data). Snow report and forecaster text: Banff Sunshine Village.</p>
     <p><b>Elevation.</b> Each model is queried separately at the base, Village and summit, with temperature adjusted to that height. Rain vs snow and snow density (snow-to-water ratio, 7:1 to 16:1 by temperature) are computed per elevation from temperature and humidity, not taken from the models' fixed 7:1.</p>
     <p><b>Blending.</b> Days 0–2 lean on high-resolution models (HRDPS 2.5 km, ECMWF 9 km, RDPS); days 3–6 mix global models with ensembles; days 7+ use ensembles only, with their spread widened because raw ensembles are over-confident. The best estimate is a weighted median; the range covers 8 in 10 outcomes.</p>
-    <p><b>Day rating.</b> Fresh snow (35): snow from the last 4 days, fading linearly from 100% (fell just before 9 am) to 0% (4 days old); 20+ cm of weighted snow is full marks. For future days it is scored across every model run and ensemble member and averaged, so a real chance of a storm earns partial credit instead of being hidden by a "probably dry" median. Wind (20), visibility (15), temperature (15) and snow surface (15). Likely lift holds cap the day at 40; rain at the Village caps it at 30. Confidence dots: ●●● high, ●●○ medium, ●○○ low.</p>
+    <p><b>Day rating.</b> Every model run and ensemble member (~100–170 scenarios) is rated as a full day, and the score is their weighted average; "80+ %" is the share of scenarios that make it a great day, and lift-hold and rain chances come out the same way. Fresh snow (35): snow from the last 4 days, fading linearly from 100% (fell just before 9 am) to 0% (4 days old); 20+ cm of weighted snow is full marks. Wind (20), visibility (15), temperature (15) and snow surface (15). Likely lift holds cap the day at 40; rain at the Village caps it at 30. Confidence dots: ●●● high, ●●○ medium, ●○○ low.</p>
     <p>Updated every 3 hours. A personal tool, not an official forecast. Check the resort and Avalanche Canada before heading out.</p>`;
 }
 
