@@ -1,5 +1,5 @@
 """Ski-day rating, melt-freeze surface tracking, confidence and sky summary."""
-from .physics import wind_chill
+from .physics import EXPOSURE, sun_bonus, wind_chill
 
 
 def interp(x, pts):
@@ -115,7 +115,10 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
     blend_scn = {"w": 1.0, "kind": "blend", "snow": sn, "rain": H["rain"], "temp": H["temp"],
                  "wind": H["wind"], "cloud": H["cloud"], "cloud_low": H["cloud_low"], "vis": H["vis"],
-                 "gust": S["gust"], "w700": S["w700"], "wind_s": S["wind"]}
+                 "gust": S["gust"], "w700": S["w700"], "wind_s": S["wind"],
+                 "ghi": H.get("ghi"), "dni": H.get("dni"), "dhi": H.get("dhi")}
+    elev = H.get("sun_elev") or [None] * len(sn)
+    kv = EXPOSURE.get(hp, 0.3)
 
     def val(sc, key, i):
         """Scenario value at hour i; past hours and gaps fall back to the blend."""
@@ -139,11 +142,11 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
         # ---- felt wind up top: summit gusts or 80% of free-air wind at summit height,
         # averaged over the three windiest lift hours (one gusty hour doesn't ruin a day)
-        felt, sustained = [], []
+        felt, vwind = [], []
         for i in lift:
             r700 = S["w700"][i] if ens else val(sc, "w700", i)
             felt.append(max(val(sc, "gust", i) or 0, 0.8 * (r700 or 0)))
-            sustained.append(max(val(sc, "wind_s", i) or 0, 0.6 * (r700 or 0)))
+            vwind.append(max(val(sc, "wind", i) or 0, kv * (r700 or 0)))   # estimated Village wind
         top = sorted(felt, reverse=True)[:3]
         wfelt = sum(top) / len(top) if top else None
         n_extreme = sum(1 for g in felt if g >= EXTREME_WIND)
@@ -169,12 +172,26 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         clouds = [x for x in (val(sc, "cloud", i) for i in lift) if x is not None]
         cmean = sum(clouds) / len(clouds) if clouds else None
 
-        # ---- temperature: feels-like (wind chill) on the cold side, actual on the warm side
+        # ---- temperature: Village feels-like (wind chill + sun) on the cold side,
+        # actual temperature on the warm side; pure wind chill for frostbite risk
         lt = [x for x in (val(sc, "temp", i) for i in lift) if x is not None]
         tmean = sum(lt) / len(lt) if lt else None
         tmax = max(lt) if lt else None
-        feels = [wind_chill(t, w) for t, w in zip((val(sc, "temp", i) for i in lift), sustained) if t is not None]
+        feels, chills = [], []
+        for k, i in enumerate(lift):
+            t = val(sc, "temp", i)
+            if t is None:
+                continue
+            w = vwind[k]
+            wc = wind_chill(t, w)
+            if ens:   # members have total sunshine only; split it ourselves
+                bonus = sun_bonus(w, elev[i], val(sc, "ghi", i), None, None, val(sc, "cloud", i))
+            else:
+                bonus = sun_bonus(w, elev[i], val(sc, "ghi", i), val(sc, "dni", i), val(sc, "dhi", i), val(sc, "cloud", i))
+            chills.append(wc)
+            feels.append(wc + bonus)
         fmean = sum(feels) / len(feels) if feels else tmean
+        wcmin = min(chills) if chills else None
         f_temp = 0.7 if tmean is None else min(interp(fmean, COLD), interp(tmean, WARM))
         nt = [x for x in (val(sc, "temp", i) for i in night) if x is not None]
         nmin = min(nt) if nt else None
@@ -190,7 +207,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         f = {"fresh": f_fresh, "wind": interp(wfelt, WIND) if wfelt is not None else 0.7,
              "vis": f_vis, "temp": f_temp}
         return {"f": f, "fresh": fresh_raw, "during": sum(val(sc, "snow", i) or 0 for i in lift), "fresh_eff": fresh_eff, "wfelt": wfelt, "extreme": n_extreme >= 2,
-                "flat": flat / len(lift), "cmean": cmean, "tmean": tmean, "tmax": tmax, "feels": fmean,
+                "flat": flat / len(lift), "cmean": cmean, "tmean": tmean, "tmax": tmax, "feels": fmean, "wcmin": wcmin,
                 "rain": rain, "corn": corn, "slush": slush}
 
     scens = []
@@ -293,8 +310,15 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     elif cmean is not None and cmean < 25:
         reasons.append("sunny")
 
-    if feels is not None and feels <= -30:
-        reasons.append(f"bitterly cold (feels like {feels:.0f}°)")
+    p_frost = share(lambda r: r["wcmin"] is not None and r["wcmin"] <= -28)
+    p_frost_hi = share(lambda r: r["wcmin"] is not None and r["wcmin"] <= -40)
+    wcmin = _wmedian([(w, r["wcmin"]) for w, r in scens if r["wcmin"] is not None])
+    if p_frost_hi >= 0.5:
+        flags.append("frostbite")
+        reasons.append(f"high frostbite risk (wind chill {wcmin:.0f})")
+    elif p_frost >= 0.5:
+        flags.append("frostbite")
+        reasons.append(f"frostbite risk on exposed skin (wind chill {wcmin:.0f})")
     elif feels is not None and feels <= -25:
         reasons.append(f"cold (feels like {feels:.0f}°)")
 
@@ -322,6 +346,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         "wind_felt": None if wmed is None else round(wmed),
         "t_lift": None if tmean is None else round(tmean, 1),
         "feels_like": None if feels is None else round(feels),
+        "wind_chill_min": None if wcmin is None else round(wcmin),
     }
 
 

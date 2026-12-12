@@ -18,10 +18,11 @@ DET_HOURLY = [
     "snow_depth", "freezing_level_height", "wind_speed_10m", "wind_gusts_10m",
     "wind_direction_10m", "visibility", "cloud_cover", "cloud_cover_low", "weather_code",
     "wind_speed_700hPa", "wind_direction_700hPa",
+    "shortwave_radiation", "direct_normal_irradiance", "diffuse_radiation",
 ]
 ENS_HOURLY = [
     "temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m",
-    "wind_gusts_10m", "cloud_cover", "freezing_level_height",
+    "wind_gusts_10m", "cloud_cover", "freezing_level_height", "shortwave_radiation",
 ]
 
 UA = "ski-weather-dashboard/1.0 (personal, non-commercial)"

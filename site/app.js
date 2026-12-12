@@ -76,12 +76,19 @@ function upcoming() { return F.days.filter((d) => d.lead >= 0 && d.rating); }
 
 const stormShade = (p) => (p >= 0.6 ? ["var(--seq-600)", "#fff"] : p >= 0.4 ? ["var(--seq-400)", "#fff"] : ["var(--seq-200)", "#0b0b0b"]);
 
+function feelsLine(P) {
+  if (P.feels_lift == null) return "";
+  const sun = P.wchill_lift != null && P.feels_lift - P.wchill_lift >= 2;
+  const txt = sun ? `feels like ${deg(P.feels_lift)} in the sun (${deg(P.wchill_lift)} in shade or wind)` : `feels like ${deg(P.feels_lift)}`;
+  return `<div class="conf-line">Village: ${txt} · wind ~${P.wind_lift ?? "–"} km/h</div>`;
+}
+
 function detailHTML(d) {
   const R = d.rating, C = d.confidence;
   const parts = [["Fresh snow", R.parts.fresh, 35], ["Wind", R.parts.wind, 20], ["Visibility", R.parts.vis, 15], ["Temperature", R.parts.temp, 15], ["Surface", R.parts.surface, 15]];
   return `<div class="ddetail">
     ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}
-    ${d.points[ELEV].wind_lift != null ? `<div class="conf-line">Village: wind ~${d.points[ELEV].wind_lift} km/h, feels like ${deg(d.points[ELEV].feels_min)} at the coldest</div>` : ""}
+    ${feelsLine(d.points[ELEV])}
     <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
     <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>
   </div>`;
@@ -110,7 +117,7 @@ function renderDays() {
       <div class="sk" aria-hidden="true">${SKY[d.sky] || ""}</div>
       <div class="sc"><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${pg}</div>
       <div class="sn"><div>${snowTxt}${hold}</div>${chip}</div>
-      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span>${P.feels_min != null ? `<small class="fl">feels ${deg(P.feels_min)}</small>` : ""}</div>
+      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
   }).join("");
 

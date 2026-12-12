@@ -44,7 +44,7 @@ Comfort-and-conditions score for a recreational skier at the Village, lift hours
 | Fresh snow | 35 | Snow of the last 96 h before 9 am, each hour weighted 1 − age/96, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/5/10/20/30 cm → 0/25/50/85/100%. A clean spring corn cycle counts at least 40%. |
 | Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. 25/40/55/70/90 km/h → 100/75/45/20/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
 | Visibility | 15 | Graded per hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0.3; cloud > 85% → 0.65; 40–85% → 0.9; clearer → 1.0. |
-| Temperature | 15 | Cold side uses feels-like (wind chill from Village temperature and max(summit 10 m wind, 0.6 × 700 hPa wind)): −15 → 100%, −25 → 70%, −32 → 30%, −40 → 0. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
+| Temperature | 15 | Cold side uses the Village feels-like (wind chill + sun, below): −15 → 100%, −25 → 70%, −32 → 30%, −40 → 0. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
 | Surface | 15 | Rain → 0; spring corn (overnight ≤ −3 °C, day max 0 to +7 °C, mostly sunny) → 0.9; slush (no overnight freeze) → 0.35; unburied melt-freeze crust → 0.1–0.2 (partial credit as new snow buries it); softening → 0.6. |
 
 Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, Fair 45+, else Poor. "% great" is the share of scenarios scoring 78+.
@@ -54,7 +54,16 @@ Whole-day scenarios: every deterministic run and ensemble member (weighted like 
 Sanity checks (synthetic days): bluebird 25 cm overnight → 96 Epic; same but overcast → 91; 25 cm with 70 km/h wind → 70; snowing 15 cm all day → 68; dry sunny −8 calm → 65; sunny −25 calm → 53; −15 with 45 km/h → 53; spring corn → 76; slush → 49; rain → 30.
 
 ## Village wind and feels-like
-Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind at each point = max(model 10 m wind, k × 700 hPa wind) with exposure k = 0.2 base, 0.3 Village (partly sheltered bowl), 0.6 summit. These are judgement calls to tune if a Village anemometer feed turns up. Feels-like = Environment Canada wind chill from that point's temperature and estimated wind. The day list shows the coldest feels-like at the Village during lift hours. The rating's temperature part still uses upper-mountain exposure (summit wind), since that's what you feel on the lifts.
+**Wind.** Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind = max(model 10 m wind, k × 700 hPa wind), k = 0.2 base, 0.3 Village (partly sheltered bowl), 0.6 summit (`physics.EXPOSURE`). Judgement calls; tune if a Village anemometer feed turns up.
+
+**Feels-like = wind chill + sun bonus** (method from an expert review; option "(a)": keeps the Environment Canada wind chill people know and adds the radiation physics UTCI's mean radiant temperature uses):
+- Sun elevation from date/time (mid-hour; radiation is a backward hourly mean).
+- Absorbed solar Q = 0.7 × (0.36 × (DHI + 0.8 × GHI) + 0.725 × fp × DNI), with fp the standing-person projected-area factor and 0.8 snow albedo. Without a direct/diffuse split (ensembles), it's derived from GHI (Erbs-style), or from cloud cover with a clear-sky estimate.
+- Heat-transfer coefficient h = 3.0 + 8.3 × v^0.6 with v = max(0.67 × wind / 3.6, 1.34) m/s.
+- Bonus = min(8, 0.5 × Q / h); 0 when the sun is below 3°. 0.5 is the shade/turning/lift-ride de-rating (main tuning knob); the cap keeps −20 from reading warmer than −12.
+- Checks: −15 °C calm sunny Dec noon → −9; same overcast → −14; −15 at 30 km/h sunny → −23; −5 calm sunny March → +3; −25 at 20 km/h overcast → −36.
+
+The day list shows the lift-hours average feels-like at the Village; the day detail adds "in the sun (… in shade or wind)" when the sun is worth 2°+. The rating's cold curve uses the Village feels-like per scenario. Frostbite risk uses pure Village wind chill (no sun credit): flagged at ≤ −28, "high" at ≤ −40 (Environment Canada bands).
 
 ## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.

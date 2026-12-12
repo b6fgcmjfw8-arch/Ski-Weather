@@ -170,14 +170,15 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                 rh = mem.get("relative_humidity_2m") or [None] * n
                 pr = mem.get("precipitation") or [None] * n
                 wd = mem.get("wind_speed_10m") or [None] * n
-                out = {k: [None] * T for k in ("temp", "snow", "rain", "precip", "gust", "wind", "cloud", "fzl")}
+                out = {k: [None] * T for k in ("temp", "snow", "rain", "precip", "gust", "wind", "cloud", "fzl", "ghi")}
                 for j, i in enumerate(idx):
                     if i is None:
                         continue
                     s, r = physics.partition(pr[j], tt[j], rh[j], wd[j])
                     out["temp"][i], out["snow"][i], out["rain"][i], out["precip"][i] = tt[j], s, r, pr[j]
                     out["wind"][i] = wd[j]
-                    for src, dst in (("wind_gusts_10m", "gust"), ("cloud_cover", "cloud"), ("freezing_level_height", "fzl")):
+                    for src, dst in (("wind_gusts_10m", "gust"), ("cloud_cover", "cloud"), ("freezing_level_height", "fzl"),
+                                     ("shortwave_radiation", "ghi")):
                         arr = mem.get(src)
                         if arr:
                             out[dst][i] = arr[j]
@@ -282,7 +283,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                 if v is None and var in ("w700", "cloud_low", "vis"):
                     # Not in ensembles: keep using the long-range deterministic models
                     v = wmean([(det[m][p][var][i], w) for m, w in det_w("mid").items()])
-                if v is None and var not in ("cloud_low", "vis", "rh", "w700"):
+                if v is None and var not in ("cloud_low", "vis", "rh", "w700", "dni", "dhi"):
                     # fall back to ensemble mean
                     ep = []
                     for eid, w in ew.items():
@@ -308,17 +309,25 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                         H[var][i] = target / len(idxs)
         hourly[p] = H
 
-    # Estimated wind and feels-like (wind chill) at each point -------------------
-    # Model 10 m winds are smoothed over the terrain and run light; part of the
-    # free-air (700 hPa) wind mixes down. Rough exposure factors, to be tuned:
-    # base (treed valley) 0.2, Village (partly sheltered bowl) 0.3, summit (ridge) 0.6.
-    EXPOSURE = {"base": 0.2, "mid": 0.3, "summit": 0.6}
+    # Sun elevation for each hour (radiation is a backward hourly mean: use mid-hour)
+    lat, lon = next((q["lat"], q["lon"]) for q in cfg["points"] if q["key"] == cfg["headline_point"])
+    sun_elev = []
+    for t in times:
+        u = (dt.datetime.fromisoformat(t).replace(tzinfo=tz) - dt.timedelta(minutes=30)).astimezone(dt.timezone.utc)
+        sun_elev.append(round(physics.solar_elevation(u, lat, lon), 1))
+
+    # Estimated wind, wind chill and skier feels-like (wind chill + sun) at each point.
+    # Model 10 m winds are smoothed and run light; part of the free-air wind mixes down.
+    w700_all = hourly["summit"]["w700"] if "summit" in hourly else None
     for p in pts:
         H = hourly[p]
-        k = EXPOSURE.get(p, 0.3)
-        w700 = hourly["summit"]["w700"] if "summit" in hourly else H["w700"]
+        k = physics.EXPOSURE.get(p, 0.3)
+        w700 = w700_all or H["w700"]
         H["wind_est"] = [None if w is None and r is None else max(w or 0, k * (r or 0)) for w, r in zip(H["wind"], w700)]
-        H["feels"] = [physics.wind_chill(t, w) if t is not None else None for t, w in zip(H["temp"], H["wind_est"])]
+        H["wchill"] = [physics.wind_chill(t, w) if t is not None else None for t, w in zip(H["temp"], H["wind_est"])]
+        H["feels"] = [physics.feels_like(H["temp"][i], H["wind_est"][i], sun_elev[i], H["ghi"][i], H["dni"][i],
+                                         H["dhi"][i], H["cloud"][i]) for i in range(T)]
+        H["sun_elev"] = sun_elev
 
     # Surface state (melt-freeze crust tracking) per point ------------------
     surface = {p: score.track_surface({**hourly[p], "_times": times}) for p in pts}
@@ -342,14 +351,15 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
             P, Sm = det[m][p], det[m].get("summit", det[m][p])
             pool.append({"w": dshare * w, "kind": "det", "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
                          "wind": P["wind"], "cloud": P["cloud"], "cloud_low": P["cloud_low"], "vis": P["vis"],
-                         "gust": Sm["gust"], "w700": Sm["w700"], "wind_s": Sm["wind"]})
+                         "gust": Sm["gust"], "w700": Sm["w700"], "wind_s": Sm["wind"],
+                         "ghi": P["ghi"], "dni": P["dni"], "dhi": P["dhi"]})
         for e, w in ew.items():
             mids, sums = ens[e][p], ens[e].get("summit", ens[e][p])
             pairs = [(mm, sums[k] if k < len(sums) else mm) for k, mm in enumerate(mids) if covers(mm["snow"])]
             for mm, sm in pairs:
                 pool.append({"w": eshare * w / len(pairs), "kind": "ens", "snow": mm["snow"], "rain": mm["rain"],
                              "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"],
-                             "wind_s": sm["wind"]})
+                             "wind_s": sm["wind"], "ghi": mm.get("ghi")})
         return pool
 
 
@@ -380,6 +390,12 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
                 "t_lift": r1(sum(lt) / len(lt)) if lt else None,
                 "feels_min": r0(min(x for x in (H["feels"][i] for i in lift) if x is not None))
                 if any(H["feels"][i] is not None for i in lift) else None,
+                "feels_lift": r0(sum(x for x in (H["feels"][i] for i in lift) if x is not None) /
+                                 max(1, sum(1 for i in lift if H["feels"][i] is not None))),
+                "wchill_lift": r0(sum(x for x in (H["wchill"][i] for i in lift) if x is not None) /
+                                  max(1, sum(1 for i in lift if H["wchill"][i] is not None))),
+                "wchill_min": r0(min(x for x in (H["wchill"][i] for i in lift) if x is not None))
+                if any(H["wchill"][i] is not None for i in lift) else None,
                 "wind_lift": r0(sum(x for x in (H["wind_est"][i] for i in lift) if x is not None) /
                                 max(1, sum(1 for i in lift if H["wind_est"][i] is not None))),
                 "gust_max": r0(max(lg)) if lg else None,
@@ -412,8 +428,10 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
     storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of, lo=1, hi=14)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
-    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700", "wind_est") else r0(v) for v in arr]
-                      for k, arr in hourly[p].items()} for p in pts}
+    KEEP = ("snow", "rain", "temp", "gust", "wind", "wind_est", "cloud", "cloud_low", "fzl", "w700", "feels", "wchill")
+    INT = ("cloud", "cloud_low", "gust", "wind", "wind_est", "fzl", "w700")
+    hourly_out = {p: {k: [r0(v) if k in INT else r1(v) for v in hourly[p][k]] for k in KEEP if k in hourly[p]}
+                  for p in pts}
 
     # Per-model hourly at headline point (temp, snow, gust) for comparison charts
     models_hourly = {}

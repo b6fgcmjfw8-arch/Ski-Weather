@@ -72,3 +72,63 @@ def wind_chill(t, wind_kmh):
         return t
     v = wind_kmh ** 0.16
     return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v
+
+
+# ------------------------------------------------------------------ sun
+#
+# Feels-like for a skier = wind chill + a sun bonus. Method (reviewed by an expert
+# pass): absorbed solar on a standing person from direct, diffuse and snow-reflected
+# light, divided by a wind-dependent heat-transfer coefficient, de-rated for shade /
+# turning / lift rides and capped so it can't make -20 feel like spring.
+
+SUN_FACTOR = 0.5     # exposure de-rating (main tuning knob)
+# Share of the free-air (700 hPa) wind that reaches each point, on top of the model's
+# smoothed 10 m wind. Judgement calls: treed base, partly sheltered Village bowl, ridge.
+EXPOSURE = {"base": 0.2, "mid": 0.3, "summit": 0.6}
+SUN_CAP = 8.0        # max bonus, C
+SNOW_ALBEDO = 0.8
+
+
+def solar_elevation(utc_dt, lat, lon):
+    """Solar elevation angle in degrees (NOAA-style approximation, ~0.5 deg)."""
+    n = utc_dt.timetuple().tm_yday
+    hour = utc_dt.hour + utc_dt.minute / 60
+    B = math.radians(360 / 365 * (n - 81))
+    eot = 9.87 * math.sin(2 * B) - 7.53 * math.cos(B) - 1.5 * math.sin(B)  # minutes
+    decl = math.radians(23.44) * math.sin(math.radians(360 / 365 * (n - 81)))
+    solar_time = hour + lon / 15 + eot / 60
+    H = math.radians(15 * (solar_time - 12))
+    phi = math.radians(lat)
+    s = math.sin(phi) * math.sin(decl) + math.cos(phi) * math.cos(decl) * math.cos(H)
+    return math.degrees(math.asin(max(-1.0, min(1.0, s))))
+
+
+def sun_bonus(wind_kmh, elev, ghi=None, dni=None, dhi=None, cloud=None):
+    """Degrees C the sun adds to how warm it feels. 0 at night / low sun."""
+    if elev is None or elev < 3:
+        return 0.0
+    s = math.sin(math.radians(elev))
+    if ghi is None:
+        if cloud is None:
+            return 0.0
+        c = max(0.0, min(1.0, cloud / 100))
+        ghi = 1200 * s * math.exp(-0.06 / s) * (1 - 0.75 * c ** 3.4)
+    if ghi < 20:
+        return 0.0
+    if dni is None or dhi is None:
+        kt = ghi / (1361 * s)
+        fd = max(0.15, min(1.0, 1.4 - 1.6 * kt))
+        dhi = fd * ghi
+        dni = (ghi - dhi) / max(s, 0.1)
+    fp = 0.308 * math.cos(math.radians(elev * (0.998 - elev ** 2 / 50000)))   # projected area
+    q = 0.7 * (0.36 * (dhi + SNOW_ALBEDO * ghi) + 0.725 * fp * dni)        # absorbed, W/m2
+    v = max(0.67 * (wind_kmh or 0) / 3.6, 1.34)                             # m/s at body height
+    h = 3.0 + 8.3 * v ** 0.6                                                # W/m2K
+    return min(SUN_CAP, SUN_FACTOR * q / h)
+
+
+def feels_like(t, wind_kmh, elev=None, ghi=None, dni=None, dhi=None, cloud=None):
+    """Skier feels-like: wind chill plus sun bonus."""
+    if t is None:
+        return None
+    return wind_chill(t, wind_kmh) + sun_bonus(wind_kmh, elev, ghi, dni, dhi, cloud)
