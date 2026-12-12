@@ -99,7 +99,7 @@ window.addEventListener("scroll", hideTip, { passive: true });
  *         divider?: index where "now" begins }
  */
 export function columns(container, o) {
-  const pad = { l: 34, r: 8, t: o.topLabels ? 18 : 10, b: 24 };
+  const pad = { l: o.padL ?? 34, r: 8, t: o.topLabels ? 18 : 10, b: 24 };
   const { svg, plot } = frame(container, o.height || 200, pad);
   const n = o.values.length;
   const tops = o.values.map((v, i) => Math.max(v || 0, (o.hi && o.hi[i]) || 0) + ((o.stack && o.stack.values[i]) || 0));
@@ -177,9 +177,16 @@ function refLine(svg, plot, y, label) {
  *         refs: [{y, label}], nowT?, yFmt, tooltip(i), height, yMin?, yMax?, dayTicks: true }
  */
 export function lines(container, o) {
-  const pad = { l: 38, r: 8, t: 10, b: 24 };
+  const pad = { l: o.padL ?? 38, r: 8, t: 10, b: 24 };
   const { svg, plot } = frame(container, o.height || 200, pad);
   const n = o.t.length;
+  // Optional: line up points with the centres of a column chart that has `bandInset` bars
+  const full = { x0: plot.x0, x1: plot.x1 };
+  if (o.bandInset) {
+    const band = (plot.x1 - plot.x0) / o.bandInset;
+    plot.x0 += band / 2;
+    plot.x1 -= band / 2;
+  }
   let lo = Infinity, hi = -Infinity;
   const consider = (v) => { if (v != null && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } };
   o.series.forEach((s) => s.values.forEach(consider));
@@ -189,7 +196,7 @@ export function lines(container, o) {
   if (o.yMax != null) hi = Math.max(hi, o.yMax);
   if (!isFinite(lo)) { lo = 0; hi = 1; }
   const [ylo, yhi, step] = niceRange(lo, hi, 4);
-  yAxis(svg, plot, ylo, yhi, step, o.yFmt || ((v) => v));
+  yAxis(svg, { ...plot, x0: full.x0, x1: full.x1 }, ylo, yhi, step, o.yFmt || ((v) => v));
   const t0 = o.t[0], t1 = o.t[n - 1];
   const xOf = (i) => plot.x0 + ((o.t[i] - t0) / (t1 - t0)) * (plot.x1 - plot.x0);
   const yOf = (v) => plot.y1 - ((v - ylo) / (yhi - ylo)) * (plot.y1 - plot.y0);
@@ -202,11 +209,16 @@ export function lines(container, o) {
   for (let i = 0; i < n; i++) {
     const d = new Date(o.t[i]);
     if (o.tz ? o.hourOf(i) === 0 : d.getHours() === 0) {
-      if (k % every === 0) {
+      if (k % every === 0 || o.centerLabels) {
         const x = xOf(i);
-        el("line", { x1: x, x2: x, y1: plot.y1, y2: plot.y1 + 4, class: "axis" }, svg);
-        const t = el("text", { x: x + 2, y: plot.y1 + 15, "text-anchor": "start" }, svg);
-        t.textContent = o.dayLabel(i);
+        if (o.centerLabels) {
+          const t = el("text", { x, y: plot.y1 + 15, "text-anchor": "middle" }, svg);
+          t.textContent = o.dayLabel(i);
+        } else {
+          el("line", { x1: x, x2: x, y1: plot.y1, y2: plot.y1 + 4, class: "axis" }, svg);
+          const t = el("text", { x: x + 2, y: plot.y1 + 15, "text-anchor": "start" }, svg);
+          t.textContent = o.dayLabel(i);
+        }
       }
       k++;
     }

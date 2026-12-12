@@ -119,20 +119,37 @@ function renderDetail() {
     <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>`;
 }
 
+const PAD_L = 36;   // shared left padding so both snow charts line up
+const DAYS = 7;
+
+function renderSnowTotals() {
+  const P = F.plume;
+  const k7 = Math.min(P.blend.length - 1, (DAYS * 24) / P.step_h);
+  const k14 = P.blend.length - 1;
+  const tile = (lbl, k) => {
+    const b = P.blend[k];
+    const lo = Math.min(P.p10[k] ?? b, b), hi = Math.max(P.p90[k] ?? b, b);
+    return `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${r0(b)}<small>cm</small></div><div class="rng">likely ${r0(lo)}–${r0(hi)}</div></div>`;
+  };
+  $("#snow-totals").innerHTML = tile("Next 7 days", k7) + tile("Next 14 days", k14);
+}
+
 function renderTiming() {
-  // 3-hour blocks for the next 7 days
+  // 3-hour blocks for the next 7 days, aligned with the plume's 3-hour steps
   const H = F.hourly[ELEV];
-  const T = F.times, now = F.now_index;
-  const start = now - (now % 3);
+  const T = F.times, P = F.plume;
+  const start = P.start_index;
+  const n = (DAYS * 24) / P.step_h;
   const vals = [], labels = [], idx = [];
-  for (let i = start; i < Math.min(T.length, start + 7 * 24); i += 3) {
+  for (let j = 0; j < n; j++) {
+    const i = start + j * P.step_h;
     let sn = 0, rn = 0;
-    for (let k = i; k < i + 3 && k < T.length; k++) { sn += H.snow[k] || 0; rn += H.rain[k] || 0; }
+    for (let k = i; k < i + P.step_h && k < T.length; k++) { sn += H.snow[k] || 0; rn += H.rain[k] || 0; }
     vals.push(Math.round(sn * 10) / 10); idx.push([i, rn]);
-    labels.push(hourOf(T[i]) === 0 ? dayShort(T[i]) : "");
+    labels.push(hourOf(T[i]) < P.step_h ? dayShort(T[i]) : "");
   }
   columns($("#chart-3h"), {
-    values: vals, labels, color: "var(--series-1)", height: 190, minMax: 2, forceLabels: true,
+    values: vals, labels, color: "var(--series-1)", height: 170, minMax: 2, forceLabels: true, padL: PAD_L,
     tooltip: (j) => {
       const [i, rn] = idx[j];
       const t = T[i];
@@ -142,24 +159,29 @@ function renderTiming() {
       return h;
     },
   });
+  return n;
 }
 
-function renderPlume() {
+function renderPlume(n) {
+  // Running total over the same 7 days, points at the centre of each 3-hour bar.
+  // Value at block j = snow accumulated by the end of that block.
   const P = F.plume;
   const T = F.times;
-  const n = P.p50.length;
-  const t = [], ts = [];
-  for (let j = 0; j < n; j++) { const s = T[P.start_index + j * P.step_h]; ts.push(s); t.push(tms(s)); }
-  const series = Object.entries(P.models).map(([id, v]) => ({ values: Array.from({ length: n }, (_, j) => (j < v.length ? v[j] : null)), color: "var(--muted-line)", width: 1.25, muted: true, id }));
-  series.push({ values: P.blend.slice(0, n), color: "var(--series-1)", width: 2.5, name: "Best estimate", endLabel: true });
+  const at = (arr, j) => (arr && j + 1 < arr.length ? arr[j + 1] : null);
+  const ts = Array.from({ length: n }, (_, j) => T[P.start_index + j * P.step_h]);
+  const series = Object.entries(P.models).map(([id, v]) => ({ values: Array.from({ length: n }, (_, j) => at(v, j)), color: "var(--muted-line)", width: 1.25, muted: true, id }));
+  const best = Array.from({ length: n }, (_, j) => at(P.blend, j));
+  series.push({ values: best, color: "var(--series-1)", width: 2.5, name: "Best estimate", endLabel: true });
   const label = Object.fromEntries(F.models.map((m) => [m.id, m.label]));
   lines($("#chart-plume"), {
-    t, series, band: { lo: P.p10, hi: P.p90 }, height: 220, yMin: 0, tz: true,
-    hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => (i === 0 ? "" : dayShort(ts[i])),
+    t: ts.map((_, j) => j), series, height: 190, yMin: 0, tz: true, padL: PAD_L, bandInset: n, centerLabels: true,
+    band: { lo: Array.from({ length: n }, (_, j) => at(P.p10, j)), hi: Array.from({ length: n }, (_, j) => at(P.p90, j)) },
+    hourOf: (j) => (hourOf(ts[j]) < P.step_h ? 0 : 1), dayLabel: (j) => dayShort(ts[j]),
     tooltip: (j) => {
-      const mv = Object.entries(P.models).filter(([, v]) => j < v.length && v[j] != null).sort((a, b) => b[1][j] - a[1][j]);
-      let h = `<b>By ${dayShort(ts[j])} ${fmtHour(hourOf(ts[j]))}</b><br>Best estimate <b>${r0(P.blend[j])} cm</b><br>Likely ${r0(P.p10[j])}–${r0(P.p90[j])} cm`;
-      if (mv.length) h += `<br>Most: ${label[mv[0][0]]} ${r0(mv[0][1][j])} cm<br>Least: ${label[mv[mv.length - 1][0]]} ${r0(mv[mv.length - 1][1][j])} cm`;
+      const mv = Object.entries(P.models).filter(([, v]) => at(v, j) != null).sort((a, b) => at(b[1], j) - at(a[1], j));
+      const end = T[P.start_index + (j + 1) * P.step_h] || ts[j];
+      let h = `<b>By ${dayShort(end)} ${fmtHour(hourOf(end))}</b><br>Best estimate <b>${r0(best[j])} cm</b><br>Likely ${r0(at(P.p10, j))}–${r0(at(P.p90, j))} cm`;
+      if (mv.length) h += `<br>Most: ${label[mv[0][0]]} ${r0(at(mv[0][1], j))} cm<br>Least: ${label[mv[mv.length - 1][0]]} ${r0(at(mv[mv.length - 1][1], j))} cm`;
       return h;
     },
   });
@@ -204,8 +226,8 @@ function renderAll() {
   renderRecent();
   renderDays();
   renderDetail();
-  renderTiming();
-  renderPlume();
+  renderSnowTotals();
+  renderPlume(renderTiming());
   renderFzl();
   renderWind();
 }
