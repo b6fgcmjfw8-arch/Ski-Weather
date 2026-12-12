@@ -1,0 +1,88 @@
+name: Update forecast
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['pipeline/**', 'config/**', 'site/**', '.github/workflows/update.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-forecast-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch history (data branch)
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git worktree add history FETCH_HEAD
+          else
+            mkdir -p history
+          fi
+
+      - name: Build forecast
+        run: python -m pipeline.build --save-raw raw
+
+      - name: Archive, observations, verification
+        run: python -m pipeline.history --history history --site site
+
+      - name: Commit history to data branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config --global user.name "forecast-bot"
+          git config --global user.email "forecast-bot@users.noreply.github.com"
+          cd history
+          if [ ! -e .git ]; then
+            git init -q -b data
+            git remote add origin "$(git -C .. remote get-url origin)"
+            git -C .. config --get http.https://github.com/.extraheader >/dev/null && \
+              git config http.https://github.com/.extraheader "$(git -C .. config --get http.https://github.com/.extraheader)"
+          fi
+          git checkout -q -B data
+          git add -A
+          git commit -qm "data: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
+          git push -q origin HEAD:data
+
+      - name: Upload debug bundle
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug
+          path: |
+            raw/
+            site/data/
+            history/
+          retention-days: 3
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
