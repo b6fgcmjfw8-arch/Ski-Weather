@@ -34,12 +34,29 @@ Style: plain, friendly, specific and short. Lead with what matters for skiing (f
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["headline", "now", "coming", "watch", "best_day", "events"],
+    "required": ["headline", "recent", "today", "next_days", "ahead", "weather_events", "best_day", "events"],
     "properties": {
         "headline": {"type": "string", "description": "One sentence, max ~15 words: the single most useful takeaway right now."},
-        "now": {"type": "string", "description": "Current conditions in 2-3 sentences: recent snow, surface, today's weather, what's open."},
-        "coming": {"type": "string", "description": "The next 1-2 weeks in 2-4 sentences: storms, cold snaps, wind, clear spells, with days and amounts."},
-        "watch": {"type": "array", "items": {"type": "string"}, "description": "0-4 short bullets of things to watch for (storm potential, flat light, wind, extreme cold, crust, holiday crowds)."},
+        "recent": {"type": "string", "description": "What we've had over roughly the last 7 days, 2-3 sentences: snowfall (resort report and measured snow pillow), temperatures, wind events, any melt-freeze or rain."},
+        "today": {"type": "string", "description": "What conditions should be like on the hill today (or tomorrow if lifts are closed for the day), 2-3 sentences: snow surface quality, visibility / flat light, wind, cold, what's open."},
+        "next_days": {"type": "string", "description": "The next ~3 days, 2-4 sentences, day by day where it differs."},
+        "ahead": {"type": "string", "description": "The bigger picture for days 4-14, 1-3 sentences, honest about uncertainty."},
+        "weather_events": {
+            "type": "array",
+            "description": "Notable upcoming weather events in the next 14 days, soonest first, max 5: storms, snow days, cold snaps, wind events, warm-ups/chinooks/rain risk, clear spells, prolonged flat light.",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["start_date", "end_date", "kind", "title", "detail"],
+                "properties": {
+                    "start_date": {"type": "string", "description": "YYYY-MM-DD"},
+                    "end_date": {"type": "string", "description": "YYYY-MM-DD (same as start for one day)"},
+                    "kind": {"type": "string", "enum": ["storm", "snow", "cold", "wind", "warm", "clear", "flat_light"]},
+                    "title": {"type": "string", "description": "Short, e.g. 'Storm likely', 'Cold snap'"},
+                    "detail": {"type": "string", "description": "One short sentence with amounts/temperatures and confidence."},
+                },
+            },
+        },
         "best_day": {"type": "string", "description": "Best day to ski in the next 7 days and why, one sentence."},
         "events": {
             "type": "array",
@@ -107,6 +124,17 @@ def condense(site):
                 "surface": m.get("surface"),
             })
         out["days"] = days
+        past = []
+        for d in F["days"]:
+            if -7 <= d["lead"] < 0:
+                m = d["points"]["mid"]
+                past.append({"date": d["date"], "model_snow_cm": (m.get("snow") or {}).get("p50"),
+                             "rain_mm": (m.get("snow") or {}).get("rain_mm"),
+                             "village_high_low_C": [m.get("tmax"), m.get("tmin")],
+                             "summit_wind_kmh": max(d["points"]["summit"].get("gust_max") or 0,
+                                                    d["points"]["summit"].get("ridge_max") or 0),
+                             "cloud_pct": m.get("cloud")})
+        out["past_7_days_model_estimates"] = past
         P = F.get("plume") or {}
         if P.get("blend"):
             k7 = min(len(P["blend"]) - 1, 7 * 24 // P.get("step_h", 3))
@@ -123,6 +151,12 @@ def condense(site):
         out["resort_forecaster"] = {"summary": fc.get("summary"), "periods": fc.get("periods")}
         if O.get("pillow"):
             out["snow_pillow_village_water_mm_change"] = O["pillow"].get("change")
+    V = load("verification.json")
+    if V and V.get("truth"):
+        out["measured_last_days"] = {
+            "_note": "24 h to ~6 am on each date: resort_h24 = resort's 24 h snow (cm), swe_mm = new water measured by the Village snow pillow",
+            "days": V["truth"][-7:],
+        }
     if L:
         out["lifts"] = {
             "checked_local": L.get("checked_local"), "summary": L.get("summary"),
@@ -143,7 +177,8 @@ def generate(site):
     user = (f"Now: {now.strftime('%A %Y-%m-%d %H:%M')} (America/Edmonton).\n\n"
             f"<site_data>\n{json.dumps(data, separators=(',', ':'))}\n</site_data>\n\n"
             f"<events_calendar source=\"{EVENTS_URL}\">\n{events}\n</events_calendar>\n\n"
-            "Write the summary. Only list events dated from today through the next 14 days.")
+            "Write the summary. Only list events dated from today through the next 14 days. "
+            "For 'recent', prefer the resort report and snow pillow measurements over model estimates.")
 
     client = anthropic.Anthropic()
     resp = client.beta.messages.create(

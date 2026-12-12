@@ -327,21 +327,31 @@ async function openMapTab() {
 
 // ---------------------------------------------------------------- summary (AI)
 function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const WX_ICON = { storm: "❄️", snow: "🌨️", cold: "🥶", wind: "💨", warm: "🌡️", clear: "☀️", flat_light: "🌫️" };
+function dateSpan(a, b) {
+  const ok = (x) => /^\d{4}-\d{2}-\d{2}/.test(x || "");
+  if (!ok(a)) return esc(a);
+  if (!ok(b) || b === a) return `${dayShort(a)} ${dateShort(a)}`;
+  return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
+}
 function renderSummary() {
+  const fields = ["#ai-today", "#ai-recent", "#ai-next", "#ai-ahead", "#ai-best", "#ai-foot"];
   if (!SUM) {
     $("#ai-headline").textContent = "Summary not available yet.";
-    $("#ai-now").textContent = "It's written automatically a few times a day.";
-    for (const id of ["#ai-coming", "#ai-best", "#ai-foot"]) $(id).textContent = "";
-    $("#ai-watch-card").hidden = $("#ai-events-card").hidden = true;
+    for (const id of fields) $(id).textContent = "";
+    $("#ai-today").textContent = "It's written automatically a few times a day.";
+    $("#ai-wx").innerHTML = "";
+    $("#ai-events-card").hidden = true;
     return;
   }
   $("#ai-headline").textContent = SUM.headline || "";
-  $("#ai-now").textContent = SUM.now || "";
-  $("#ai-coming").textContent = SUM.coming || "";
+  $("#ai-today").textContent = SUM.today || SUM.now || "";
+  $("#ai-recent").textContent = SUM.recent || "";
+  $("#ai-next").textContent = SUM.next_days || SUM.coming || "";
+  $("#ai-ahead").textContent = SUM.ahead || "";
   $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day:</b> ${esc(SUM.best_day)}` : "";
-  const w = SUM.watch || [];
-  $("#ai-watch-card").hidden = !w.length;
-  $("#ai-watch").innerHTML = w.map((x) => `<li>${esc(x)}</li>`).join("");
+  $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx"><div class="ic" aria-hidden="true">${WX_ICON[w.kind] || "•"}</div>
+      <div><div class="t">${esc(w.title)}<small>${dateSpan(w.start_date, w.end_date)}</small></div><div class="n">${esc(w.detail)}</div></div></div>`).join("");
   const ev = SUM.events || [];
   $("#ai-events-card").hidden = !ev.length;
   $("#ai-events").innerHTML = ev.map((e) => {
@@ -349,7 +359,7 @@ function renderSummary() {
     return `<div class="ev"><div class="d">${ok ? dayShort(e.date) : ""}<small>${ok ? dateShort(e.date) : esc(e.date)}</small></div>
       <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
-  $("#ai-foot").textContent = `Written by Claude from this site's forecast, Sunshine's report and events calendar · ${stampFor(SUM.generated_local)}`;
+  $("#ai-foot").textContent = `Written by Claude from this site's forecast and measurements, Sunshine's report and events calendar · ${stampFor(SUM.generated_local)}`;
 }
 
 // ---------------------------------------------------------------- tabs

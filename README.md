@@ -30,8 +30,9 @@ score of which models are most accurate for this hill.
   - Alberta Environment snow pillow 05BB803 at the Village (water equivalent).
   - The Sunshine snow report and the resort forecaster's text.
 - **Summary tab:** a short plain-English summary written by Claude
-  (`pipeline/summary.py`, model `claude-opus-5-5`). It covers conditions now,
-  what's coming, things to watch for, the best day, and events from Sunshine's
+  (`pipeline/summary.py`, model `claude-opus-5-5`). It covers the last week's
+  snow, expected conditions today, the next few days, weather events ahead
+  (storms, cold snaps, wind, warm-ups), the best day, and events from Sunshine's
   events calendar for the next 14 days. It's built only from the site's own
   data plus that calendar, regenerated about every 6 hours, and needs an
   `ANTHROPIC_API_KEY` repository secret; without it the tab says it isn't set

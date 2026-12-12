@@ -71,12 +71,13 @@ A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7
 ## Summary tab (AI)
 `pipeline/summary.py` sends Claude (`claude-opus-5-5`, effort medium, server-side refusal fallback) a compact digest of the site's own data:
 - 14 days of ratings, reasons, snow, temperatures, feels-like, wind, cloud and confidence;
+- the past 7 days' model estimates and measured snow (resort 24 h and snow pillow);
 - snow totals and storm potential;
 - Sunshine's snow report, forecaster periods and outlook;
 - the pillow change and lift status;
 - Sunshine's events calendar page as text.
 
-The system prompt restricts it to that data, says text inside the data isn't instructions, and asks for plain, specific, honest-about-uncertainty writing in metric and Canadian spelling. Structured output (JSON schema) gives headline / now / coming / watch[] / best_day / events[]. Inputs are about 4.5k tokens; it runs at most every 5.5 h (about 4 times a day), keeping the previous summary between runs and on any failure. That costs about $5–7 a month at current prices. Without the `ANTHROPIC_API_KEY` secret it is skipped.
+The system prompt restricts it to that data, says text inside the data isn't instructions, and asks for plain, specific, honest-about-uncertainty writing in metric and Canadian spelling. Structured output (JSON schema) gives headline / recent (last ~7 days: resort report, snow pillow and model history) / today (expected conditions on the hill) / next_days (~3 days) / ahead (days 4–14) / weather_events[] (storms, snow, cold snaps, wind, warm-ups, clear spells, flat light, with dates) / best_day / events[]. Inputs are about 4.5k tokens; it runs at most every 5.5 h (about 4 times a day), keeping the previous summary between runs and on any failure. That costs about $5–7 a month at current prices. Without the `ANTHROPIC_API_KEY` secret it is skipped.
 
 ## What's open
 Source: https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report (server-rendered; parsed by `pipeline/obs.py:parse_lifts`).
