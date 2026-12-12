@@ -25,6 +25,7 @@
   <nav class="seg" role="tablist" aria-label="Sections">
     <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast">Forecast</button>
     <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open">What's open</button>
+    <button role="tab" id="tab-btn-map" aria-controls="tab-map" aria-selected="false" data-tab="map">Map</button>
   </nav>
 </header>
 
@@ -83,6 +84,32 @@
     <div id="run-areas"></div>
   </section>
 </main>
+<main id="tab-map" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
+  <section class="card map-card">
+    <div class="map-box" id="map-box"></div>
+    <div class="map-bar">
+      <button class="mbtn" id="map-prev" aria-label="Previous frame">‹</button>
+      <button class="mbtn play" id="map-play" aria-label="Play">▶</button>
+      <button class="mbtn" id="map-next" aria-label="Next frame">›</button>
+      <div class="map-time" id="map-time" aria-live="polite"></div>
+    </div>
+    <div class="map-slider-wrap">
+      <input type="range" id="map-slider" min="0" max="0" value="0" aria-label="Time">
+      <div class="map-ticks" id="map-ticks"></div>
+    </div>
+    <div class="map-legend" id="map-legend-radar" hidden>
+      <span class="ramp radar"></span><span class="ends"><span>Light</span><span>Heavy</span></span>
+    </div>
+    <div class="map-legend" id="map-legend-fc" hidden>
+      <span class="chip"><i style="background:#0079d4"></i>Snow</span>
+      <span class="chip"><i style="background:#f0b400"></i>Mixed</span>
+      <span class="chip"><i style="background:#00a000"></i>Rain</span>
+      <span class="chip"><i style="background:#e00000"></i>Freezing rain</span>
+      <span class="hint">darker = more (3-hour total)</span>
+    </div>
+  </section>
+</main>
+
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script type="module" src="app.js?v=__V__"></script>
 </body>

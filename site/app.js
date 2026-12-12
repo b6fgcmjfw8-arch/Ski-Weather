@@ -316,13 +316,23 @@ function renderOpen() {
   }));
 }
 
+// ---------------------------------------------------------------- map (own radar + forecast)
+let mapMod = null;
+async function openMapTab() {
+  if (!mapMod) mapMod = await import("./map.js?v=__V__");
+  const p = (F && F.resort.points.find((x) => x.key === ELEV)) || { lat: 51.0793, lon: -115.7818 };
+  mapMod.openMap({ lat: p.lat, lon: p.lon });
+}
+
 // ---------------------------------------------------------------- tabs
+const TABS = ["forecast", "open", "map"];
 function showTab(name) {
-  const t = name === "open" ? "open" : "forecast";
+  const t = TABS.includes(name) ? name : "forecast";
   document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
-  $("#tab-forecast").hidden = t !== "forecast";
-  $("#tab-open").hidden = t !== "open";
+  for (const x of TABS) $(`#tab-${x}`).hidden = t !== x;
   hideTip();
+  if (t === "map") openMapTab();
+  else if (mapMod) mapMod.pauseMap();
   if (t === "forecast" && F) renderAll();   // charts need a visible container to size
 }
 
@@ -377,11 +387,12 @@ async function main() {
     return;
   }
   OBS = await getJSON("data/obs.json").catch(() => null);
+  try { renderHeader(); } catch (e) { console.error(e); }
   document.querySelectorAll("nav.seg button").forEach((b) => b.addEventListener("click", () => {
-    history.replaceState(null, "", b.dataset.tab === "open" ? "#open" : "#");
+    history.replaceState(null, "", b.dataset.tab === "forecast" ? "#" : `#${b.dataset.tab}`);
     showTab(b.dataset.tab);
   }));
-  showTab(location.hash === "#open" ? "open" : "forecast");
+  showTab(location.hash.slice(1));
   LIFTS = await getJSON("data/lifts.json").catch(() => null);
   try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
   let w = window.innerWidth;
