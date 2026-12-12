@@ -63,60 +63,62 @@ function renderRecent() {
 
 function upcoming() { return F.days.filter((d) => d.lead >= 0 && d.rating); }
 
+const stormShade = (p) => (p >= 0.6 ? ["var(--seq-600)", "#fff"] : p >= 0.4 ? ["var(--seq-400)", "#fff"] : ["var(--seq-200)", "#0b0b0b"]);
+
+function detailHTML(d) {
+  const R = d.rating, C = d.confidence;
+  const parts = [["Fresh snow", R.parts.fresh, 35], ["Wind", R.parts.wind, 20], ["Visibility", R.parts.vis, 15], ["Temperature", R.parts.temp, 15], ["Surface", R.parts.surface, 15]];
+  return `<div class="ddetail">
+    ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}
+    <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
+    <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>
+  </div>`;
+}
+
 function renderDays() {
   const days = upcoming();
-  if (state.day == null || !days.find((d) => d.date === state.day)) state.day = days[0] && days[0].date;
+  const S = F.storm_watch;
+  const stormP = Object.fromEntries(((S && S.days) || []).map((x) => [x.date, x.p15]));
   const wrap = $("#days");
   wrap.innerHTML = days.map((d) => {
     const P = d.points[ELEV];
     const s = P.snow || {};
-    const g = d.points.summit;
-    const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small> 5+ cm</small>` : `${cm(s.p50)}<small> cm</small>`;
-    const wind = Math.max(g.gust_max || 0, g.ridge_max || 0);
+    const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small> 5+cm</small>` : `${s.p50 == null ? "–" : Math.round(s.p50)}<small> cm</small>`;
     const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat">${Math.round(d.rating.p_great * 100)}% 80+</span>` : "";
-    return `<button class="day" aria-pressed="${d.date === state.day}" data-d="${d.date}">
-      <div class="dname">${dayName(d)}</div>
-      <div class="ddate">${dateShort(d.date)} ${confDots(d.confidence)}</div>
-      <div class="sky" aria-hidden="true">${SKY[d.sky] || ""}</div>
-      <div><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${pg}</div>
-      <div class="snow">${snowTxt}</div>
-      <div class="temps">${deg(P.tmax)} / ${deg(P.tmin)}</div>
-      <div class="wind">💨 ${r0(wind)} km/h${d.rating.flags.includes("lift-hold") ? " ⚠️" : ""}</div>
-    </button>`;
+    const sp = stormP[d.date];
+    let chip = "";
+    if (sp != null && sp >= 0.25) {
+      const [bg, ink] = stormShade(sp);
+      chip = `<span class="chip" style="background:${bg};color:${ink}" title="Storm potential: ${Math.round(sp * 100)}% chance of ${S.storm_cm}+ cm over the 3 days around this day">❄ ${Math.round(sp * 100)}%</span>`;
+    }
+    const hold = d.rating.flags.includes("lift-hold") ? " ⚠️" : "";
+    const open = d.date === state.day;
+    return `<button class="drow" aria-expanded="${open}" data-d="${d.date}">
+      <div class="dn"><b>${dayName(d)}</b><small>${dateShort(d.date)} ${confDots(d.confidence)}</small></div>
+      <div class="sk" aria-hidden="true">${SKY[d.sky] || ""}</div>
+      <div class="sc"><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${pg}</div>
+      <div class="sn"><div>${snowTxt}${hold}</div>${chip}</div>
+      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span></div>
+    </button>${open ? detailHTML(d) : ""}`;
   }).join("");
 
-  // Best bet in the next 7 days (confidence-weighted so a far-off long shot doesn't win)
+  // Headlines: best bet in the next 7 days, and any storm potential
   const w = { High: 1, Medium: 0.93, Low: 0.85 };
   const late = hourOf(F.generated_local) >= 15;
   const best = days.filter((d) => d.lead <= 7 && !(late && d.lead === 0)).reduce((a, d) => {
     const v = d.rating.score * (d.confidence ? w[d.confidence.level] : 0.85);
     return !a || v > a.v ? { d, v } : a;
   }, null);
-  $("#best").innerHTML = best
-    ? `<b>Best bet:</b> ${dayName(best.d)} ${dateShort(best.d.date)} <span class="rating" style="${ratingStyle(best.d.rating.score)}">${best.d.rating.score}</span>`
-    : "";
+  let h = best ? `<span class="line"><b>Best bet:</b> ${dayName(best.d)} ${dateShort(best.d.date)} <span class="rating" style="${ratingStyle(best.d.rating.score)}">${best.d.rating.score}</span></span>` : "";
+  for (const st of (S && S.storms) || []) {
+    h += `<span class="line"><b>❄ Storm potential:</b> ${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]} · ${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span>`;
+  }
+  $("#best").innerHTML = h;
 
-  wrap.querySelectorAll(".day").forEach((b) => b.addEventListener("click", () => {
-    state.day = b.dataset.d;
-    wrap.querySelectorAll(".day").forEach((x) => x.setAttribute("aria-pressed", x.dataset.d === state.day));
-    renderDetail();
+  wrap.querySelectorAll(".drow").forEach((b) => b.addEventListener("click", () => {
+    state.day = state.day === b.dataset.d ? null : b.dataset.d;
+    renderDays();
   }));
-}
-
-function renderDetail() {
-  const d = F.days.find((x) => x.date === state.day);
-  if (!d) { $("#day-detail").innerHTML = ""; return; }
-  const R = d.rating, C = d.confidence;
-  const [, m, dd] = ymd(d.date);
-  const parts = [["Fresh snow", R.parts.fresh, 35], ["Wind", R.parts.wind, 20], ["Visibility", R.parts.vis, 15], ["Temperature", R.parts.temp, 15], ["Surface", R.parts.surface, 15]];
-  $("#day-detail").innerHTML = `
-    <div class="detail-head">
-      <span class="rating" style="${ratingStyle(R.score)}">${R.score}</span>
-      <div><h2>${R.label} · ${DOW_LONG[dowOf(d.date)]}, ${MON[m - 1]} ${dd}</h2>
-      ${C ? `<div class="sub" style="margin:0">${confDots(C)} ${C.level} confidence</div>` : ""}</div>
-    </div>
-    <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
-    <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>`;
 }
 
 const PAD_L = 36;   // shared left padding so both snow charts line up
@@ -203,36 +205,6 @@ function renderTemp() {
   });
 }
 
-function renderStorms() {
-  const S = F.storm_watch;
-  if (!S) return;
-  const range = (a, b) => `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
-  let h = "";
-  if (S.storms.length) {
-    for (const st of S.storms) {
-      const big = st.p30 >= 0.3 ? `, ${Math.round(st.p30 * 100)}% chance of ${S.big_storm_cm}+` : "";
-      h += `<div class="storm"><div class="ic">${st.level === "likely" ? "❄️" : "🌨️"}</div><div>
-        <div class="hd">Storm potential ${range(st.start, st.end)}</div>
-        <div class="sd">${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm${big} · ~${r0(st.med)} cm, up to ${r0(st.p90)}</div>
-      </div></div>`;
-    }
-  } else {
-    h = `<div class="storm"><div class="ic">☀️</div><div><div class="hd">No storm in sight</div>
-      <div class="sd">${Math.round(S.p_any15 * 100)}% chance of a ${S.storm_cm}+ cm storm in days 7–14</div></div></div>`;
-  }
-  $("#storms").innerHTML = h;
-  // One row per day: storm chance (3 days around the day) + Village high / low
-  const shade = (p) => (p >= 0.6 ? ["var(--seq-600)", "#fff"] : p >= 0.4 ? ["var(--seq-400)", "#fff"] : p >= 0.25 ? ["var(--seq-200)", "#0b0b0b"] : p >= 0.1 ? ["var(--seq-100)", "#0b0b0b"] : [null, null]);
-  const byDate = Object.fromEntries(F.days.map((d) => [d.date, d]));
-  $("#ext-rows").innerHTML = S.days.slice(0, 8).map((x) => {
-    const [bg, ink] = shade(x.p15);
-    const P = byDate[x.date] && byDate[x.date].points[ELEV];
-    return `<div class="row"><div class="dn">${dayShort(x.date)}<small>${dateShort(x.date)}</small></div>
-      <div class="chip" style="${bg ? `background:${bg};color:${ink}` : ""}" title="Chance of ${S.storm_cm}+ cm in the 3 days around this day">❄ ${Math.round(x.p15 * 100)}%</div>
-      <div class="tt"><b>${P ? deg(P.tmax) : "–"}</b> <span>/ ${P ? deg(P.tmin) : "–"}</span></div></div>`;
-  }).join("");
-}
-
 function hourlyAxis() {
   const T = F.times;
   return { t: T.map(tms), hourOf: (i) => hourOf(T[i]), dayLabel: (i) => dayShort(T[i]), tz: true, nowIndex: F.now_index };
@@ -268,8 +240,8 @@ function renderWind() {
 function renderAll() {
   hideTip();
   // Each card renders on its own: one failure must not blank the rest of the page.
-  const steps = [renderHeader, renderRecent, renderDays, renderDetail, renderSnowTotals,
-    () => renderPlume(renderTiming()), renderTemp, renderStorms, renderFzl, renderWind];
+  const steps = [renderHeader, renderRecent, renderDays, renderSnowTotals,
+    () => renderPlume(renderTiming()), renderTemp, renderFzl, renderWind];
   for (const fn of steps) {
     try { fn(); } catch (e) { console.error(`${fn.name || "render"} failed`, e); }
   }

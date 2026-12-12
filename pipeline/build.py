@@ -392,7 +392,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
 
     # Cumulative snow plume at headline point (from now) ---------------------
     plume = build_plume(cfg, det, ens, hourly, hp, now_i, T, lead_of, times)
-    storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of)
+    storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of, lo=1, hi=14)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
     hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700") else r0(v) for v in arr]
