@@ -654,9 +654,8 @@ def main():
         print(f"errors: {errors}", file=sys.stderr)
     if stale:
         print(f"using cached copies: {stale}", file=sys.stderr)
-    fresh_det = [m for m in det if f"det:{m}" not in stale]
-    if not fresh_det and not args.raw:
-        print("No fresh deterministic data this run; keeping the previous site.", file=sys.stderr)
+    if not det:
+        print("No deterministic data (fresh or cached <18 h); keeping the previous site.", file=sys.stderr)
         sys.exit(1)
     out = build(cfg, det, ens, errors, now, stale)
     archive = out.pop("_archive")
