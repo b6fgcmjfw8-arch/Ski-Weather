@@ -27,6 +27,25 @@ const fmtH = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric" })
 const low = (s) => s.replace(" AM", " am").replace(" PM", " pm");
 const fmtShort = fmtDay;
 
+function loading(text) {
+  const el = document.getElementById("map-loading");
+  if (!el) return;
+  if (text) {
+    document.getElementById("map-loading-text").textContent = text;
+    el.classList.remove("done");
+  } else {
+    el.classList.add("done");
+  }
+}
+
+function progress() {
+  const el = document.getElementById("map-progress");
+  const n = st.frames.length, ready = st.frames.filter((f) => f.ready).length;
+  if (!n || ready >= n) { el.hidden = true; return; }
+  el.hidden = false;
+  el.textContent = `Loading frames ${ready}/${n}`;
+}
+
 function loadLeaflet() {
   if (window.L) return Promise.resolve(window.L);
   return new Promise((resolve, reject) => {
@@ -109,12 +128,25 @@ function frameURL(f, layer) {
 }
 
 function preload() {
-  // Warm the browser cache so playback is smooth
+  // Download every frame up front (current one first) so playback is smooth.
+  st.gen = (st.gen || 0) + 1;
+  const gen = st.gen;
   st.cache.clear();
-  st.frames.forEach((f, k) => {
-    f.urls = f.layers.map((ly) => frameURL(f, ly));
-    st.cache.set(k, f.urls.map((u) => { const img = new Image(); img.src = u; return img; }));
-  });
+  const order = st.frames.map((_, k) => k).sort((a, b) => Math.abs(a - st.i) - Math.abs(b - st.i));
+  st.frames.forEach((f) => { f.urls = f.layers.map((ly) => frameURL(f, ly)); f.ready = false; });
+  for (const k of order) {
+    const f = st.frames[k];
+    let left = f.urls.length;
+    const done = () => {
+      if (gen !== st.gen) return;           // view changed: stale request
+      if (--left > 0) return;
+      f.ready = true;
+      progress();
+      if (k === st.i) loading(null);         // current frame is in: hide the spinner
+    };
+    st.cache.set(k, f.urls.map((u) => { const img = new Image(); img.onload = done; img.onerror = done; img.src = u; return img; }));
+  }
+  progress();
 }
 
 function show(i) {
@@ -122,6 +154,7 @@ function show(i) {
   st.i = (i + st.frames.length) % st.frames.length;
   const f = st.frames[st.i];
   const urls = f.urls || f.layers.map((ly) => frameURL(f, ly));
+  if (!f.ready) loading("Loading frame…");
   const bounds = map.getBounds();
   for (let k = 0; k < Math.max(urls.length, overlays.length); k++) {
     if (k >= urls.length) { overlays[k].setOpacity(0); continue; }
@@ -157,6 +190,7 @@ function play(on) {
   if (!on) return;
   const tick = () => {
     const next = st.i + 1 >= st.frames.length ? 0 : st.i + 1;
+    if (!st.frames[next].ready) { st.timer = setTimeout(tick, 200); return; }  // don't flash blank frames
     show(next);
     // linger on the last radar frame ("now") and at the end of the loop
     const f = st.frames[next], nf = st.frames[next + 1];
@@ -176,6 +210,7 @@ function nowIndex() {
 export async function openMap(center) {
   const box = document.getElementById("map-box");
   if (map) { map.invalidateSize(); return; }
+  loading("Loading map…");
   try {
     L = await loadLeaflet();
   } catch (e) {
@@ -190,10 +225,11 @@ export async function openMap(center) {
   L.circleMarker([center.lat, center.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#0e3d7e", fillOpacity: 1 })
     .addTo(map).bindTooltip("Sunshine Village", { permanent: true, direction: "right", offset: [8, 0], className: "map-label" });
 
-  document.getElementById("map-time").textContent = "Loading radar and forecast…";
+  loading("Loading radar & forecast…");
   st.frames = await buildFrames();
   if (!st.frames.length) {
-    document.getElementById("map-time").textContent = "Radar and forecast are unavailable right now.";
+    loading("Radar and forecast are unavailable right now. Try again later.");
+    document.querySelector("#map-loading .spin").hidden = true;
     return;
   }
   const slider = document.getElementById("map-slider");
@@ -215,6 +251,8 @@ export async function openMap(center) {
   document.getElementById("map-prev").addEventListener("click", () => { play(false); show(st.i - 1); });
   document.getElementById("map-next").addEventListener("click", () => { play(false); show(st.i + 1); });
   map.on("moveend", () => { preload(); show(st.i); });
+  st.i = now;
+  loading("Loading first frame…");
   preload();
   show(now);
 }

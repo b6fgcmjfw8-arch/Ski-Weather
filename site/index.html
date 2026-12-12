@@ -86,7 +86,11 @@
 </main>
 <main id="tab-map" role="tabpanel" aria-labelledby="tab-btn-map" hidden>
   <section class="card map-card">
-    <div class="map-box" id="map-box"></div>
+    <div class="map-wrap">
+      <div class="map-box" id="map-box"></div>
+      <div class="map-loading" id="map-loading" role="status"><span class="spin" aria-hidden="true"></span><span id="map-loading-text">Loading map…</span></div>
+      <div class="map-progress" id="map-progress" hidden></div>
+    </div>
     <div class="map-bar">
       <button class="mbtn" id="map-prev" aria-label="Previous frame">‹</button>
       <button class="mbtn play" id="map-play" aria-label="Play">▶</button>
