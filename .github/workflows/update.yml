@@ -68,7 +68,7 @@ jobs:
           curl -fsS "$BASE/data/summary.json?t=$(date +%s)" -o site/data/summary.json || rm -f site/data/summary.json
           if [ -n "$ANTHROPIC_API_KEY" ]; then
             pip install -q anthropic
-            python -m pipeline.summary --site site
+            python -m pipeline.summary --site site --history history
           fi
 
       - name: Commit history to data branch

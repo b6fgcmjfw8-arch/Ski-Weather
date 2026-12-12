@@ -205,6 +205,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default="site")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--history", help="also archive each new summary under HISTORY/summaries/")
     ap.add_argument("--print-input", action="store_true", help="show the prompt data and exit (no API call)")
     args = ap.parse_args()
     path = os.path.join(args.site, "data", "summary.json")
@@ -235,6 +236,11 @@ def main():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(out, f, separators=(",", ":"))
+    if args.history:  # keep a record of what was said, for looking back later
+        arch = os.path.join(args.history, "summaries", out["generated_local"][:7], out["generated_local"].replace(":", "") + ".json")
+        os.makedirs(os.path.dirname(arch), exist_ok=True)
+        with open(arch, "w") as f:
+            json.dump(out, f, indent=1)
     print(f"summary: written ({out['usage']})", file=sys.stderr)
 
 
