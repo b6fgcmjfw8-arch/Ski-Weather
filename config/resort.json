@@ -1,0 +1,44 @@
+{
+  "name": "Sunshine Village",
+  "region": "Banff National Park, Alberta",
+  "timezone": "America/Edmonton",
+  "lift_hours": [9, 16],
+  "points": [
+    {"key": "base",   "name": "Base (Bourgeau gondola)", "short": "Base",    "elev": 1660, "lat": 51.1150, "lon": -115.7632},
+    {"key": "mid",    "name": "Village",                 "short": "Village", "elev": 2160, "lat": 51.0785, "lon": -115.7731},
+    {"key": "summit", "name": "Summit (Lookout Mtn)",    "short": "Summit",  "elev": 2730, "lat": 51.0705, "lon": -115.7930}
+  ],
+  "headline_point": "mid",
+  "deterministic_models": [
+    {"id": "gem_hrdps_continental",  "label": "HRDPS",        "provider": "Environment Canada", "res_km": 2.5, "note": "High-res Canadian, 48 h"},
+    {"id": "ncep_hrrr_conus",        "label": "HRRR",         "provider": "NOAA",               "res_km": 3,   "note": "High-res US, 48 h"},
+    {"id": "gem_regional",           "label": "RDPS",         "provider": "Environment Canada", "res_km": 10,  "note": "Regional Canadian, 84 h"},
+    {"id": "ecmwf_ifs",              "label": "ECMWF IFS",    "provider": "ECMWF",              "res_km": 9,   "note": "European flagship, 15 d"},
+    {"id": "ecmwf_aifs025_single",   "label": "ECMWF AIFS",   "provider": "ECMWF",              "res_km": 25,  "note": "AI model, 15 d"},
+    {"id": "gem_global",             "label": "GDPS",         "provider": "Environment Canada", "res_km": 15,  "note": "Global Canadian, 10 d"},
+    {"id": "gfs_global",             "label": "GFS",          "provider": "NOAA",               "res_km": 13,  "note": "US global, 16 d"},
+    {"id": "icon_seamless",          "label": "ICON",         "provider": "DWD Germany",        "res_km": 13,  "note": "German, 7.5 d"},
+    {"id": "ukmo_seamless",          "label": "UKMO",         "provider": "UK Met Office",      "res_km": 10,  "note": "British, 7 d"},
+    {"id": "meteofrance_seamless",   "label": "Météo-France", "provider": "Météo-France",       "res_km": 25,  "note": "ARPEGE, 4 d"},
+    {"id": "jma_seamless",           "label": "JMA",          "provider": "Japan Met Agency",   "res_km": 55,  "note": "Japanese, 11 d"},
+    {"id": "cma_grapes_global",      "label": "CMA",          "provider": "China Met Admin",    "res_km": 15,  "note": "Chinese, 10 d"}
+  ],
+  "ensemble_models": [
+    {"id": "ecmwf_ifs025",           "label": "ECMWF ENS",  "members": 51},
+    {"id": "gfs_seamless",           "label": "GEFS",       "members": 31},
+    {"id": "gem_global",             "label": "GEPS",       "members": 21},
+    {"id": "icon_seamless",          "label": "ICON EPS",   "members": 40},
+    {"id": "ukmo_global_ensemble_20km", "label": "MOGREPS-G", "members": 18}
+  ],
+  "weights": {
+    "_doc": "Starting (prior) weights per lead tier. Renormalised over models that have data. Adaptive weights will replace these once verification has enough events.",
+    "short": {"det_share": 0.85, "det": {"gem_hrdps_continental": 0.35, "ecmwf_ifs": 0.25, "gem_regional": 0.15, "icon_seamless": 0.06, "gfs_global": 0.05, "ukmo_seamless": 0.06, "meteofrance_seamless": 0.04, "ncep_hrrr_conus": 0.04, "gem_global": 0.03, "ecmwf_aifs025_single": 0.03, "jma_seamless": 0.02, "cma_grapes_global": 0.01},
+              "ens": {"ecmwf_ifs025": 0.4, "gfs_seamless": 0.2, "gem_global": 0.2, "icon_seamless": 0.1, "ukmo_global_ensemble_20km": 0.1}},
+    "mid":   {"det_share": 0.55, "det": {"ecmwf_ifs": 0.30, "gem_global": 0.15, "icon_seamless": 0.12, "gfs_global": 0.10, "ukmo_seamless": 0.10, "gem_regional": 0.06, "meteofrance_seamless": 0.04, "ecmwf_aifs025_single": 0.05, "jma_seamless": 0.05, "cma_grapes_global": 0.03},
+              "ens": {"ecmwf_ifs025": 0.4, "gfs_seamless": 0.2, "gem_global": 0.2, "icon_seamless": 0.1, "ukmo_global_ensemble_20km": 0.1}},
+    "long":  {"det_share": 0.0, "det": {},
+              "ens": {"ecmwf_ifs025": 0.5, "gfs_seamless": 0.25, "gem_global": 0.25}},
+    "tier_bounds_days": {"short": [0, 2], "mid": [3, 6], "long": [7, 15]},
+    "long_spread_inflation": 1.3
+  }
+}

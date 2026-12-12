@@ -1,0 +1,433 @@
+"""Fetch all sources and build site/data/forecast.json.
+
+Usage:
+  python -m pipeline.build                 # live fetch
+  python -m pipeline.build --raw DIR       # reuse raw JSON dumps (dev)
+  python -m pipeline.build --save-raw DIR  # also dump raw responses
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
+
+from . import blend, om, physics, score
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_config():
+    with open(os.path.join(ROOT, "config", "resort.json")) as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------- fetching
+
+def fetch_all(cfg, raw_dir=None, save_raw=None):
+    pts, tz = cfg["points"], cfg["timezone"]
+    det, ens, errors = {}, {}, {}
+
+    def load_or_fetch(kind, mid):
+        fname = f"{kind}_{mid}.json"
+        if raw_dir:
+            path = os.path.join(raw_dir, fname)
+            if not os.path.exists(path):
+                raise RuntimeError("no raw dump")
+            with open(path) as f:
+                return json.load(f)
+        if kind == "det":
+            data = om.fetch_deterministic(mid, pts, tz)
+        else:
+            data = om.fetch_ensemble(mid, pts, tz)
+        if save_raw:
+            os.makedirs(save_raw, exist_ok=True)
+            with open(os.path.join(save_raw, fname), "w") as f:
+                json.dump(data, f)
+        return data
+
+    jobs = [("det", m["id"]) for m in cfg["deterministic_models"]] + \
+           [("ens", m["id"]) for m in cfg["ensemble_models"]]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(load_or_fetch, k, m): (k, m) for k, m in jobs}
+        for fut, (k, m) in futs.items():
+            try:
+                data = fut.result()
+                (det if k == "det" else ens)[m] = data
+            except Exception as e:  # noqa: BLE001
+                errors[f"{k}:{m}"] = str(e)[:200]
+    return det, ens, errors
+
+
+# ---------------------------------------------------------------- helpers
+
+def r1(x):
+    return None if x is None else round(x, 1)
+
+
+def r0(x):
+    return None if x is None else int(round(x))
+
+
+def wmean(pairs):
+    pairs = [(v, w) for v, w in pairs if v is not None and w > 0]
+    tw = sum(w for _, w in pairs)
+    return sum(v * w for v, w in pairs) / tw if tw else None
+
+
+def day_sum(arr, idxs, min_cov=20):
+    vals = [arr[i] for i in idxs if i < len(arr) and arr[i] is not None]
+    if len(vals) < min(min_cov, len(idxs)):
+        return None
+    return sum(vals)
+
+
+# ---------------------------------------------------------------- main build
+
+def build(cfg, det_raw, ens_raw, errors, now_utc):
+    tz = ZoneInfo(cfg["timezone"])
+    now_local = now_utc.astimezone(tz)
+    pts = [p["key"] for p in cfg["points"]]
+    wcfg = cfg["weights"]
+    lift0, lift1 = cfg["lift_hours"]
+
+    # Master time axis from the first deterministic model that returned.
+    det_models = [m for m in cfg["deterministic_models"] if m["id"] in det_raw]
+    ens_models = [m for m in cfg["ensemble_models"] if m["id"] in ens_raw]
+    if not det_models:
+        raise RuntimeError(f"No deterministic models available: {errors}")
+    times = det_raw[det_models[0]["id"]][pts[0]]["time"]
+    T = len(times)
+    tindex = {t: i for i, t in enumerate(times)}
+    now_key = now_local.strftime("%Y-%m-%dT%H:00")
+    now_i = tindex.get(now_key, 0)
+    today = now_local.date()
+
+    # Derived per-model hourly series ----------------------------------
+    det = {}  # det[model][pt] -> derived dict aligned to master axis
+    for m in det_models:
+        det[m["id"]] = {}
+        for p in pts:
+            d = blend.derive_hourly(det_raw[m["id"]][p])
+            if d["time"] != times:  # re-align defensively
+                al = {}
+                for k, arr in d.items():
+                    if k == "time":
+                        continue
+                    a = [None] * T
+                    for t, v in zip(d["time"], arr):
+                        if t in tindex:
+                            a[tindex[t]] = v
+                    al[k] = a
+                d = al
+            det[m["id"]][p] = d
+
+    ens = {}  # ens[model][pt] -> list of member dicts on master axis
+    for m in ens_models:
+        ens[m["id"]] = {}
+        for p in pts:
+            raw = ens_raw[m["id"]][p]
+            idx = [tindex.get(t) for t in raw["time"]]
+            mlist = []
+            for mem in raw["members"]:
+                n = len(raw["time"])
+                tt = mem.get("temperature_2m") or [None] * n
+                rh = mem.get("relative_humidity_2m") or [None] * n
+                pr = mem.get("precipitation") or [None] * n
+                wd = mem.get("wind_speed_10m") or [None] * n
+                out = {k: [None] * T for k in ("temp", "snow", "rain", "precip", "gust", "wind", "cloud", "fzl")}
+                for j, i in enumerate(idx):
+                    if i is None:
+                        continue
+                    s, r = physics.partition(pr[j], tt[j], rh[j], wd[j])
+                    out["temp"][i], out["snow"][i], out["rain"][i], out["precip"][i] = tt[j], s, r, pr[j]
+                    out["wind"][i] = wd[j]
+                    for src, dst in (("wind_gusts_10m", "gust"), ("cloud_cover", "cloud"), ("freezing_level_height", "fzl")):
+                        arr = mem.get(src)
+                        if arr:
+                            out[dst][i] = arr[j]
+                mlist.append(out)
+            ens[m["id"]][p] = mlist
+
+    # Day structure ------------------------------------------------------
+    dates = sorted({t[:10] for t in times})
+    day_idx = {d: [i for i, t in enumerate(times) if t.startswith(d)] for d in dates}
+
+    def lead_of(dstr):
+        return (dt.date.fromisoformat(dstr) - today).days
+
+    def tier_of_hour(i):
+        return blend.tier_for_lead(max(0, lead_of(times[i][:10])), wcfg)
+
+    # Weights per tier, restricted to available models
+    def det_w(tier):
+        return blend.normalise({k: v for k, v in wcfg[tier]["det"].items() if k in det})
+
+    def ens_w(tier):
+        return blend.normalise({k: v for k, v in wcfg[tier]["ens"].items() if k in ens})
+
+    # Daily snow/rain distribution per point ---------------------------
+    daily_dist = {p: {} for p in pts}   # [p][date] -> stats
+    model_daily = {p: {} for p in pts}  # [p][date] -> {model: snow}
+    ens_daily = {p: {} for p in pts}    # [p][date] -> {ensmodel: {p10,p50,p90}}
+    for p in pts:
+        for d in dates:
+            idxs = day_idx[d]
+            lead = lead_of(d)
+            tier = blend.tier_for_lead(max(0, lead), wcfg)
+            share = wcfg[tier]["det_share"]
+            dw, ew = det_w(tier), ens_w(tier)
+            pool_s, pool_r, md = [], [], {}
+            for mid, dd in det.items():
+                s = day_sum(dd[p]["snow"], idxs)
+                r = day_sum(dd[p]["rain"], idxs)
+                md[mid] = r1(s)
+                if s is not None and mid in dw and share > 0:
+                    pool_s.append([s, dw[mid]])
+                    pool_r.append([r, dw[mid]])
+            # Renormalise det weights over models actually present that day
+            det_tot = sum(w for _, w in pool_s)
+            for pair in pool_s + pool_r:
+                pair[1] = pair[1] / det_tot * share if det_tot else 0
+            ens_pairs_s, ens_pairs_r, ed = [], [], {}
+            present = {}
+            for eid, mems in ens.items():
+                vals = [(day_sum(mm["snow"], idxs), day_sum(mm["rain"], idxs)) for mm in mems[p]]
+                vals = [v for v in vals if v[0] is not None]
+                if not vals:
+                    continue
+                q = blend.wquantiles([(v[0], 1) for v in vals], [0.1, 0.5, 0.9])
+                ed[eid] = {"p10": r1(q[0]), "p50": r1(q[1]), "p90": r1(q[2])}
+                if eid in ew:
+                    present[eid] = vals
+            ew2 = blend.normalise({k: ew[k] for k in present})
+            eshare = (1 - share) if det_tot else 1.0
+            for eid, vals in present.items():
+                w = eshare * ew2[eid] / len(vals)
+                ens_pairs_s += [(v[0], w) for v in vals]
+                ens_pairs_r += [(v[1], w) for v in vals]
+            pool_s = [tuple(x) for x in pool_s] + ens_pairs_s
+            pool_r = [tuple(x) for x in pool_r] + ens_pairs_r
+            if not pool_s:  # beyond every model's horizon
+                daily_dist[p][d] = None
+                model_daily[p][d], ens_daily[p][d] = md, ed
+                continue
+            p10, p50, p90 = blend.wquantiles(pool_s, [0.1, 0.5, 0.9])
+            if tier == "long":
+                k = wcfg.get("long_spread_inflation", 1.0)
+                p10 = max(0.0, p50 - k * (p50 - p10))
+                p90 = p50 + k * (p90 - p50)
+            rain50 = blend.wquantiles(pool_r, [0.5])[0] if pool_r else None
+            # Agreement among deterministic models on >=5 cm
+            det_vals = [(md[m], dw[m]) for m in dw if md.get(m) is not None]
+            agree = None
+            if det_vals:
+                side = p50 >= 5
+                agree = sum(w for v, w in det_vals if (v >= 5) == side) / sum(w for _, w in det_vals)
+            daily_dist[p][d] = {
+                "p10": r1(p10), "p50": r1(p50), "p90": r1(p90),
+                "prob5": r0(100 * blend.wprob(pool_s, 5)), "prob15": r0(100 * blend.wprob(pool_s, 15)),
+                "prob1": r0(100 * blend.wprob(pool_s, 1)),
+                "rain_mm": r1(rain50), "agree": None if agree is None else round(agree, 2),
+                "n_det": len(det_vals), "n_ens": len(ens_pairs_s), "tier": tier,
+            }
+            model_daily[p][d], ens_daily[p][d] = md, ed
+
+    # Hourly blend per point ----------------------------------------------
+    hourly = {}
+    for p in pts:
+        H = {k: [None] * T for k in blend.HOURLY_VARS}
+        for i in range(T):
+            tier = tier_of_hour(i)
+            dw = det_w(tier) if wcfg[tier]["det_share"] > 0 else {}
+            ew = ens_w(tier)
+            for var in ("temp", "rh", "gust", "wind", "cloud", "cloud_low", "vis", "fzl", "snow", "rain", "precip"):
+                pairs = [(det[m][p][var][i], w) for m, w in dw.items()]
+                v = wmean(pairs)
+                if v is None and var not in ("cloud_low", "vis", "rh"):
+                    # fall back to ensemble mean
+                    ep = []
+                    for eid, w in ew.items():
+                        vals = [mm[var][i] for mm in ens[eid][p] if mm.get(var) and mm[var][i] is not None]
+                        if vals:
+                            ep.append((sum(vals) / len(vals), w))
+                    v = wmean(ep)
+                H[var][i] = v
+        # Rescale hourly snow/rain shape so each day sums to the blended p50
+        for d in dates:
+            st = daily_dist[p].get(d)
+            idxs = day_idx[d]
+            for var, target in (("snow", st and st["p50"]), ("rain", st and st["rain_mm"])):
+                if target is None:
+                    continue
+                cur = sum(H[var][i] or 0 for i in idxs)
+                if cur > 0:
+                    f = target / cur
+                    for i in idxs:
+                        H[var][i] = (H[var][i] or 0) * f
+                elif target > 0:
+                    for i in idxs:
+                        H[var][i] = target / len(idxs)
+        hourly[p] = H
+
+    # Surface state (melt-freeze crust tracking) per point ------------------
+    surface = {p: score.track_surface({**hourly[p], "_times": times}) for p in pts}
+
+    # Daily summaries ---------------------------------------------------------
+    hp = cfg["headline_point"]
+    days_out = []
+    for d in dates:
+        lead = lead_of(d)
+        idxs = day_idx[d]
+        lift = [i for i in idxs if lift0 <= int(times[i][11:13]) < lift1]
+        entry = {"date": d, "lead": lead, "points": {}}
+        for p in pts:
+            H = hourly[p]
+            temps = [H["temp"][i] for i in idxs if H["temp"][i] is not None]
+            if not temps:
+                continue
+            lt = [H["temp"][i] for i in lift if H["temp"][i] is not None]
+            lg = [H["gust"][i] for i in lift if H["gust"][i] is not None]
+            lw = [H["wind"][i] for i in lift if H["wind"][i] is not None]
+            lc = [H["cloud"][i] for i in lift if H["cloud"][i] is not None]
+            lcl = [H["cloud_low"][i] for i in lift if H["cloud_low"][i] is not None]
+            lv = [H["vis"][i] for i in lift if H["vis"][i] is not None]
+            fz = [H["fzl"][i] for i in idxs if H["fzl"][i] is not None]
+            dist = daily_dist[p].get(d) or {}
+            entry["points"][p] = {
+                "snow": dist, "tmax": r1(max(temps)), "tmin": r1(min(temps)),
+                "t_lift": r1(sum(lt) / len(lt)) if lt else None,
+                "gust_max": r0(max(lg)) if lg else None,
+                "wind_mean": r0(sum(lw) / len(lw)) if lw else None,
+                "cloud": r0(sum(lc) / len(lc)) if lc else None,
+                "cloud_low": r0(sum(lcl) / len(lcl)) if lcl else None,
+                "vis_min": r1(min(lv)) if lv else None,
+                "fzl_max": r0(max(fz)) if fz else None, "fzl_min": r0(min(fz)) if fz else None,
+                "surface": surface[p].get(d),
+                "models": model_daily[p].get(d), "ens": ens_daily[p].get(d),
+            }
+        if hp not in entry["points"]:
+            continue
+        if lead >= 0:
+            entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i)
+            entry["confidence"] = score.confidence(lead, entry["points"][hp]["snow"])
+            entry["sky"] = score.sky(entry["points"][hp], lead)
+        days_out.append(entry)
+
+    # Recent snowfall windows (model-estimated) ------------------------------
+    recent = {}
+    for p in pts:
+        sn = hourly[p]["snow"]
+        recent[p] = {f"h{h}": r1(sum(sn[i] or 0 for i in range(max(0, now_i - h), now_i))) for h in (12, 24, 48, 72, 168)}
+
+    # Cumulative snow plume at headline point (from now) ---------------------
+    plume = build_plume(cfg, det, ens, hourly, hp, now_i, T)
+
+    # Compact hourly output (from 7 days ago to end; already that range) -----
+    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl") else r0(v) for v in arr]
+                      for k, arr in hourly[p].items()} for p in pts}
+
+    # Per-model hourly at headline point (temp, snow, gust) for comparison charts
+    models_hourly = {}
+    for m in det_models:
+        dd = det[m["id"]][hp]
+        sm = det[m["id"]]["summit"] if "summit" in det[m["id"]] else dd
+        models_hourly[m["id"]] = {"temp": [r1(v) for v in dd["temp"]], "snow": [r1(v) for v in dd["snow"]],
+                                  "gust_summit": [r0(v) for v in sm["gust"]]}
+
+    model_meta = []
+    for m in cfg["deterministic_models"]:
+        meta = dict(m)
+        meta["ok"] = m["id"] in det
+        if meta["ok"]:
+            pr = det[m["id"]][hp]["precip"]
+            last = max((i for i, v in enumerate(pr) if v is not None), default=None)
+            meta["last_time"] = times[last] if last is not None else None
+        model_meta.append(meta)
+    ens_meta = []
+    for m in cfg["ensemble_models"]:
+        meta = dict(m)
+        meta["ok"] = m["id"] in ens
+        if meta["ok"]:
+            meta["members"] = len(ens[m["id"]][hp])
+        ens_meta.append(meta)
+
+    return {
+        "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_local": now_local.strftime("%Y-%m-%dT%H:%M"),
+        "resort": {k: cfg[k] for k in ("name", "region", "timezone", "lift_hours", "points", "headline_point")},
+        "times": times, "now_index": now_i,
+        "hourly": hourly_out, "models_hourly": models_hourly,
+        "days": days_out, "recent": recent, "plume": plume,
+        "models": model_meta, "ensembles": ens_meta, "errors": errors,
+        "weights": cfg["weights"],
+    }
+
+
+def build_plume(cfg, det, ens, hourly, p, now_i, T):
+    """Cumulative snowfall from now: ensemble percentiles every 3 h + per-model lines."""
+    step = 3
+    idx = list(range(now_i, T, step))
+    ew = blend.normalise({k: v for k, v in cfg["weights"]["long"]["ens"].items() if k in ens})
+    # Per-member cumulative
+    pool = []  # (cum_series, weight)
+    for eid, w in ew.items():
+        mems = ens[eid][p]
+        for mm in mems:
+            cum, c, valid = [], 0.0, True
+            for i in range(now_i, T):
+                v = mm["snow"][i]
+                if v is None:
+                    valid = False
+                c += v or 0
+                cum.append(None if not valid else c)
+            pool.append((cum, w / len(mems)))
+    p10, p50, p90 = [], [], []
+    for j in range(0, T - now_i, step):
+        q = blend.wquantiles([(cum[j], w) for cum, w in pool if cum[j] is not None], [0.1, 0.5, 0.9])
+        p10.append(r1(q[0])); p50.append(r1(q[1])); p90.append(r1(q[2]))
+    det_lines = {}
+    for mid, dd in det.items():
+        c, out = 0.0, []
+        for j, i in enumerate(range(now_i, T)):
+            v = dd[p]["snow"][i]
+            if v is None:
+                break
+            c += v
+            if j % step == 0:
+                out.append(r1(c))
+        det_lines[mid] = out
+    blend_line, c = [], 0.0
+    for j, i in enumerate(range(now_i, T)):
+        c += hourly[p]["snow"][i] or 0
+        if j % step == 0:
+            blend_line.append(r1(c))
+    return {"start_index": now_i, "step_h": step, "p10": p10, "p50": p50, "p90": p90,
+            "models": det_lines, "blend": blend_line}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw")
+    ap.add_argument("--save-raw")
+    ap.add_argument("--out", default=os.path.join(ROOT, "site", "data", "forecast.json"))
+    ap.add_argument("--now", help="override current time (UTC ISO) for testing")
+    args = ap.parse_args()
+    cfg = load_config()
+    now = dt.datetime.fromisoformat(args.now).replace(tzinfo=dt.timezone.utc) if args.now \
+        else dt.datetime.now(dt.timezone.utc)
+    det, ens, errors = fetch_all(cfg, raw_dir=args.raw, save_raw=args.save_raw)
+    print(f"deterministic ok: {sorted(det)}", file=sys.stderr)
+    print(f"ensembles ok: {sorted(ens)}", file=sys.stderr)
+    if errors:
+        print(f"errors: {errors}", file=sys.stderr)
+    out = build(cfg, det, ens, errors, now)
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    with open(args.out, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print(f"wrote {args.out} ({os.path.getsize(args.out)//1024} KB)", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
