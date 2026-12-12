@@ -1,0 +1,53 @@
+# Sunshine Village ski forecast
+
+A personal, phone-first 14-day forecast for Banff Sunshine Village. It blends many
+weather models, works at three elevations, rates each upcoming ski day, and keeps
+score of which models are most accurate for this hill.
+
+**Site:** served from GitHub Pages once `main` is deployed. It rebuilds every 3 hours.
+
+## What it does
+- **Sources:** 12 deterministic models and 5 ensembles (161 members) via
+  [Open-Meteo](https://open-meteo.com):
+  - Deterministic: HRDPS 2.5 km, HRRR, RDPS, GDPS, ECMWF IFS 9 km, ECMWF AIFS,
+    GFS, ICON, UKMO, Météo-France, JMA, CMA.
+  - Ensembles: ECMWF ENS, GEFS, GEPS, ICON EPS, MOGREPS-G.
+- **Elevation:** each model is queried at Base 1,660 m, Village 2,160 m and
+  Summit 2,730 m. Rain/snow is split by wet-bulb temperature, and snow density
+  (snow-to-liquid ratio) comes from the temperature at each elevation.
+- **Blend:**
+  - Days 0–2 weight the high-resolution models.
+  - Days 3–6 mix global models and ensembles.
+  - Days 7+ use ensembles only, with their spread widened.
+  - The output is a weighted median, a p10–p90 range, chances of 5+ and 15+ cm,
+    and a confidence level.
+- **Day rating (0–100):** fresh snow 35, wind 20 (including free-air wind at
+  summit height), visibility 15, temperature 15, and melt-freeze crust 15.
+  Lift holds cap the rating at 40; rain caps it at 30.
+- **Observations:**
+  - Alberta Environment snow pillow 05BB803 at the Village (water equivalent).
+  - The Sunshine snow report and the resort forecaster's text.
+- **Verification:** every run is archived on the `data` branch and scored
+  against the snow pillow (mm of water) and the resort's 24 h report (cm),
+  by forecast lead time.
+
+## Layout
+- `config/resort.json`: points, models and blend weights.
+- `pipeline/`: Python standard library only.
+  - `build.py`: fetch, blend, rate, and write `site/data/forecast.json`.
+  - `history.py`: archive runs, fetch observations, and score the models.
+- `site/`: static page (vanilla JS, SVG charts, no build step).
+- `.github/workflows/update.yml`: runs every 3 h, deploys to Pages and commits
+  history to the `data` branch.
+- `docs/DESIGN.md`: the method and roadmap.
+
+## Run locally
+```
+python -m pipeline.build --save-raw raw
+python -m pipeline.history --history history --site site
+cd site && python -m http.server
+```
+
+Data: Open-Meteo (CC BY 4.0) and the national weather services behind it;
+Alberta Environment and Protected Areas (provisional data); Banff Sunshine
+Village. This is a personal tool, not an official forecast.

@@ -1,7 +1,7 @@
 """Model blending: weighted quantiles over deterministic models + ensemble members."""
 from . import physics
 
-HOURLY_VARS = ["temp", "rh", "gust", "wind", "cloud", "cloud_low", "vis", "fzl", "snow", "rain", "precip"]
+HOURLY_VARS = ["temp", "rh", "gust", "wind", "cloud", "cloud_low", "vis", "fzl", "snow", "rain", "precip", "w700"]
 
 
 def wquantiles(pairs, qs):
@@ -56,6 +56,7 @@ def derive_hourly(h):
         "wind": wind, "gust": gust, "cloud": g("cloud_cover"), "cloud_low": g("cloud_cover_low"),
         "vis": vis, "fzl": g("freezing_level_height"), "om_snow": g("snowfall"),
         "snow_depth": g("snow_depth"), "code": g("weather_code"),
+        "w700": g("wind_speed_700hPa"), "d700": g("wind_direction_700hPa"),
     }
 
 

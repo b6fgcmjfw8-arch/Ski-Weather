@@ -242,10 +242,10 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
             tier = tier_of_hour(i)
             dw = det_w(tier) if wcfg[tier]["det_share"] > 0 else {}
             ew = ens_w(tier)
-            for var in ("temp", "rh", "gust", "wind", "cloud", "cloud_low", "vis", "fzl", "snow", "rain", "precip"):
+            for var in blend.HOURLY_VARS:
                 pairs = [(det[m][p][var][i], w) for m, w in dw.items()]
                 v = wmean(pairs)
-                if v is None and var not in ("cloud_low", "vis", "rh"):
+                if v is None and var not in ("cloud_low", "vis", "rh", "w700"):
                     # fall back to ensemble mean
                     ep = []
                     for eid, w in ew.items():
@@ -289,6 +289,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
                 continue
             lt = [H["temp"][i] for i in lift if H["temp"][i] is not None]
             lg = [H["gust"][i] for i in lift if H["gust"][i] is not None]
+            lr = [H["w700"][i] for i in lift if H["w700"][i] is not None]
             lw = [H["wind"][i] for i in lift if H["wind"][i] is not None]
             lc = [H["cloud"][i] for i in lift if H["cloud"][i] is not None]
             lcl = [H["cloud_low"][i] for i in lift if H["cloud_low"][i] is not None]
@@ -299,6 +300,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
                 "snow": dist, "tmax": r1(max(temps)), "tmin": r1(min(temps)),
                 "t_lift": r1(sum(lt) / len(lt)) if lt else None,
                 "gust_max": r0(max(lg)) if lg else None,
+                "ridge_max": r0(max(lr)) if lr else None,
                 "wind_mean": r0(sum(lw) / len(lw)) if lw else None,
                 "cloud": r0(sum(lc) / len(lc)) if lc else None,
                 "cloud_low": r0(sum(lcl) / len(lcl)) if lcl else None,
@@ -322,10 +324,10 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
         recent[p] = {f"h{h}": r1(sum(sn[i] or 0 for i in range(max(0, now_i - h), now_i))) for h in (12, 24, 48, 72, 168)}
 
     # Cumulative snow plume at headline point (from now) ---------------------
-    plume = build_plume(cfg, det, ens, hourly, hp, now_i, T)
+    plume = build_plume(cfg, det, ens, hourly, hp, now_i, T, lead_of, times)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
-    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl") else r0(v) for v in arr]
+    hourly_out = {p: {k: [r1(v) if k not in ("cloud", "cloud_low", "rh", "gust", "wind", "fzl", "w700") else r0(v) for v in arr]
                       for k, arr in hourly[p].items()} for p in pts}
 
     # Per-model hourly at headline point (temp, snow, gust) for comparison charts
@@ -353,7 +355,29 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
             meta["members"] = len(ens[m["id"]][hp])
         ens_meta.append(meta)
 
+    # Archive snapshot for verification: 24 h windows ending 06:00 local on date D
+    archive = {"run_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "run_local": now_local.strftime("%Y-%m-%dT%H:%M"),
+               "points": {}}
+    for p in pts:
+        ap = {"blend": {}, "models": {}}
+        for d in dates:
+            end = tindex.get(f"{d}T06:00")
+            if end is None or end < 23 or end <= now_i:
+                continue
+            w = range(end - 23, end + 1)
+            ap["blend"][d] = [r1(sum(hourly[p]["snow"][i] or 0 for i in w)),
+                              r1(sum(hourly[p]["precip"][i] or 0 for i in w))]
+            for mid, dd in det.items():
+                sn, pr = day_sum(dd[p]["snow"], w, 24), day_sum(dd[p]["precip"], w, 24)
+                if pr is None:
+                    continue
+                tt = [dd[p]["temp"][i] for i in day_idx.get(d, []) if dd[p]["temp"][i] is not None]
+                ap["models"].setdefault(mid, {})[d] = [r1(sn), r1(pr), r1(max(tt)) if tt else None,
+                                                        r1(min(tt)) if tt else None]
+        archive["points"][p] = ap
+
     return {
+        "_archive": archive,
         "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_local": now_local.strftime("%Y-%m-%dT%H:%M"),
         "resort": {k: cfg[k] for k in ("name", "region", "timezone", "lift_hours", "points", "headline_point")},
@@ -365,7 +389,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc):
     }
 
 
-def build_plume(cfg, det, ens, hourly, p, now_i, T):
+def build_plume(cfg, det, ens, hourly, p, now_i, T, lead_fn=None, times=None):
     """Cumulative snowfall from now: ensemble percentiles every 3 h + per-model lines."""
     step = 3
     idx = list(range(now_i, T, step))
@@ -398,11 +422,22 @@ def build_plume(cfg, det, ens, hourly, p, now_i, T):
             if j % step == 0:
                 out.append(r1(c))
         det_lines[mid] = out
-    blend_line, c = [], 0.0
+    # Best estimate: the blend while deterministic models carry weight (days 0-6),
+    # then follow the pooled-ensemble median increments. Summing daily medians
+    # would understate multi-day totals.
+    long_start = cfg["weights"]["tier_bounds_days"]["long"][0]
+    blend_line, c, anchor = [], 0.0, None
     for j, i in enumerate(range(now_i, T)):
         c += hourly[p]["snow"][i] or 0
         if j % step == 0:
-            blend_line.append(r1(c))
+            k = j // step
+            in_long = lead_fn is not None and lead_fn(times[i][:10]) >= long_start
+            if in_long and k < len(p50) and p50[k] is not None:
+                if anchor is None:
+                    anchor = (blend_line[-1] if blend_line else 0.0, p50[k])
+                blend_line.append(r1(anchor[0] + max(0.0, p50[k] - anchor[1])))
+            else:
+                blend_line.append(r1(c))
     return {"start_index": now_i, "step_h": step, "p10": p10, "p50": p50, "p90": p90,
             "models": det_lines, "blend": blend_line}
 
@@ -423,7 +458,10 @@ def main():
     if errors:
         print(f"errors: {errors}", file=sys.stderr)
     out = build(cfg, det, ens, errors, now)
+    archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    with open(os.path.join(os.path.dirname(args.out), "archive_snapshot.json"), "w") as f:
+        json.dump(archive, f, separators=(",", ":"))
     with open(args.out, "w") as f:
         json.dump(out, f, separators=(",", ":"))
     print(f"wrote {args.out} ({os.path.getsize(args.out)//1024} KB)", file=sys.stderr)

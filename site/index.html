@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunshine Village Forecast</title>
+<meta name="theme-color" content="#0e3d7e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div>
+      <h1 id="resort-name">Sunshine Village</h1>
+      <div class="sub" id="updated">Loading forecast…</div>
+    </div>
+    <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+  </div>
+  <div class="seg" role="tablist" aria-label="Elevation" id="elev-seg"></div>
+</header>
+
+<main>
+  <section class="card" id="sec-now">
+    <div class="tiles" id="recent-tiles"></div>
+    <p class="note" id="recent-note"></p>
+  </section>
+
+  <section class="card">
+    <h2>Next 14 days</h2>
+    <p class="sub">Tap a day for details. Rating 0–100 for a day of skiing.</p>
+    <div class="days" id="days"></div>
+    <p class="note" id="best"></p>
+  </section>
+
+  <section class="card" id="day-detail"></section>
+
+  <section class="card">
+    <h2>Daily snowfall</h2>
+    <p class="sub" id="snow-sub">Best estimate with likely range (8 in 10). Past 7 days are model estimates.</p>
+    <div class="chart" id="chart-daily"></div>
+  </section>
+
+  <section class="card">
+    <h2>Snow timing: next 72 hours</h2>
+    <p class="sub">cm per 3 hours, blended high-resolution models.</p>
+    <div class="chart" id="chart-3h"></div>
+  </section>
+
+  <section class="card">
+    <h2>Total snow from now</h2>
+    <p class="sub">Accumulated snowfall. The shaded band is where 8 in 10 ensemble members land; grey lines are individual models.</p>
+    <div class="chart" id="chart-plume"></div>
+    <div class="legend" id="plume-legend"></div>
+  </section>
+
+  <section class="card">
+    <h2>Temperature by elevation</h2>
+    <div class="chart" id="chart-temp"></div>
+    <div class="legend" id="temp-legend"></div>
+  </section>
+
+  <section class="card">
+    <h2>Freezing level</h2>
+    <p class="sub">Above a dashed line means above freezing at that elevation (rain or wet snow risk).</p>
+    <div class="chart" id="chart-fzl"></div>
+  </section>
+
+  <section class="card">
+    <h2>Wind at the summit</h2>
+    <p class="sub">Gusts in km/h. Upper lifts often go on hold above ~80 km/h.</p>
+    <div class="chart" id="chart-wind"></div>
+  </section>
+
+  <section class="card">
+    <h2>Model comparison</h2>
+    <p class="sub" id="models-sub">Daily snowfall (cm) by model. Blank = beyond that model's range.</p>
+    <div class="heat-wrap" id="heat"></div>
+  </section>
+
+  <section class="card">
+    <h2>Model accuracy for Sunshine</h2>
+    <div id="verify"></div>
+  </section>
+
+  <section class="card about">
+    <h2>How this works</h2>
+    <div id="about"></div>
+  </section>
+</main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

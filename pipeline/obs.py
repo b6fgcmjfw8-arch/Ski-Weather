@@ -1,0 +1,144 @@
+"""Observations: Sunshine's snow report and the Alberta snow pillow at the Village.
+
+- Resort report (https://www.skibanff.com): overnight / 24 h / 7 day / base, upper
+  and mid mountain, plus the resort's own text forecast. Scraped from HTML.
+- Alberta Environment snow pillow 05BB803 "Sunshine Village - EPA" (~2190 m):
+  snow water equivalent (SW, mm) and precipitation (PC, mm per 15 min), last ~5 days.
+  Provisional data, Government of Alberta.
+"""
+import html
+import json
+import re
+import statistics
+import urllib.request
+
+RESORT_URL = "https://www.skibanff.com/the-mountain/mountain-report/current-conditions"
+PILLOW_URL = "https://rivers.alberta.ca/apps/Basins/data/figures/river/abrivers/stationdata/M_{p}_05BB803_table.json"
+UA = "Mozilla/5.0 (compatible; ski-weather-dashboard/1.0; personal non-commercial)"
+
+
+def _get(url, timeout=40):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def _text(page):
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", page, flags=re.S | re.I)
+    t = html.unescape(re.sub(r"<[^>]+>", "\n", t))
+    lines = [ln.strip() for ln in t.split("\n")]
+    return [ln for ln in lines if ln]
+
+
+def _num(s):
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_resort(page):
+    L = _text(page)
+    out = {"source": RESORT_URL}
+
+    def block(title, labels):
+        try:
+            i = L.index(title)
+        except ValueError:
+            return None
+        res = {}
+        j = i + 1
+        while j < min(len(L), i + 60) and len(res) < len(labels):
+            for key, names in labels.items():
+                if key not in res and L[j] in names:
+                    # value is the next line, unit 'cm' follows
+                    if j + 2 < len(L) and L[j + 2] == "cm":
+                        res[key] = _num(L[j + 1])
+            j += 1
+        return res
+
+    labels = {"overnight": {"Overnight"}, "h24": {"24hr", "24 Hours"}, "d7": {"7 Day", "7 Days"},
+              "base": {"Base", "Settled Base"}, "season": {"Cumulative"}}
+    out["upper"] = block("Upper Mountain Snow Report", labels)
+    out["mid"] = block("Mid Mountain Snow Report", labels)
+    for ln in L:
+        m = re.match(r"Updated:\s*(.+)", ln)
+        if m:
+            out["updated"] = m.group(1).strip()
+            break
+    # Resort (forecaster) text forecast
+    try:
+        i = L.index("Extended Forecast")
+        fc = {"periods": []}
+        for ln in L[i:i + 6]:
+            m = re.match(r"Forecast updated:\s*(.+)", ln)
+            if m:
+                fc["updated"] = m.group(1)
+        if "Summary" in L[i:i + 8]:
+            k = L.index("Summary", i)
+            fc["summary"] = L[k + 1]
+        names = {"Today", "Tonight", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+                 "Saturday", "Sunday"}
+        names |= {n + " night" for n in list(names)} | {n + " Night" for n in list(names)}
+        j = i
+        while j < min(len(L), i + 400):
+            if L[j] in names and j + 2 < len(L) and L[j + 2] == "°C":
+                p = {"name": L[j], "temp": _num(L[j + 1])}
+                k = j + 3
+                while k < min(len(L), j + 40) and L[k] not in names:
+                    if L[k] in ("High", "Low"):
+                        p["kind"] = L[k]
+                        if k + 1 < len(L):
+                            p["text"] = L[k + 1]
+                    if L[k].startswith("Freezing level") and k + 2 < len(L) and L[k + 2] == "m":
+                        p["fzl"] = _num(L[k + 1])
+                    if L[k].startswith("Ridge wind"):
+                        p["ridge_dir"] = L[k].replace("Ridge wind", "").strip(" :")
+                        for kk in range(k + 1, min(len(L), k + 5)):
+                            if kk + 1 < len(L) and L[kk + 1] == "km/h":
+                                p["ridge_kmh"] = _num(L[kk])
+                                break
+                    if L[k].startswith("Precipitation"):
+                        nxt = L[k + 1] if k + 1 < len(L) else ""
+                        p["precip"] = nxt if nxt not in names else ""
+                    k += 1
+                fc["periods"].append(p)
+                j = k
+                continue
+            j += 1
+        out["forecast"] = fc
+    except ValueError:
+        pass
+    return out
+
+
+def fetch_resort():
+    return parse_resort(_get(RESORT_URL))
+
+
+def _rows(param):
+    data = json.loads(_get(PILLOW_URL.format(p=param)))
+    rows = data[0]["data"] if isinstance(data, list) else data["data"]
+    if isinstance(rows, str):
+        rows = json.loads(rows.replace("'", '"'))
+    out = []
+    for t, v in rows:
+        try:
+            out.append((t[:16].replace(" ", "T"), float(v)))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def fetch_pillow():
+    sw, pc = _rows("SW"), _rows("PC")
+    return {"station": "05BB803 Sunshine Village (Alberta Environment, provisional)",
+            "swe": sw, "precip": pc}
+
+
+def swe_at(sw, ts, window_h=1):
+    """Median SWE within +/- window of a local timestamp 'YYYY-MM-DDTHH:MM' (noise-robust)."""
+    import datetime as dt
+    t0 = dt.datetime.fromisoformat(ts)
+    vals = [v for t, v in sw if abs((dt.datetime.fromisoformat(t) - t0).total_seconds()) <= window_h * 3600]
+    return statistics.median(vals) if vals else None

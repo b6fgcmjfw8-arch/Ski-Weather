@@ -86,15 +86,18 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
     elif s24 < 1 and s48 < 2:
         reasons.append("no new snow")
 
-    gusts = [S["gust"][i] for i in lift if S["gust"][i] is not None]
+    # Model 10 m gusts are smoothed over a grid cell and run light on an exposed
+    # ridge; free-air wind at summit height (700 hPa) is a better ridge proxy.
+    gusts = [max(S["gust"][i] or 0, S["w700"][i] or 0) for i in lift
+             if S["gust"][i] is not None or S["w700"][i] is not None]
     gmax = max(gusts) if gusts else None
     f_wind = interp(gmax, WIND) if gmax is not None else 0.7
     if gmax is not None:
         if gmax >= 80:
             flags.append("lift-hold")
-            reasons.append(f"summit gusts {gmax:.0f} km/h: lift holds likely")
+            reasons.append(f"ridge wind {gmax:.0f} km/h: lift holds likely")
         elif gmax >= 60:
-            reasons.append(f"windy up top ({gmax:.0f} km/h gusts)")
+            reasons.append(f"windy up top ({gmax:.0f} km/h)")
         elif gmax < 35:
             reasons.append("light wind")
 
