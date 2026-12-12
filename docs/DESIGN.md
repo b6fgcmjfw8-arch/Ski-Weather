@@ -36,10 +36,22 @@ Exact cm at day 12 would be false precision.
   models on 5+ cm, and a lead-time cap: High is impossible beyond day 5, and
   everything beyond day 9 is Low.
 
-## Day rating: fresh snow
-Snow from the 96 h before 9 am, each hour weighted 1 − age/96: 100% just before 9 am, 75% a day old, 50% two days, 25% three days, 0% after four. The weighted total maps to points: 0 cm 0%, 5 cm 40%, 10 cm 70%, 20+ cm 100% of 35.
+## Day rating
+Comfort-and-conditions score for a recreational skier at the Village, lift hours 9–16. Reviewed by an expert pass (Fable) and the owner; wind is about comfort, not lift holds.
 
-Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day: fresh snow, ridge wind, flat light, temperature/wind chill and rain, with the lift-hold and rain caps applied per scenario. Past hours come from the blend. The headline score is the weighted average; P(80+), P(lift hold) and P(rain) are weighted shares. Ridge wind = max(10 m gust, 700 hPa wind); ensemble members lack 700 hPa wind and use the blended value (a fixed gust→ridge multiplier was tried and rejected: GFS's very low 10 m gusts made it triple realistic ECMWF gusts). Using medians instead under-scores later days, because the median of skewed snowfall is ~0 and sums of medians understate totals. The melt-freeze crust is still tracked on the blend.
+| Part | Points | Rule |
+|---|---|---|
+| Fresh snow | 35 | Snow of the last 96 h before 9 am, each hour weighted 1 − age/96, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/5/10/20/30 cm → 0/25/50/85/100%. A clean spring corn cycle counts at least 40%. |
+| Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. 25/40/55/70/90 km/h → 100/75/45/20/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
+| Visibility | 15 | Graded per hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0.3; cloud > 85% → 0.65; 40–85% → 0.9; clearer → 1.0. |
+| Temperature | 15 | Cold side uses feels-like (wind chill from Village temperature and max(summit 10 m wind, 0.6 × 700 hPa wind)): −15 → 100%, −25 → 70%, −32 → 30%, −40 → 0. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
+| Surface | 15 | Rain → 0; spring corn (overnight ≤ −3 °C, day max 0 to +7 °C, mostly sunny) → 0.9; slush (no overnight freeze) → 0.35; unburied melt-freeze crust → 0.1–0.2 (partial credit as new snow buries it); softening → 0.6. |
+
+Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, Fair 45+, else Poor. "% great" is the share of scenarios scoring 78+.
+
+Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day and the headline is the weighted average. Past hours come from the blend. Ensemble members lack 700 hPa wind and use the blended value. Long-range reasons quote probabilities ("X% chance of 5+ cm fresh") rather than the ensemble mean, which is inflated by a few snowy members.
+
+Sanity checks (synthetic days): bluebird 25 cm overnight → 96 Epic; same but overcast → 91; 25 cm with 70 km/h wind → 70; snowing 15 cm all day → 68; dry sunny −8 calm → 65; sunny −25 calm → 53; −15 with 45 km/h → 53; spring corn → 76; slush → 49; rain → 30.
 
 ## Extended forecast (days 7–14)
 A "storm" is 15+ cm in 3 days at the Village (big storm: 30+ cm). For each day 7–14 days out, the pooled long-range ensembles (ECMWF 0.5, GEFS 0.25, GEPS 0.25) give the chance that the 3 days centred on it reach that. Consecutive days with at least a 25% chance are grouped into one storm, labelled "likely" at 60%+ and "possible" otherwise, with the median and 90th-percentile 3-day totals and how many deterministic models show 15+ cm in that window. Ensembles can't time week-2 storms to the day; they are better at flagging that one is likely around a date.

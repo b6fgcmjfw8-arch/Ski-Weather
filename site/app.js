@@ -26,10 +26,10 @@ const dayName = (d) => (d.lead === 0 ? "Today" : d.lead === 1 ? "Tomorrow" : day
 
 function ratingStyle(score) {
   if (score == null) return "background:var(--axis);color:var(--text-primary)";
-  if (score >= 85) return "background:var(--seq-700);color:#fff";
-  if (score >= 70) return "background:var(--seq-600);color:#fff";
-  if (score >= 55) return "background:var(--seq-500);color:#fff";
-  if (score >= 40) return "background:var(--seq-300);color:#0b0b0b";
+  if (score >= 88) return "background:var(--seq-700);color:#fff";
+  if (score >= 78) return "background:var(--seq-600);color:#fff";
+  if (score >= 62) return "background:var(--seq-500);color:#fff";
+  if (score >= 45) return "background:var(--seq-300);color:#0b0b0b";
   return "background:#9aa3ad;color:#0b0b0b";
 }
 const confDots = (c) => {
@@ -95,7 +95,7 @@ function renderDays() {
     const P = d.points[ELEV];
     const s = P.snow || {};
     const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small> 5+cm</small>` : `${s.p50 == null ? "–" : Math.round(s.p50)}<small> cm</small>`;
-    const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat">${Math.round(d.rating.p_great * 100)}% 80+</span>` : "";
+    const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat" title="Chance of a great day (${d.rating.great_at || 78}+)">${Math.round(d.rating.p_great * 100)}% great</span>` : "";
     const sp = stormP[d.date];
     let chip = "";
     if (sp != null && sp >= 0.25) {

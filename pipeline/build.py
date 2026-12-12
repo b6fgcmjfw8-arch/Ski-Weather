@@ -330,13 +330,14 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
             P, Sm = det[m][p], det[m].get("summit", det[m][p])
             pool.append({"w": dshare * w, "kind": "det", "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
                          "wind": P["wind"], "cloud": P["cloud"], "cloud_low": P["cloud_low"], "vis": P["vis"],
-                         "gust": Sm["gust"], "w700": Sm["w700"]})
+                         "gust": Sm["gust"], "w700": Sm["w700"], "wind_s": Sm["wind"]})
         for e, w in ew.items():
             mids, sums = ens[e][p], ens[e].get("summit", ens[e][p])
             pairs = [(mm, sums[k] if k < len(sums) else mm) for k, mm in enumerate(mids) if covers(mm["snow"])]
             for mm, sm in pairs:
                 pool.append({"w": eshare * w / len(pairs), "kind": "ens", "snow": mm["snow"], "rain": mm["rain"],
-                             "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"]})
+                             "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"],
+                             "wind_s": sm["wind"]})
         return pool
 
 
