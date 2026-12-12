@@ -82,7 +82,10 @@ jobs:
 
       - name: Stamp asset versions (cache busting)
         if: github.ref == 'refs/heads/main'
-        run: sed -i "s/__V__/${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}/g" site/index.html site/app.js
+        run: |
+          V="${GITHUB_SHA::7}"
+          sed -i "s/__V__/$V/g" site/index.html site/app.js
+          echo "$V" > site/version.txt
 
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

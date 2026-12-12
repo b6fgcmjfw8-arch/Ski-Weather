@@ -253,7 +253,25 @@ async function getJSON(url) {
   return r.json();
 }
 
+// Auto-update: phones may keep an old copy of the page for a while. On every open,
+// ask for the current build id (never cached) and reload once if we're behind.
+const BUILD = "__V__";
+async function ensureLatest() {
+  if (BUILD.startsWith("__")) return; // local dev
+  try {
+    const r = await fetch(`version.txt?t=${Date.now()}`, { cache: "no-store" });
+    const live = (await r.text()).trim();
+    const key = `reloaded-for-${live}`;
+    if (live && live !== BUILD && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      location.reload();
+    }
+  } catch (e) { /* offline: keep what we have */ }
+}
+
 async function main() {
+  ensureLatest();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ensureLatest(); });
   const theme = localStorage.getItem("theme");
   if (theme) document.documentElement.dataset.theme = theme;
   $("#theme-btn").addEventListener("click", () => {
