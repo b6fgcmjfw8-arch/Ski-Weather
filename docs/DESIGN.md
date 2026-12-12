@@ -36,6 +36,9 @@ Exact cm at day 12 would be false precision.
   models on 5+ cm, and a lead-time cap: High is impossible beyond day 5, and
   everything beyond day 9 is Low.
 
+## Day rating: fresh snow
+Snow from the 96 h before 9 am, each hour weighted 1 − age/96: 100% just before 9 am, 75% a day old, 50% two days, 25% three days, 0% after four. The weighted total maps to points: 0 cm 0%, 5 cm 40%, 10 cm 70%, 20+ cm 100% of 35.
+
 ## Verification
 - **Truth**, per 24 h window ending 06:00 local:
   - Snow pillow SWE change, as objective water equivalent.

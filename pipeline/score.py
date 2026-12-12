@@ -56,6 +56,7 @@ def track_surface(H):
 # ------------------------------------------------------------------ rating
 
 FRESH = [(0, 0), (5, 0.4), (10, 0.7), (20, 1.0)]
+FRESH_WINDOW_H = 96  # snow older than this no longer counts as fresh
 WIND = [(40, 1.0), (60, 0.6), (80, 0.25), (95, 0.0)]
 TEMP = [(-28, 0.0), (-20, 0.5), (-12, 1.0), (-3, 1.0), (0, 0.6), (5, 0.4)]
 LABELS = [(85, "Epic"), (70, "Great"), (55, "Good"), (40, "Fair"), (0, "Poor")]
@@ -72,10 +73,17 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
     i9 = lift[0]
     sn = H["snow"]
     s24 = sum(sn[i] or 0 for i in range(max(0, i9 - 24), i9))
-    s48 = sum(sn[i] or 0 for i in range(max(0, i9 - 48), max(0, i9 - 24)))
+    s96 = sum(sn[i] or 0 for i in range(max(0, i9 - FRESH_WINDOW_H), i9))
     overnight = sum(sn[i] or 0 for i in range(max(0, i9 - 17), i9))  # 16:00 -> 09:00
     during = sum(sn[i] or 0 for i in lift)
-    fresh_cm = s24 + 0.5 * s48
+    # Fresh snow: everything from the last 4 days, each hour's snow weighted by a
+    # straight-line fade from 100% (just before 9 am) to 0% (96 h earlier).
+    fresh_cm = 0.0
+    for age in range(1, FRESH_WINDOW_H + 1):
+        i = i9 - age
+        if i < 0:
+            break
+        fresh_cm += (sn[i] or 0) * (1 - (age - 0.5) / FRESH_WINDOW_H)
     reasons, flags = [], []
 
     f_fresh = interp(fresh_cm, FRESH)
@@ -83,7 +91,9 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
         reasons.append(f"{overnight:.0f} cm overnight")
     elif s24 >= 3:
         reasons.append(f"{s24:.0f} cm in 24 h")
-    elif s24 < 1 and s48 < 2:
+    if s96 >= max(5, s24 + 3):
+        reasons.append(f"{s96:.0f} cm over 4 days")
+    elif s96 < 1:
         reasons.append("no new snow")
 
     # Model 10 m gusts are smoothed over a grid cell and run light on an exposed
@@ -161,7 +171,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i):
         "score": total, "label": label, "reasons": reasons[:4], "flags": flags,
         "parts": {"fresh": round(f_fresh, 2), "wind": round(f_wind, 2), "vis": round(f_vis, 2),
                   "temp": round(f_temp, 2), "surface": round(f_surf, 2)},
-        "fresh_cm": round(fresh_cm, 1), "overnight_cm": round(overnight, 1),
+        "fresh_cm": round(fresh_cm, 1), "snow_24h": round(s24, 1), "snow_96h": round(s96, 1),
+        "overnight_cm": round(overnight, 1),
         "during_cm": round(during, 1), "gust_max": None if gmax is None else round(gmax),
         "t_lift": None if tmean is None else round(tmean, 1),
         "wind_chill": None if wc is None else round(wc),

@@ -143,6 +143,7 @@ function renderDetail() {
   const facts = [
     [`Snow at ${point(state.elev).short}`, s.p50 == null ? "–" : `${cm(s.p50)} cm`, s.p90 != null && s.p90 >= 1 ? `range ${r0(s.p10)}–${r0(s.p90)} · ${s.prob5}% chance 5+ cm` : ""],
     ["Overnight before", `${cm(R.overnight_cm)} cm`, "4 pm – 9 am, Village"],
+    ["Last 4 days", `${cm(R.snow_96h)} cm`, `counts as ${cm(R.fresh_cm)} cm fresh`],
     ["Ridge wind (max)", `${r0(Math.max(d.points.summit.gust_max || 0, d.points.summit.ridge_max || 0))} km/h`, "lift hours"],
     ["Freezing level", P.fzl_max == null ? "–" : `${r0(P.fzl_min)}–${r0(P.fzl_max)} m`, ""],
     ["Low cloud", P.cloud_low == null ? (P.cloud == null ? "–" : `${P.cloud}% cloud`) : `${P.cloud_low}%`, "lift hours"],
@@ -359,7 +360,7 @@ function renderAbout() {
     <p><b>Sources.</b> Weather models via <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0): ${F.models.filter((m) => m.ok).map((m) => `${m.label} (${m.provider})`).join(", ")}. Ensembles: ${F.ensembles.filter((m) => m.ok).map((m) => `${m.label} ×${m.members}`).join(", ")}. Snow pillow: Alberta Environment and Protected Areas, station 05BB803 (provisional data). Snow report and forecaster text: Banff Sunshine Village.</p>
     <p><b>Elevation.</b> Each model is queried separately at the base, Village and summit, with temperature adjusted to that height. Rain vs snow and snow density (snow-to-water ratio, 7:1 to 16:1 by temperature) are computed per elevation from temperature and humidity, not taken from the models' fixed 7:1.</p>
     <p><b>Blending.</b> Days 0–2 lean on high-resolution models (HRDPS 2.5 km, ECMWF 9 km, RDPS); days 3–6 mix global models with ensembles; days 7+ use ensembles only, with their spread widened because raw ensembles are over-confident. The best estimate is a weighted median; the range covers 8 in 10 outcomes.</p>
-    <p><b>Day rating.</b> Fresh snow (35), wind (20), visibility (15), temperature (15) and snow surface (15). Likely lift holds cap the day at 40; rain at the Village caps it at 30. Confidence dots: ●●● high, ●●○ medium, ●○○ low.</p>
+    <p><b>Day rating.</b> Fresh snow (35): snow from the last 4 days, fading linearly from 100% (fell just before 9 am) to 0% (4 days old); 20+ cm of weighted snow is full marks. Wind (20), visibility (15), temperature (15) and snow surface (15). Likely lift holds cap the day at 40; rain at the Village caps it at 30. Confidence dots: ●●● high, ●●○ medium, ●○○ low.</p>
     <p>Updated every 3 hours. A personal tool, not an official forecast. Check the resort and Avalanche Canada before heading out.</p>`;
 }
 

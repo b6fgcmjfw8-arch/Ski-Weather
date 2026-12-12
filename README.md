@@ -21,7 +21,7 @@ score of which models are most accurate for this hill.
   - Days 7+ use ensembles only, with their spread widened.
   - The output is a weighted median, a p10–p90 range, chances of 5+ and 15+ cm,
     and a confidence level.
-- **Day rating (0–100):** fresh snow 35, wind 20 (including free-air wind at
+- **Day rating (0–100):** fresh snow 35 (the last 4 days, fading linearly with age), wind 20 (including free-air wind at
   summit height), visibility 15, temperature 15, and melt-freeze crust 15.
   Lift holds cap the rating at 40; rain caps it at 30.
 - **Observations:**
