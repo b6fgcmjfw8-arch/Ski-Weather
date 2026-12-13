@@ -177,11 +177,11 @@ function refLine(svg, plot, y, label, outside = false) {
 /**
  * Line chart over a time axis.
  * opts: { t[] (ms), series: [{values[], color, width?, muted?, name}], band?: {lo[], hi[]},
- *         refs: [{y, label}], nowT?, yFmt, unit?, tooltip(i), height, yMin?, yMax?, dayTicks: true }
+ *         refs: [{y, label}], nowT?, nowLabels?, yFmt, unit?, tooltip(i), height, yMin?, yMax?, dayTicks: true }
  */
 export function lines(container, o) {
   // refGutter: room on the right for reference labels, so they never sit on the data
-  const pad = { l: o.padL ?? 38, r: o.refGutter ?? 8, t: o.unit ? 22 : 10, b: 24 };
+  const pad = { l: o.padL ?? 38, r: o.refGutter ?? 8, t: o.unit || o.nowLabels ? 22 : 10, b: 24 };
   const { svg, plot } = frame(container, o.height || 200, pad);
   const n = o.t.length;
   // Optional: line up points with the centres of a column chart that has `bandInset` bars
@@ -236,6 +236,11 @@ export function lines(container, o) {
     const x = xOf(o.nowIndex);
     el("rect", { x: plot.x0, y: plot.y0, width: x - plot.x0, height: plot.y1 - plot.y0, class: "past" }, svg);
     el("line", { x1: x, x2: x, y1: plot.y0 - 4, y2: plot.y1, class: "now" }, svg);
+    if (o.nowLabels) {  // "Past | Forecast" either side of the now line, above the plot
+      const y = plot.y0 - 10;
+      if (x - plot.x0 > 34) el("text", { x: x - 6, y, "text-anchor": "end", class: "when" }, svg).textContent = "Past";
+      el("text", { x: x + 6, y, "text-anchor": "start", class: "when" }, svg).textContent = "Forecast";
+    }
   }
   if (o.band) {
     let d = "";

@@ -287,7 +287,7 @@ function hourlyAxis() {
 function renderFzl() {
   const T = F.times, H = F.hourly[ELEV];
   lines($("#chart-fzl"), {
-    ...hourlyAxis(), height: 190, yMin: 0, unit: "m",
+    ...hourlyAxis(), height: 190, yMin: 0, unit: "m", nowLabels: true,
     series: [{ values: H.fzl, color: "var(--temp)", name: "Freezing level", area: true }],
     refs: F.resort.points.map((p) => ({ y: p.elev, label: `${p.short} ${p.elev} m` })),
     yFmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`),
