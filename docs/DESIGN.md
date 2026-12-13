@@ -65,7 +65,7 @@ Whole-day scenarios: every deterministic run and ensemble member (weighted like 
 Sanity checks (synthetic days): bluebird 25 cm overnight → 97 Epic; same overcast → 85; same in fog → 77; 25 cm with 50 km/h wind → 80; 25 cm at −25 °C sunny calm → 82; dry sunny −8 calm → 70; dry overcast → 58; dry sunny with 50 km/h → 55; dry sunny −25 → 55; spring corn → 79.
 
 ## Village wind and feels-like
-**Wind.** Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind = max(model 10 m wind, k × 700 hPa wind), k = 0.2 base, 0.3 Village (partly sheltered bowl), 0.6 summit (`physics.EXPOSURE`). Judgement calls; tune if a Village anemometer feed turns up.
+**Wind.** Model 10 m winds are smoothed over the terrain and run light (4–9 km/h at the Village while free-air wind at that height is 30–60 km/h). Estimated wind = max(model 10 m wind, k × 700 hPa wind), k = 0.2 base, 0 at the Village (model wind used as is: a sheltered bowl, and the 0.3 bump made feels-like 2–3 °C colder than it felt; owner preference), 0.6 summit (`physics.EXPOSURE`). Judgement calls; tune if a Village anemometer feed turns up.
 
 **Feels-like = wind chill + sun bonus** (method from an expert review; option "(a)": keeps the Environment Canada wind chill people know and adds the radiation physics UTCI's mean radiant temperature uses):
 - Sun elevation from date/time (mid-hour; radiation is a backward hourly mean).

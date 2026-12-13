@@ -84,7 +84,7 @@ def wind_chill(t, wind_kmh):
 SUN_FACTOR = 0.5     # exposure de-rating (main tuning knob)
 # Share of the free-air (700 hPa) wind that reaches each point, on top of the model's
 # smoothed 10 m wind. Judgement calls: treed base, partly sheltered Village bowl, ridge.
-EXPOSURE = {"base": 0.2, "mid": 0.3, "summit": 0.6}
+EXPOSURE = {"base": 0.2, "mid": 0.0, "summit": 0.6}   # Village: model wind as is (owner preference)
 SUN_CAP = 8.0        # max bonus, C
 SNOW_ALBEDO = 0.8
 
