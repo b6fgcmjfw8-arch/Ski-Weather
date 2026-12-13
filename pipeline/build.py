@@ -117,6 +117,12 @@ def day_sum(arr, idxs, min_cov=20):
 
 # ---------------------------------------------------------------- main build
 
+# Deterministic model each ensemble comes from, for its 700 hPa wind (ECMWF: the AIFS
+# run, as Open-Meteo gives IFS no pressure-level wind). Gaps fall back to the blend.
+ENS_PARENT = {"ecmwf_ifs025": "ecmwf_aifs025_single", "gfs_seamless": "gfs_global", "gem_global": "gem_global",
+              "icon_seamless": "icon_seamless", "ukmo_global_ensemble_20km": "ukmo_seamless"}
+
+
 def resort_base(hist_dir="history"):
     """Settled base depth from Sunshine's snow report (upper mountain, else mid).
 
@@ -381,14 +387,18 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None):
             pool.append({"w": dshare * w, "kind": "det", "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
                          "wind": P["wind"], "cloud": P["cloud"], "cloud_low": P["cloud_low"], "vis": P["vis"],
                          "gust": Sm["gust"], "w700": Sm["w700"], "wind_s": Sm["wind"],
-                         "ghi": P["ghi"], "dni": P["dni"], "dhi": P["dhi"]})
+                         "ghi": P["ghi"], "dni": P["dni"], "dhi": P["dhi"], "rh": P.get("rh")})
         for e, w in ew.items():
             mids, sums = ens[e][p], ens[e].get("summit", ens[e][p])
+            # Ensembles have no 700 hPa wind: borrow the parent model's own run rather than
+            # the all-model blend, which smooths out-of-step winds into a false calm.
+            par = ENS_PARENT.get(e)
+            w700 = (det[par].get("summit", det[par][p]).get("w700") if par in det else None)
             pairs = [(mm, sums[k] if k < len(sums) else mm) for k, mm in enumerate(mids) if covers(mm["snow"])]
             for mm, sm in pairs:
                 pool.append({"w": eshare * w / len(pairs), "kind": "ens", "snow": mm["snow"], "rain": mm["rain"],
                              "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"],
-                             "wind_s": sm["wind"], "ghi": mm.get("ghi")})
+                             "wind_s": sm["wind"], "ghi": mm.get("ghi"), "rh": mm.get("rh"), "w700": w700})
         return pool
 
 

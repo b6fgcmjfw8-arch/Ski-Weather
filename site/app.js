@@ -388,7 +388,7 @@ function renderFzl() {
 }
 
 // What the summit wind feels like (gusts), on the chart's own grid lines
-const WIND_REFS = [{ y: 25, label: "Breezy" }, { y: 50, label: "Windy" }, { y: 75, label: "Strong" }];
+const WIND_REFS = [{ y: 40, label: "Breezy" }, { y: 55, label: "Windy" }, { y: 70, label: "Strong" }];
 function renderWind(el) {
   // Summit wind, next 7 days (same window as the temperature chart).
   // Models smooth the peaks, so their near-ground wind up top runs light. Use the same

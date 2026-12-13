@@ -94,14 +94,30 @@ def fresh_weight(age_h):
     return 0.5 * (1 + math.cos(math.pi * min(age_h - 0.5, FRESH_WINDOW_H) / FRESH_WINDOW_H))
 
 
-WIND = [(20, 1.0), (30, 0.8), (40, 0.55), (50, 0.3), (60, 0.12), (75, 0.0)]   # felt wind, km/h
+# felt wind, km/h. Applied to the ridge-top "felt" wind (stronger than most runs), so it
+# starts 10 km/h later than a skin-level curve would (review, Dec 2026).
+def clearness(ghi, elev):
+    """Sunshine reaching the ground as a share of a clear sky (Haurwitz), or None at low sun."""
+    if ghi is None or elev is None or elev < 6:
+        return None
+    sh = math.sin(math.radians(elev))
+    clear = 1098 * sh * math.exp(-0.057 / sh)
+    return min(1.2, ghi / clear) if clear > 0 else None
+
+
+WIND = [(30, 1.0), (40, 0.8), (50, 0.55), (60, 0.3), (70, 0.12), (85, 0.0)]
 WIND_ON_SNOW = [(45, 1.0), (65, 0.7), (85, 0.45)]                      # wind-affected powder
 COLD = [(-30, 0.0), (-25, 0.4), (-20, 0.75), (-15, 1.0)]                # feels-like (wind chill + sun), C
-WARM = [(-2, 1.0), (0, 0.8), (5, 0.6)]                                 # actual temp, C
+WARM = [(7, 1.0), (12, 0.85)]   # actual temp, C: warmth is mostly a snow problem, scored under surface
 LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
 EXTREME_WIND = 100           # informational only: lifts may hold
 RAIN_CAP = 30
+VIS_KT = [(0.25, 0.4), (0.45, 0.6), (0.6, 0.8), (0.75, 1.0)]   # clearness (sunshine / clear-sky) -> visibility: shadows need direct sun
+COLD_CAP = [(-32, 40), (-27, 55), (-24, 100)]   # lift-hour feels-like (C) -> highest day score
+FROSTBITE, FROSTBITE_HIGH = -28, -40           # upper-mountain wind chill for the flag
+FRESH_DAY_W = [fresh_weight(12 + 24 * k) for k in range(5)]   # taper per 24 h bucket (~.98/.79/.50/.21/.02)
+LONG_LEAD = 8                                  # from this lead, Great/Epic need half the scenarios to agree
 CRUST_CAP = {"hard": 50, "light": 60}   # highest day score on an unburied crust
 CRUST_CAP_GROOMED = 68                   # grooming: the cap eases 5 points a day, up to this
 WIND_DAMAGE_KMH, WIND_DAMAGE_H = 50, 12  # 12+ h of 50+ km/h in 72 h, little fresh: wind-affected
@@ -158,7 +174,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     blend_scn = {"w": 1.0, "kind": "blend", "snow": sn, "rain": H["rain"], "temp": H["temp"],
                  "wind": H["wind"], "cloud": H["cloud"], "cloud_low": H["cloud_low"], "vis": H["vis"],
                  "gust": S["gust"], "w700": S["w700"], "wind_s": S["wind"],
-                 "ghi": H.get("ghi"), "dni": H.get("dni"), "dhi": H.get("dhi")}
+                 "ghi": H.get("ghi"), "dni": H.get("dni"), "dhi": H.get("dhi"), "rh": H.get("rh")}
     elev = H.get("sun_elev") or [None] * len(sn)
     kv = EXPOSURE.get(hp, 0.3)
 
@@ -207,7 +223,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         lo, hi = max(0, i9 - FRESH_WINDOW_H), lift[-1]
 
         def felt_at(i):
-            r700 = S["w700"][i] if ens else val(sc, "w700", i)
+            r700 = val(sc, "w700", i)   # members carry their parent model's 700 hPa wind
             g = val(sc, "gust", i)
             return None if g is None and r700 is None else max(g or 0, 0.8 * (r700 or 0))
         fw = [felt_at(i) for i in range(lo, hi + 1)]
@@ -233,12 +249,26 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         early_snow = [(i, val(sc, "snow", i) or 0) for i in early]
         fresh_raw = fresh + 0.75 * sum(x for _, x in early_snow)
         fresh_eff += 0.75 * sum(x * wfac(i) for i, x in early_snow)
+        # Fresh-snow points: wind-adjusted snow in 24 h buckets back from 9 am; each bucket
+        # scored on the snow curve, then faded by its age (so a big storm still fades: the
+        # 20 cm cap no longer hides the taper). Buckets combine like independent chances.
+        buckets = [0.0] * 5
+        for age in range(1, FRESH_WINDOW_H + 1):
+            i = i9 - age
+            if i < lo:
+                break
+            buckets[min(4, (age - 1) // 24)] += (val(sc, "snow", i) or 0) * wfac(i)
+        buckets[0] += 0.75 * sum(x * wfac(i) for i, x in early_snow)
+        keep = 1.0
+        for k, cm in enumerate(buckets):
+            keep *= 1 - FRESH_DAY_W[k] * interp(cm, FRESH)
+        f_points = 1 - keep
 
         # ---- felt wind for comfort: mean of the three windiest lift hours
         felt = [fw[i - lo] or 0 for i in lift]
         vwind = []
         for i in lift:
-            r700 = S["w700"][i] if ens else val(sc, "w700", i)
+            r700 = val(sc, "w700", i)
             vwind.append(max(val(sc, "wind", i) or 0, kv * (r700 or 0)))   # estimated Village wind
         top = sorted(felt, reverse=True)[:3]
         wfelt = sum(top) / len(top) if top else None
@@ -247,16 +277,25 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         windy_h = sum(1 for k in range(max(0, i9 - 72 - lo), i9 - lo) if (fw[k] or 0) >= WIND_DAMAGE_KMH)
         wind_hit = windy_h >= WIND_DAMAGE_H and fresh_eff < 5
 
-        # ---- visibility, graded per hour
+        # ---- visibility, graded per hour, on the same footing for every scenario:
+        # whiteout (heavy snow, fog) -> 0; otherwise flat light judged from how much
+        # sunshine gets through (clearness: thin high cloud stays bright, thick grey
+        # doesn't). Low sun or no radiation: fall back to cloud cover.
         vis_scores, flat = [], 0
         for i in lift:
             cl, c, v, snh = val(sc, "cloud_low", i), val(sc, "cloud", i), val(sc, "vis", i), val(sc, "snow", i) or 0
             if ens:
-                cl, v = None, None  # ensembles have neither; judge from total cloud + snow
-            if snh >= 1.0 or (cl is not None and cl > 80) or (v is not None and v < 1.0) or \
-                    (cl is None and c is not None and c > 90 and snh > 0.2):
+                cl, v = None, None  # members have neither: fog from humidity + cloud below
+            rh = val(sc, "rh", i)
+            fog = (cl is not None and cl > 80) or (v is not None and v < 1.0) or \
+                (cl is None and v is None and rh is not None and rh >= 97 and c is not None and c > 90)
+            if snh >= 1.0 or fog:
                 vis_scores.append(0.0)      # whiteout / fog / socked-in
                 flat += 1
+                continue
+            kt = clearness(val(sc, "ghi", i), elev[i])
+            if kt is not None:
+                vis_scores.append(interp(kt, VIS_KT))
             elif c is not None and c > 85:
                 vis_scores.append(0.4)      # overcast: flat light up high
             elif c is not None and c > 60:
@@ -299,7 +338,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         corn = (spring and recent_melt and rain < 1 and nmin is not None and nmin <= -3
                 and tmax is not None and 3 <= tmax <= 8 and (cmean is None or cmean < 50) and fresh_raw < 5)
         slush = (not corn and rain < 1 and tmax is not None and tmax >= 3 and nmin is not None and nmin > -1)
-        f_fresh = interp(fresh_eff, FRESH) * dust    # dust on crust skis like the crust
+        f_fresh = f_points * dust    # dust on crust skis like the crust
         if corn:
             f_temp = max(f_temp, 0.9)
             f_fresh = max(f_fresh, 0.4)   # a good corn cycle is its own kind of good snow
@@ -341,12 +380,26 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         if base_f is not None:
             fs = (1 - BASE_SHARE) * fs + BASE_SHARE * base_f
         r["f"]["surface"] = fs
+        if r["feels"] is not None:
+            cap = min(cap, interp(r["feels"], COLD_CAP))   # a brutally cold day isn't saved by sun
         t = min(sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS), cap)
         totals.append((w, t))
 
     total = int(round(_wmean(totals)))
     share = lambda cond: sum(w for w, r in scens if cond(r))  # noqa: E731
-    p_great = sum(w for w, t in totals if t >= GREAT)
+    # Chance of a great (78+) / epic (88+) day, smoothed: each scenario counts by how far
+    # it sits from the line (6 points ~ the score's own uncertainty), not just which side.
+    phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))  # noqa: E731
+    p_great = sum(w * phi((t - GREAT) / 6) for w, t in totals)
+    p_epic = sum(w * phi((t - 88) / 6) for w, t in totals)
+    # Long range: averaging many futures can land a day in Great on a minority of good
+    # ones. From LONG_LEAD days out, Great / Epic need at least half the chance behind them.
+    lead_d = (dt.date.fromisoformat(d) - dt.date.fromisoformat(times[min(now_i, len(times) - 1)][:10])).days
+    if lead_d >= LONG_LEAD:
+        if total >= 88 and p_epic < 0.5:
+            total = 87
+        if total >= GREAT and p_great < 0.5:
+            total = GREAT - 1
     p_hold = share(lambda r: r["extreme"])
     p_rain = share(lambda r: r["rain"] >= 1)
     p10 = share(lambda r: r["fresh"] >= 10)
@@ -388,13 +441,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         reasons.append(f"~{dur:.0f} cm falling during the day")
 
     if wmed is not None:
-        if wmed >= 60:
+        if wmed >= 70:
             reasons.append(f"very windy up top (~{wmed:.0f} km/h)")
-        elif wmed >= 45:
+        elif wmed >= 55:
             reasons.append(f"windy up top (~{wmed:.0f} km/h)")
-        elif wmed >= 32:
+        elif wmed >= 40:
             reasons.append(f"breezy up top (~{wmed:.0f} km/h)")
-        elif wmed < 20:
+        elif wmed < 25:
             reasons.append("light wind")
     if p_hold >= 0.3:
         flags.append("lift-hold")
@@ -409,15 +462,24 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     elif cmean is not None and cmean < 25:
         reasons.append("sunny")
 
-    p_frost = share(lambda r: r["wcmin"] is not None and r["wcmin"] <= -28)
-    p_frost_hi = share(lambda r: r["wcmin"] is not None and r["wcmin"] <= -40)
+    # Frostbite: judged up top (summit wind chill from the exposed-terrain wind), where
+    # it happens; the comfort score above uses the sheltered Village.
+    # Upper-mountain exposure: summit temperature with half the ridge-top "felt" wind (the
+    # chairs and open runs, not the ridge itself), +3 C for time moving between lifts.
+    up = []
+    for i in lift:
+        t, g, r7 = S["temp"][i], S["gust"][i], S["w700"][i]
+        if t is None or (g is None and r7 is None):
+            continue
+        up.append(wind_chill(t, 0.5 * max(g or 0, 0.8 * (r7 or 0))) + 3)
+    wc_top = min(up) if up else None
     wcmin = _wmedian([(w, r["wcmin"]) for w, r in scens if r["wcmin"] is not None])
-    if p_frost_hi >= 0.5:
+    if wc_top is not None and wc_top <= FROSTBITE_HIGH:
         flags.append("frostbite")
-        reasons.append(f"high frostbite risk (wind chill {wcmin:.0f})")
-    elif p_frost >= 0.5:
+        reasons.append(f"high frostbite risk up top (wind chill {wc_top:.0f})")
+    elif wc_top is not None and wc_top <= FROSTBITE:
         flags.append("frostbite")
-        reasons.append(f"frostbite risk on exposed skin (wind chill {wcmin:.0f})")
+        reasons.append(f"frostbite risk up top (wind chill {wc_top:.0f})")
     elif feels is not None and feels <= -25:
         reasons.append(f"cold (feels like {feels:.0f}°)")
 
@@ -437,7 +499,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
                        + (f", {b:.0f} cm on top" if b >= 2 else ""))
     if share(lambda r: r["wind_hit"]) >= 0.5:
         reasons.append("wind-affected snow")
-    if base_cm is not None and base_cm < 100:
+    if base_cm is not None and base_cm < 80:
         reasons.append(f"thin base (~{base_cm:.0f} cm)")
 
     label = next(lbl for thr, lbl in LABELS if total >= thr)
@@ -451,6 +513,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         "t_lift": None if tmean is None else round(tmean, 1),
         "feels_like": None if feels is None else round(feels),
         "wind_chill_min": None if wcmin is None else round(wcmin),
+        "wind_chill_top": None if wc_top is None else round(wc_top),
+        "p_epic": round(p_epic, 2),
         "base_cm": None if base_cm is None else round(base_cm),
     }
 
