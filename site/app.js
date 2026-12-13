@@ -413,7 +413,7 @@ function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp
 // Weather-event tiles: line icon on a tint of the matching series colour
 const WX_ICON = {
   storm: ["i-flake", "var(--snow)"], snow: ["i-flake", "var(--snow)"], cold: ["i-therm", "var(--feels)"],
-  wind: ["i-wind", "var(--gust)"], warm: ["i-therm", "var(--temp)"], clear: ["i-sun", "var(--ridge)"], flat_light: ["i-mtn", "var(--text-secondary)"],
+  wind: ["i-wind", "var(--accent)"], warm: ["i-therm", "var(--temp)"], clear: ["i-sun", "var(--ridge)"], flat_light: ["i-mtn", "var(--text-secondary)"],
 };
 const wxTile = (k) => { const [id, c] = WX_ICON[k] || ["i-list", "var(--text-secondary)"]; return `<div class="ic" style="--k:${c}" aria-hidden="true">${useIcon(id)}</div>`; };
 function dateSpan(a, b) {
