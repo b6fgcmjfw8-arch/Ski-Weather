@@ -354,6 +354,25 @@ function renderTW() {
   el.innerHTML = "";
   draw(el);
 }
+// "Ski score" explainer: a small button beside "Next 14 days" opens a short key
+function setupScoreInfo() {
+  const btn = $("#score-info-btn"), box = $("#score-info");
+  if (!btn || !box) return;
+  btn.addEventListener("click", () => {
+    const open = box.hidden;
+    if (open && !box.innerHTML) {
+      const W = (F && F.days.find((d) => d.rating) || {}).rating?.weights || { fresh: 25, wind: 20, vis: 20, temp: 20, surface: 15 };
+      const tiers = [[92, "Epic", "88+"], [82, "Great", "78+"], [70, "Good", "62+"], [52, "Fair", "45+"], [35, "Poor", ""]];
+      box.innerHTML = `<p>How good a day is likely to be for skiing, out of 100.</p>
+        <div class="si-tiers">${tiers.map(([v, n, r]) => `<span>${ring(v)}<b>${n}</b>${r ? ` ${r}` : ""}</span>`).join("")}</div>
+        <p class="si-parts">Fresh snow ${W.fresh} · Wind ${W.wind} · Visibility ${W.vis} · Temperature ${W.temp} · Surface ${W.surface}</p>
+        <p class="si-tip">“% great” is the chance of 78+. Tap a day for its breakdown.</p>`;
+    }
+    box.hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  });
+}
+
 function setupTW() {
   document.querySelector("#tw-card .tog")?.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tw]");
@@ -609,6 +628,7 @@ async function ensureLatest() {
 async function main() {
   ensureLatest();
   setupTW();
+  setupScoreInfo();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ensureLatest(); });
   const theme = localStorage.getItem("theme");
   if (theme) document.documentElement.dataset.theme = theme;
