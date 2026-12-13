@@ -28,6 +28,8 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
     <symbol id="i-therm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></g></symbol>
     <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13.5h15a3 3 0 1 1-3 3M3 18h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.6-2h5.4l1.6 2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-mtn" viewBox="0 0 24 24"><path d="m2.5 19.5 6.5-11 3.6 6 2.4-3.5 6.5 8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M9.3 20V4M14.6 20v-7M20 20V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/></g><g fill="currentColor"><circle cx="4.5" cy="6.5" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="17.5" r="1.4"/></g></symbol>
@@ -52,7 +54,7 @@
     <nav class="seg" role="tablist" aria-label="Sections">
       <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="false" data-tab="summary"><svg class="ti" aria-hidden="true"><use href="#i-text"/></svg><span>Summary</span></button>
       <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast"><svg class="ti" aria-hidden="true"><use href="#i-flake"/></svg><span>Forecast</span></button>
-      <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open"><svg class="ti" aria-hidden="true"><use href="#i-lift"/></svg><span>Lifts</span></button>
+      <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open"><svg class="ti" aria-hidden="true"><use href="#i-mtn"/></svg><span>Mountain</span></button>
       <button role="tab" id="tab-btn-radar" aria-controls="tab-radar" aria-selected="false" data-tab="radar"><svg class="ti" aria-hidden="true"><use href="#i-radar"/></svg><span>Radar</span></button>
     </nav>
     <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
@@ -126,6 +128,11 @@
 </main>
 
 <main id="tab-open" role="tabpanel" aria-labelledby="tab-btn-open" hidden>
+  <section class="card span" id="cams-card">
+    <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-cam"/></svg>Webcams</h2><a class="stamp" href="https://www.skibanff.com/the-mountain/mountain-report/webcams" target="_blank" rel="noopener">Sunshine Village</a></div>
+    <div class="cams" id="cams"></div>
+    <div class="live" id="live"></div>
+  </section>
   <div class="col">
     <section class="card hero-card">
       <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-lift"/></svg>Lifts &amp; runs open</h2><span class="stamp" id="lifts-time"></span></div>
@@ -175,6 +182,10 @@
 </main>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog class="cam-dlg" id="cam-dlg" aria-label="Webcam">
+  <div class="cam-dlg-head"><b id="cam-dlg-title"></b><span class="stamp" id="cam-dlg-time"></span><button type="button" class="mbtn" id="cam-dlg-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="cam-dlg-body" id="cam-dlg-body"></div>
+</dialog>
 <script type="module" src="app.js?v=__V__"></script>
 </body>
 </html>

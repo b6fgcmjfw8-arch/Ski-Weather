@@ -458,14 +458,98 @@ function renderSummary() {
 }
 
 // ---------------------------------------------------------------- tabs
+// ---------------------------------------------------------------- webcams
+// Sunshine's own cameras, loaded live from their camera server (it allows other
+// sites to load them). Small images in the grid, large ones when tapped.
+const CAM_HOST = "https://cameras.skibanff.com/dynamic/";
+const CAMS = [
+  ["131", "Village & Mountain Lodge"], ["135", "Storm Board"], ["17", "Mount Assiniboine"],
+  ["50", "Divide Terrain Park"], ["6", "Goat's Eye Express"], ["15", "Standish Express"],
+  ["16", "Jackrabbit"], ["136", "Strawberry & Standish"], ["10", "Aurora Cam"],
+];
+const LIVE = [
+  ["fiQYxVCs_1I", "Village from Wardens Cabin"], ["o6_BZMJWZKc", "Goat's Eye Base"],
+  ["MoqbQfOSTF8", "Standish & Strawberry"], ["JjV6H58JjN0", "Aurora Cam"],
+];
+const CAM_REFRESH_MS = 120000;
+const camUrl = (id, size) => `${CAM_HOST}${id}${size}?t=${Math.floor(Date.now() / 60000)}`;
+function camAgo(lm) {
+  const d = lm ? new Date(lm) : null;
+  if (!d || isNaN(d)) return "";
+  const min = Math.round((Date.now() - d) / 60000);
+  if (min < 1) return "now";
+  if (min < 60) return `${min} min ago`;
+  if (min < 24 * 60) return `${Math.round(min / 60)} h ago`;
+  return "offline";
+}
+async function loadCam(img, url, timeEl) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    const prev = img.dataset.obj;
+    img.src = img.dataset.obj = URL.createObjectURL(blob);
+    if (prev) setTimeout(() => URL.revokeObjectURL(prev), 1000);
+    if (timeEl) timeEl.textContent = camAgo(r.headers.get("last-modified"));
+  } catch (e) {
+    img.src = url;   // fall back to a plain image load (no time stamp)
+    if (timeEl) timeEl.textContent = "";
+  }
+}
+let camsBuilt = false, camsAt = 0;
+function buildCams() {
+  if (camsBuilt || !$("#cams")) return;
+  camsBuilt = true;
+  $("#cams").innerHTML = CAMS.map(([id, name], k) => `<button type="button" class="cam" data-k="${k}">
+      <img alt="${esc(name)} webcam" decoding="async"><span class="cn">${esc(name)}</span><span class="ct"></span></button>`).join("");
+  $("#live").innerHTML = `<span class="live-h">Live video</span>` + LIVE.map(([yt, name]) =>
+    `<button type="button" class="lv" data-yt="${yt}"><svg aria-hidden="true"><use href="#i-play"/></svg>${esc(name)}</button>`).join("");
+  $("#cams").addEventListener("click", (e) => { const b = e.target.closest(".cam"); if (b) openCam(+b.dataset.k); });
+  $("#live").addEventListener("click", (e) => { const b = e.target.closest(".lv"); if (b) openLive(b.dataset.yt, b.textContent.trim()); });
+  const dlg = $("#cam-dlg");
+  $("#cam-dlg-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // tap outside
+  dlg.addEventListener("close", () => { $("#cam-dlg-body").innerHTML = ""; });       // stops video
+  setInterval(() => { if (!$("#tab-open").hidden && document.visibilityState === "visible") refreshCams(); }, CAM_REFRESH_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && !$("#tab-open").hidden && Date.now() - camsAt > CAM_REFRESH_MS) refreshCams();
+  });
+}
+function refreshCams() {
+  camsAt = Date.now();
+  document.querySelectorAll("#cams .cam").forEach((b) => {
+    const [id] = CAMS[+b.dataset.k];
+    loadCam(b.querySelector("img"), camUrl(id, "s"), b.querySelector(".ct"));
+  });
+}
+function showCams() {
+  buildCams();
+  if (Date.now() - camsAt > 30000) refreshCams();
+}
+function openCam(k) {
+  const [id, name] = CAMS[k];
+  $("#cam-dlg-title").textContent = name;
+  $("#cam-dlg-time").textContent = "";
+  $("#cam-dlg-body").innerHTML = `<img alt="${esc(name)} webcam">`;
+  loadCam($("#cam-dlg-body img"), camUrl(id, "l"), $("#cam-dlg-time"));
+  $("#cam-dlg").showModal();
+}
+function openLive(yt, name) {
+  $("#cam-dlg-title").textContent = name;
+  $("#cam-dlg-time").textContent = "Live";
+  $("#cam-dlg-body").innerHTML = `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&rel=0&playsinline=1" title="${esc(name)} live webcam" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
+  $("#cam-dlg").showModal();
+}
+
 const TABS = ["summary", "forecast", "open", "radar"];
 function showTab(name) {
   if (name === "map") name = "radar";   // old links
-  if (name === "lifts") name = "open";
+  if (name === "lifts" || name === "mountain" || name === "cams") name = "open";
   const t = TABS.includes(name) ? name : (SUM ? "summary" : "forecast");
   document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   for (const x of TABS) $(`#tab-${x}`).hidden = t !== x;
   hideTip();
+  if (t === "open") { try { showCams(); } catch (e) { console.error("webcams failed", e); } }
   if (t === "radar") openMapTab();
   else if (mapMod) mapMod.pauseMap();
   if (t === "forecast" && F) renderAll();   // charts need a visible container to size
@@ -529,7 +613,7 @@ async function main() {
   OBS = await getJSON("data/obs.json").catch(() => null);
   try { renderHeader(); } catch (e) { console.error(e); }
   document.querySelectorAll("nav.seg button").forEach((b) => b.addEventListener("click", () => {
-    history.replaceState(null, "", `#${b.dataset.tab === "open" ? "lifts" : b.dataset.tab}`);
+    history.replaceState(null, "", `#${b.dataset.tab === "open" ? "mountain" : b.dataset.tab}`);
     showTab(b.dataset.tab);
   }));
   SUM = await getJSON("data/summary.json").catch(() => null);
