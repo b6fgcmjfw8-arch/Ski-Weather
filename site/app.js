@@ -298,24 +298,30 @@ function renderFzl() {
 // What the summit wind feels like (gusts), on the chart's own grid lines
 const WIND_REFS = [{ y: 25, label: "Breezy" }, { y: 50, label: "Windy" }, { y: 75, label: "Strong" }];
 function renderWind(el) {
-  // Summit wind, next 7 days (same window as the temperature chart)
+  // Summit wind, next 7 days (same window as the temperature chart).
+  // Models smooth the peaks, so their near-ground wind up top runs light. Use the same
+  // exposed-terrain estimates as the day scores: wind = max(10 m wind, 0.6 × ridge-top
+  // wind), gusts = max(model gust, 0.8 × ridge-top wind).
   const T = F.times, S = F.hourly.summit;
   const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
-  const ts = T.slice(i0, i1), gust = S.gust.slice(i0, i1), w700 = (S.w700 || []).slice(i0, i1);
-  const hasRidge = w700.some((v) => v != null);
-  const gustS = { values: gust, color: "var(--gust)", name: "Gusts", area: true };
-  const ridgeS = { values: w700, color: "var(--ridge)", name: "Ridge wind", width: 1.5 };
-  // Ridge wind is context: drawn first (underneath), gusts on top
-  const series = hasRidge ? [ridgeS, gustS] : [gustS];
+  const ts = T.slice(i0, i1);
+  const w700 = (S.w700 || []).slice(i0, i1);
+  const wind = (S.wind_est || S.wind).slice(i0, i1);
+  const gust = S.gust.slice(i0, i1).map((g, k) => {
+    const r = w700[k] != null ? 0.8 * w700[k] : null;
+    return g == null ? r : r == null ? g : Math.max(g, r);
+  });
+  const windS = { values: wind, color: "var(--gust)", name: "Wind", area: true };
+  const gustS = { values: gust, color: "var(--ridge)", name: "Gusts", width: 1.5 };
   lines(el, {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
     height: 200, yMin: 0, yMax: 90, unit: "km/h", refGutter: 46,
-    series, refs: WIND_REFS,
-    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Gusts <b>${r0(gust[i])} km/h</b>${hasRidge ? `<br>Ridge wind ${r0(w700[i])} km/h` : ""}`,
+    series: [gustS, windS], refs: WIND_REFS,
+    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Wind <b>${r0(wind[i])} km/h</b><br>Gusts ${r0(gust[i])} km/h`,
   });
   const leg = document.createElement("div");
   leg.className = "legend";
-  leg.innerHTML = [gustS, ...(hasRidge ? [ridgeS] : [])].map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
+  leg.innerHTML = [windS, gustS].map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
   el.appendChild(leg);
 }
 
