@@ -501,3 +501,39 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .cam:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
   .live-h { width: auto; }
 }
+
+/* ---------------------------------------------------------------- sunshine yellow
+   A second accent beside the blue: a warm sun glow in the sky, the selected tab,
+   "best" callouts and Epic days. Yellow is used for fills, marks and icons; text
+   on light backgrounds uses the darker --sun-ink for contrast. */
+:root {
+  --sun: #ffc72c; --sun-ink: #8a5d00; --sun-soft: rgba(255, 199, 44, 0.2);
+  --sun-glow: radial-gradient(ellipse 55% 80% at 90% -12%, rgba(255, 240, 190, 0.95), rgba(255, 226, 140, 0.45) 35%, rgba(255, 226, 140, 0) 70%);
+  --r4: #b98300; --r4-tint: rgba(255, 199, 44, 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --sun-ink: #ffd25a; --sun-soft: rgba(255, 199, 44, 0.1);
+    --sun-glow: radial-gradient(ellipse 55% 80% at 88% -10%, rgba(255, 199, 44, 0.16), rgba(255, 199, 44, 0) 70%);
+    --r4: #ffc72c; --r4-tint: rgba(255, 199, 44, 0.2);
+  }
+}
+:root[data-theme="dark"] {
+  --sun-ink: #ffd25a; --sun-soft: rgba(255, 199, 44, 0.1);
+  --sun-glow: radial-gradient(ellipse 55% 80% at 88% -10%, rgba(255, 199, 44, 0.16), rgba(255, 199, 44, 0) 70%);
+  --r4: #ffc72c; --r4-tint: rgba(255, 199, 44, 0.2);
+}
+.top { background: var(--sun-glow), linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 100%); }
+.theme-btn .i-sun { color: var(--sun); }
+.seg button[aria-selected="true"] .ti { color: var(--sun); }
+.tog button[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--sun); }
+#best .line.best { background: var(--sun-soft); }
+#best .line.best small { color: var(--sun-ink); }
+.ai-best { background: var(--sun-soft); box-shadow: inset 3px 0 0 var(--sun); }
+.ai-best b { color: var(--sun-ink); }
+@media (min-width: 900px) {
+  body { background: radial-gradient(ellipse 22% 160px at 92% 0, rgba(255, 240, 190, 0.9), rgba(255, 226, 140, 0) 100%) no-repeat, linear-gradient(180deg, var(--bg-top) 0, var(--bg-mid) 220px, var(--page) 640px) no-repeat, var(--page); }
+  .top { background: color-mix(in srgb, var(--bg-top) 55%, transparent); }
+  .seg button[aria-selected="true"] { box-shadow: 0 1px 4px rgba(0,0,0,.12), inset 0 -3px 0 var(--sun); }
+  .seg button[aria-selected="true"] .ti { color: var(--sun-ink); }
+}
