@@ -1,0 +1,81 @@
+{
+ "headline": "58 cm this week; Sunday's soft snow beats the windier days ahead",
+ "conditions": "Sunshine has had 12 cm in the last 24 h and 58 cm this week, so Sunday should still ski soft and deep. Expect a cloudy start with sunny periods later, a high near \u221211\u00b0C and a feel of around \u221219\u00b0C. Summit wind is up to about 55 km/h. Monday brings stronger wind and flat light. A few centimetres are possible Tuesday.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-14",
+   "end_date": "2026-12-14",
+   "kind": "wind",
+   "title": "Windy, flat light",
+   "detail": "Summit gusts near 62 km/h, overcast; high confidence."
+  },
+  {
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-15",
+   "kind": "snow",
+   "title": "Light snow",
+   "detail": "Around 5 cm, up to 8; medium confidence."
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 19 cm, up to 36; low confidence."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221220\u00b0C, feels \u221223\u00b0C; low confidence."
+  }
+ ],
+ "best_day": "Sunday: plenty of recent snow and afternoon sun, but cold",
+ "events": [
+  {
+   "date": "2026-12-13",
+   "title": "Sean Marko Memorial Rail Jam",
+   "time": "11:00 am-3:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-13",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s electronic set"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "2000s anthems, hip hop"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s electronic set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-13T03:30:26Z",
+ "generated_local": "2026-12-12T21:30",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9399,
+  "output": 1462
+ }
+}
