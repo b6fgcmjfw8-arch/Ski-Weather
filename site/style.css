@@ -555,3 +555,30 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .si-tiers .ring b { font-size: 10.5px; font-weight: 700; letter-spacing: -0.03em; }
 .si-parts, .si-tip { color: var(--text-secondary); font-size: 12.5px; }
 .si-tip { margin-top: 4px !important; }
+
+/* ---------------------------------------------------------------- storm breakdown */
+#best button.line { border: 0; font: inherit; text-align: left; width: 100%; cursor: pointer; }
+#best .storm .chev { width: 18px; height: 18px; margin-left: auto; flex: none; color: var(--text-secondary); transition: transform 0.15s; }
+#best .storm[aria-expanded="true"] .chev { transform: rotate(90deg); }
+#best .storm[aria-expanded="true"] { border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.storm-detail { grid-column: 1 / -1; background: var(--inset); border-radius: 6px 6px 16px 16px; margin-top: -6px; padding: 12px; font-size: 13.5px; line-height: 1.4; }
+.sd-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sd-stats > div { background: var(--surface-1); border-radius: 12px; padding: 8px 10px; }
+.sd-stats b { display: block; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: var(--snow-ink); font-variant-numeric: tabular-nums; }
+.sd-stats small { display: block; font-size: 11.5px; color: var(--text-secondary); line-height: 1.25; }
+.sd-days { display: grid; gap: 4px; margin: 10px 0; }
+.sd-day { display: grid; grid-template-columns: 78px minmax(0, 1fr) 92px; align-items: center; gap: 8px; }
+.sd-day.edge { opacity: 0.6; }
+.sd-dn { font-weight: 650; white-space: nowrap; }
+.sd-dn small { font-weight: 500; color: var(--text-secondary); }
+.sd-bar { position: relative; height: 8px; border-radius: 999px; background: var(--grid); }
+.sd-bar .rng { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--band); background: color-mix(in srgb, var(--snow) 35%, transparent); }
+.sd-bar .mid { position: absolute; top: -3px; width: 3px; height: 14px; margin-left: -1.5px; border-radius: 2px; background: var(--snow); }
+.sd-amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sd-amt b { font-weight: 650; }
+.sd-amt small { color: var(--text-secondary); font-size: 11.5px; }
+.sd-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--grid); }
+.sd-row span { color: var(--text-secondary); font-size: 12.5px; }
+.sd-row b { font-weight: 550; }
+.sd-h { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 2px; }
+.sd-h small { font-size: 11.5px; opacity: 0.85; margin-left: 4px; }

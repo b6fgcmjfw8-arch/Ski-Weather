@@ -175,15 +175,107 @@ function renderDays() {
     return !a || v > a.v ? { d, v } : a;
   }, null);
   let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
-  for (const st of (S && S.storms) || []) {
-    h += `<span class="line storm"><span class="sicon">${useIcon("i-flake")}</span><span class="txt"><small>Storm potential</small><b>${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]}</b>${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span></span>`;
+  const storms = (S && S.storms) || [];
+  for (const st of storms) {
+    const open = stormOpen === st.start;
+    h += `<button type="button" class="line storm" data-st="${st.start}" aria-expanded="${open}"><span class="sicon">${useIcon("i-flake")}</span><span class="txt"><small>Storm potential</small><b>${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]}</b>${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span><svg class="chev" aria-hidden="true"><use href="#i-next"/></svg></button>`;
+  }
+  const openSt = storms.find((st) => st.start === stormOpen);
+  if (openSt) {
+    try { h += stormDetail(openSt, S, days); } catch (e) { console.error("storm detail failed", e); }
   }
   $("#best").innerHTML = h;
+  $("#best").querySelectorAll(".storm").forEach((b) => b.addEventListener("click", () => {
+    stormOpen = stormOpen === b.dataset.st ? null : b.dataset.st;
+    renderDays();
+  }));
 
   wrap.querySelectorAll(".drow").forEach((b) => b.addEventListener("click", () => {
     state.day = state.day === b.dataset.d ? null : b.dataset.d;
     renderDays();
   }));
+}
+
+// ---------------------------------------------------------------- storm breakdown
+let stormOpen = null;   // start date of the storm whose breakdown is open
+const addDays = (d, n) => { const t = new Date(`${d}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+// "Fri afternoon", "Fri night" (small hours count as the night before)
+function partOfDay(ts) {
+  const h = hourOf(ts), d = ts.slice(0, 10);
+  if (h < 5) return `${dayShort(addDays(d, -1))} night`;
+  return `${dayShort(d)} ${h < 11 ? "morning" : h < 17 ? "afternoon" : h < 21 ? "evening" : "night"}`;
+}
+function stormTiming(st) {
+  // From the best-estimate running total (the Snow forecast chart): when 10% and 90% of
+  // the storm's snow has fallen, and the snowiest 6 hours.
+  const P = F.plume, T = F.times;
+  if (!P || !P.blend) return null;
+  const lo = `${addDays(st.start, -1)}T12:00`, hi = `${addDays(st.end, 1)}T12:00`;
+  const steps = [];
+  for (let k = 1; k < P.blend.length; k++) {
+    const ts = T[P.start_index + k * P.step_h];
+    if (!ts || ts <= lo || ts > hi) continue;
+    steps.push({ ts, tsStart: T[P.start_index + (k - 1) * P.step_h], inc: Math.max(0, (P.blend[k] ?? 0) - (P.blend[k - 1] ?? 0)) });
+  }
+  const total = steps.reduce((a, x) => a + x.inc, 0);
+  if (total < 1) return null;
+  let cum = 0, start = null, end = null;
+  for (const x of steps) {
+    cum += x.inc;
+    if (!start && cum >= 0.1 * total) start = x.tsStart;
+    if (!end && cum >= 0.9 * total) end = x.ts;
+  }
+  let peak = null, pv = -1;
+  for (let k = 0; k + 1 < steps.length; k++) {
+    const v = steps[k].inc + steps[k + 1].inc;
+    if (v > pv) { pv = v; peak = steps[k].tsStart; }
+  }
+  return { start, end, peak };
+}
+function stormDetail(st, S, days) {
+  const win = days.filter((d) => d.date >= addDays(st.start, -1) && d.date <= addDays(st.end, 1));
+  const core = win.filter((d) => d.date >= st.start && d.date <= st.end);
+  const pts = core.map((d) => d.points[ELEV]);
+  const sm = core.map((d) => d.points.summit || {});
+  const lead = (core[0] || {}).lead ?? 7;
+  const conf = lead <= 2 ? "High" : lead <= 5 ? "Medium" : "Low";
+  const confTxt = { High: "High: details should hold", Medium: "Medium: amounts may shift", Low: "Low: timing and amounts will shift" }[conf];
+
+  const tm = stormTiming(st);
+  const timing = tm ? `<div class="sd-row"><span>Timing</span><b>${partOfDay(tm.start)} to ${partOfDay(tm.end)} · heaviest ${partOfDay(tm.peak)}</b></div>` : "";
+
+  const maxP90 = Math.max(1, ...win.map((d) => (d.points[ELEV].snow || {}).p90 || 0));
+  const rows = win.map((d) => {
+    const sn = d.points[ELEV].snow || {};
+    const inStorm = d.date >= st.start && d.date <= st.end;
+    return `<div class="sd-day${inStorm ? "" : " edge"}"><span class="sd-dn">${dayShort(d.date)} <small>${dateShort(d.date)}</small></span>
+      <span class="sd-bar"><i class="rng" style="left:${(100 * (sn.p10 || 0) / maxP90).toFixed(1)}%;width:${(100 * Math.max(0, (sn.p90 || 0) - (sn.p10 || 0)) / maxP90).toFixed(1)}%"></i><i class="mid" style="left:${(100 * (sn.p50 || 0) / maxP90).toFixed(1)}%"></i></span>
+      <span class="sd-amt"><b>${r0(sn.p50)}</b> cm <small>${r0(sn.p10)}–${r0(sn.p90)}</small></span></div>`;
+  }).join("");
+
+  const tmin = Math.min(...pts.map((p) => p.tmin ?? 99)), tmax = Math.max(...pts.map((p) => p.tmax ?? -99));
+  const fzl = Math.max(...pts.map((p) => p.fzl_max ?? 0));
+  const rain = pts.reduce((a, p) => a + ((p.snow || {}).rain_mm || 0), 0);
+  const wind = Math.max(...sm.map((p) => Math.max(p.gust_max || 0, 0.8 * (p.ridge_max || 0))));
+  const vil = F.resort.points.find((p) => p.key === ELEV || p.short === "Village") || { elev: 2160 };
+  const snowLine = rain >= 1 || fzl > vil.elev
+    ? `freezing level up to ${Math.round(fzl / 100) * 100} m: rain possible at the Village`
+    : `freezing level below ${Math.ceil(Math.max(fzl, 100) / 100) * 100} m: all snow`;
+  const windTxt = wind >= 50 ? `windy up top (to ~${Math.round(wind)} km/h): new snow will be wind-affected`
+    : wind >= 30 ? `breezy up top (to ~${Math.round(wind)} km/h)` : `light wind up top`;
+
+  return `<div class="storm-detail">
+    <div class="sd-stats">
+      <div><b>${Math.round(st.p15 * 100)}%</b><small>chance of ${S.storm_cm}+ cm</small></div>
+      <div><b>${Math.round(st.p30 * 100)}%</b><small>chance of ${S.big_storm_cm}+ cm</small></div>
+      <div><b>~${r0(st.med)}</b><small>cm most likely, up to ~${r0(st.p90)}</small></div>
+    </div>
+    ${timing}
+    <div class="sd-days"><div class="sd-h">Snow per day <small>most likely · range</small></div>${rows}</div>
+    <div class="sd-row"><span>Conditions</span><b>Village ${deg(tmin)} to ${deg(tmax)} · ${snowLine} · ${windTxt}</b></div>
+    <div class="sd-row"><span>Models</span><b>${st.det_yes} of ${st.det_n} main models show ${S.storm_cm}+ cm</b></div>
+    <div class="sd-row"><span>Confidence</span><b>${confTxt}</b></div>
+  </div>`;
 }
 
 const PAD_L = 36;   // shared left padding so both snow charts line up
