@@ -388,18 +388,25 @@ function renderSummary() {
   const fields = ["#ai-today", "#ai-recent", "#ai-next", "#ai-ahead", "#ai-best", "#ai-foot"];
   if (!SUM) {
     $("#ai-headline").textContent = "Summary not available yet.";
-    for (const id of fields) $(id).textContent = "";
+    for (const id of fields) $(id).innerHTML = "";
     $("#ai-today").textContent = "It's written automatically a few times a day.";
     $("#ai-wx").innerHTML = "";
+    $("#ai-wx-card").hidden = true;
     $("#ai-events-card").hidden = true;
     return;
   }
   $("#ai-headline").textContent = SUM.headline || "";
-  $("#ai-today").textContent = SUM.today || SUM.now || "";
-  $("#ai-recent").textContent = SUM.recent || "";
-  $("#ai-next").textContent = SUM.next_days || SUM.coming || "";
-  $("#ai-ahead").textContent = SUM.ahead || "";
+  // Bullets (current format) or a paragraph (older summaries); "Mon: …" leads are bolded
+  const bullets = (v) => Array.isArray(v)
+    ? `<ul class="ai-list">${v.map((b) => { const m = /^([A-Z][a-z]{2,8}(?: \d{1,2})?):\s*(.*)$/.exec(b);
+        return `<li>${m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(b)}</li>`; }).join("")}</ul>`
+    : v ? `<p>${esc(v)}</p>` : "";
+  $("#ai-today").innerHTML = bullets(SUM.today || SUM.now);
+  $("#ai-recent").innerHTML = bullets(SUM.recent);
+  $("#ai-next").innerHTML = bullets(SUM.next_days || SUM.coming);
+  $("#ai-ahead").innerHTML = bullets(SUM.ahead);
   $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day</b> ${esc(SUM.best_day)}` : "";
+  $("#ai-wx-card").hidden = !(SUM.ahead || (SUM.weather_events || []).length);
   $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx">${wxTile(w.kind)}
       <div><div class="t">${esc(w.title)}<small>${dateSpan(w.start_date, w.end_date)}</small></div><div class="n">${esc(w.detail)}</div></div></div>`).join("");
   const ev = SUM.events || [];

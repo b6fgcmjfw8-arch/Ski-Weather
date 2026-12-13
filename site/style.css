@@ -410,6 +410,12 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 /* ------------------------------------------------------------------ summary */
 .ai-headline { font-family: "Iowan Old Style", "Palatino Linotype", Charter, "Bitstream Charter", Georgia, serif; font-size: 26px; line-height: 1.22; font-weight: 600; letter-spacing: -0.01em; margin: 2px 6px 20px; text-wrap: balance; color: var(--text-primary); }
 .ai-text { font-size: 15.5px; line-height: 1.6; margin: 0; }
+.ai-text p { margin: 0; }
+.ai-list { list-style: none; margin: 0; padding: 0; }
+.ai-list li { position: relative; padding: 5px 0 5px 18px; line-height: 1.45; }
+.ai-list li + li { border-top: 1px solid var(--grid); }
+.ai-list li::before { content: ""; position: absolute; left: 2px; top: calc(5px + 0.725em - 3.5px); width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.85; }
+.ai-list li b { font-weight: 650; margin-right: 2px; }
 .ai-h { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--snow-ink); background: var(--accent-soft); border-radius: 999px; padding: 4px 11px 4px 9px; margin: 0 0 10px; font-weight: 700; }
 .ai-h svg.hi { width: 14px; height: 14px; opacity: 1; }
 .ai-best { margin: 14px 0 0; font-size: 15px; line-height: 1.55; background: var(--inset); border-radius: 16px; padding: 11px 14px 12px; box-shadow: inset 3px 0 0 var(--accent); }
