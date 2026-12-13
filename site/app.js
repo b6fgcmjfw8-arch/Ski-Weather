@@ -331,13 +331,15 @@ function renderTW() {
   el.innerHTML = "";
   draw(el);
 }
-document.querySelector("#tw-card .tog").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-tw]");
-  if (!b || b.dataset.tw === twMode) return;
-  twMode = b.dataset.tw;
-  try { localStorage.setItem("tw", twMode); } catch {}
-  renderTW();
-});
+function setupTW() {
+  document.querySelector("#tw-card .tog")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tw]");
+    if (!b || b.dataset.tw === twMode) return;
+    twMode = b.dataset.tw;
+    try { localStorage.setItem("tw", twMode); } catch {}
+    renderTW();
+  });
+}
 
 // ---------------------------------------------------------------- what's open
 const LEVEL = { "Easiest": ["green", "Easiest"], "More Difficult": ["blue", "More difficult"], "Most Difficult": ["black", "Most difficult"], "Experts Only": ["dbl", "Experts only"] };
@@ -486,16 +488,21 @@ async function ensureLatest() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: "no-store" });
     const live = (await r.text()).trim();
+    // The page itself can be stale too (an old cached index.html running newer scripts),
+    // so compare the build in the page's own script tag as well, and reload with a
+    // query string that bypasses the cached page.
+    const page = (document.querySelector('script[src*="app.js?v="]')?.getAttribute("src").match(/v=([^&]+)/) || [])[1];
     const key = `reloaded-for-${live}`;
-    if (live && live !== BUILD && !sessionStorage.getItem(key)) {
+    if (live && (live !== BUILD || (page && page !== live)) && !sessionStorage.getItem(key)) {
       sessionStorage.setItem(key, "1");
-      location.reload();
+      location.replace(`${location.pathname}?v=${live}${location.hash}`);
     }
   } catch (e) { /* offline: keep what we have */ }
 }
 
 async function main() {
   ensureLatest();
+  setupTW();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ensureLatest(); });
   const theme = localStorage.getItem("theme");
   if (theme) document.documentElement.dataset.theme = theme;
