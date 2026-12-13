@@ -60,6 +60,8 @@ Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, F
 - **Slush:** high ≥ +3 °C without an overnight freeze (below −1 °C). Points only, no cap.
 - **Not covered:** sun crust on south aspects (matters from late February); the resort's report has no surface description to check against.
 
+**Measured past snow:** before scoring, the Village's past model snow is scaled to Sunshine's mid-mountain report: its 24 h total for the 24 h before the report, and its 7-day total minus that for the six days before (models still set the timing within each window; factor limited to ×0.25–×4). Report older than 36 h or missing: the Village snow pillow's daily water gain × the models' snow-to-water ratio. Future snow is the models'.
+
 **Day caps:** rain 30; unburied crust 50/60 (see below); cold: lift-hour feels-like −24 → no cap, −27 → 55, −32 → 40 (a brutally cold day isn't saved by sun).
 **Frostbite flag:** upper-mountain wind chill (summit temperature, half the ridge-top felt wind, +3 °C for moving between lifts) ≤ −28 (high at ≤ −40).
 **Chance of great / epic:** smoothed, each scenario counts by Φ((score − 78) / 6). **Long range:** from 8 days out a day is only Great (or Epic) when that chance is at least 50%; otherwise the score is held at 77 (87).

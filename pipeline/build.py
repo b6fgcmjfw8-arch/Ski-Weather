@@ -123,32 +123,99 @@ ENS_PARENT = {"ecmwf_ifs025": "ecmwf_aifs025_single", "gfs_seamless": "gfs_globa
               "icon_seamless": "icon_seamless", "ukmo_global_ensemble_20km": "ukmo_seamless"}
 
 
-def resort_base(hist_dir="history"):
-    """Settled base depth from Sunshine's snow report (upper mountain, else mid).
+def resort_report(hist_dir="history"):
+    """Sunshine's snow report: {"at" (local ISO), "source", "upper": {...}, "mid": {...}}.
 
     Fresh scrape first; if that fails, the last report saved on the data branch.
-    Returns {"cm", "at" (local ISO of the report), "source"} or None.
     """
-    pick = lambda r: (r.get("upper") or {}).get("base") or (r.get("mid") or {}).get("base")  # noqa: E731
     try:
         rep = obs.fetch_resort()
         upd = history.parse_updated(rep.get("updated"))
-        if pick(rep):
-            return {"cm": pick(rep), "at": upd.strftime("%Y-%m-%dT%H:%M") if upd else None, "source": "report"}
+        if upd and (rep.get("upper") or rep.get("mid")):
+            return {"at": upd.strftime("%Y-%m-%dT%H:%M"), "source": "report",
+                    "upper": rep.get("upper") or {}, "mid": rep.get("mid") or {}}
     except Exception as e:  # noqa: BLE001
-        print(f"base depth: report unavailable ({e})", file=sys.stderr)
+        print(f"resort report unavailable ({e})", file=sys.stderr)
     try:
         with open(os.path.join(hist_dir, "obs", "resort.json")) as f:
             db = json.load(f)
-        for key in sorted(db, reverse=True):
-            if pick(db[key]):
-                return {"cm": pick(db[key]), "at": key, "source": "history"}
+        if db:
+            key = max(db)
+            return {"at": key, "source": "history", "upper": db[key].get("upper") or {}, "mid": db[key].get("mid") or {}}
     except (OSError, ValueError):
         pass
     return None
 
 
-def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None):
+def base_from(report):
+    """Settled base depth (upper mountain, else mid) from the report."""
+    if not report:
+        return None
+    b = (report.get("upper") or {}).get("base") or (report.get("mid") or {}).get("base")
+    return {"cm": b, "at": report.get("at"), "source": report.get("source")} if b else None
+
+
+def load_pillow(hist_dir="history"):
+    try:
+        with open(os.path.join(hist_dir, "obs", "pillow.json")) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def observed_snow(H, times, report, pillow, now_i, max_age_h=36):
+    """Replace past model snow at the Village with what was measured.
+
+    The resort's mid-mountain report sets the amounts: its 24 h total for the 24 h before
+    the report, and its 7-day total minus that for the six days before. The models keep
+    deciding *when* it fell inside each window (they are scaled, not replaced). With no
+    usable report, the Village snow pillow's daily water gain (06:00 to 06:00) is used,
+    turned into snow with the models' own snow-to-water ratio. Returns what was done.
+    """
+    snow, precip = H["snow"], H.get("precip") or H["snow"]
+    idx = {t: i for i, t in enumerate(times)}
+
+    def scale(lo, hi, target):
+        lo, hi = max(0, lo), min(hi, len(snow))
+        if hi <= lo or target is None:
+            return None
+        m = sum(snow[i] or 0 for i in range(lo, hi))
+        if m >= 0.5:
+            f = max(0.25, min(4.0, target / m))
+            for i in range(lo, hi):
+                snow[i] = (snow[i] or 0) * f
+        else:
+            for i in range(lo, hi):
+                snow[i] = target / (hi - lo)
+        return round(m, 1)
+
+    rep = (report or {}).get("mid") or {}
+    at = (report or {}).get("at")
+    r_i = idx.get(f"{at[:13]}:00") if at else None
+    if r_i is not None and rep.get("h24") is not None and now_i - r_i <= max_age_h:
+        h24, d7 = rep.get("h24"), rep.get("d7")
+        m24 = scale(r_i - 23, r_i + 1, h24)
+        mrest = scale(r_i - 24 * 7 + 1, r_i - 23, None if d7 is None else max(0.0, d7 - h24))
+        return {"source": "resort", "at": at, "h24": h24, "d7": d7, "model_h24": m24, "model_rest": mrest}
+    if pillow:
+        done = []
+        for day, v in sorted(pillow.items())[-6:]:
+            i6 = idx.get(f"{day}T06:00")
+            dswe = v.get("swe_delta")
+            if i6 is None or dswe is None or i6 > now_i:
+                continue
+            lo = i6 - 23
+            ms = sum(snow[i] or 0 for i in range(max(0, lo), i6 + 1))
+            mp = sum(precip[i] or 0 for i in range(max(0, lo), i6 + 1))
+            ratio = ms / mp if mp > 0.5 else 1.0
+            scale(lo, i6 + 1, max(0.0, dswe) * ratio)
+            done.append(day)
+        if done:
+            return {"source": "pillow", "days": done}
+    return None
+
+
+def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=None, pillow=None):
     stale = stale or {}
     tz = ZoneInfo(cfg["timezone"])
     now_local = now_utc.astimezone(tz)
@@ -340,6 +407,14 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None):
                         H[var][i] = target / len(idxs)
         hourly[p] = H
 
+    # Past snow at the Village: what was measured, not what the models guessed -------
+    snow_obs = None
+    try:
+        snow_obs = observed_snow(hourly[cfg["headline_point"]], times, report, pillow, now_i)
+    except Exception as e:  # noqa: BLE001  never let this break the build
+        print(f"observed snow skipped: {e}", file=sys.stderr)
+    print(f"observed snow: {snow_obs}", file=sys.stderr)
+
     # Sun elevation for each hour (radiation is a backward hourly mean: use mid-hour)
     lat, lon = next((q["lat"], q["lon"]) for q in cfg["points"] if q["key"] == cfg["headline_point"])
     sun_elev = []
@@ -529,7 +604,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None):
         "resort": {k: cfg[k] for k in ("name", "region", "timezone", "lift_hours", "points", "headline_point")},
         "times": times, "now_index": now_i,
         "hourly": hourly_out, "models_hourly": models_hourly,
-        "days": days_out, "recent": recent, "plume": plume, "storm_watch": storms,
+        "days": days_out, "recent": recent, "snow_obs": snow_obs, "plume": plume, "storm_watch": storms,
         "models": model_meta, "ensembles": ens_meta, "errors": errors, "stale": stale,
         "weights": cfg["weights"],
     }
@@ -698,9 +773,10 @@ def main():
     if not det:
         print("No deterministic data (fresh or cached <18 h); keeping the previous site.", file=sys.stderr)
         sys.exit(1)
-    base = None if args.no_base else resort_base(args.history)
+    report = None if args.no_base else resort_report(args.history)
+    base = base_from(report)
     print(f"base depth: {base}", file=sys.stderr)
-    out = build(cfg, det, ens, errors, now, stale, base=base)
+    out = build(cfg, det, ens, errors, now, stale, base=base, report=report, pillow=load_pillow(args.history))
     out["base"] = base
     archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
