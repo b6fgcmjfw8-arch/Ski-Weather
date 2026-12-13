@@ -1,6 +1,7 @@
 """Ski-day rating, melt-freeze surface tracking, confidence and sky summary."""
+import datetime as dt
 import math
-from .physics import EXPOSURE, sun_bonus, wind_chill
+from .physics import EXPOSURE, sun_bonus, wet_bulb, wind_chill
 
 
 def interp(x, pts):
@@ -19,37 +20,63 @@ def interp(x, pts):
 
 # ------------------------------------------------------------------ surface
 
+# Surface tracking constants (reviewed with a ski-conditions advisor, Dec 2026)
+MELT_DH = 3.0          # wet-bulb degree-hours above 0 C in one warm spell = a melt
+MELT_MIN_FZL = 2100    # ignore a "melt" the models put below the Village (freezing level < 2,100 m)
+HARD_FZL = 2700        # freezing level above the summit: the whole mountain melted
+CRUST_T = -2.0         # refreeze below this sets a crust
+BURY_START, BURY_FULL = 5.0, 20.0   # cm of calm new snow: crust starts to be covered / fully buried
+BURY_WIND = 45         # summit felt wind (km/h) above which falling snow blows off instead of burying
+
+
 def track_surface(H):
     """Walk the hourly blend and report, for each date at 09:00, the snow surface.
 
-    Melt event: >= 3 consecutive hours above +1 C, or >= 0.5 mm rain in an hour.
-    Crust forms when temperature then drops below -2 C after a melt event.
-    A crust is buried (no longer matters) once >= 10 cm of new snow falls on it.
+    Melt event: wet-bulb degree-hours above 0 C reach MELT_DH in one warm spell (dry
+    air keeps snow frozen even a little above 0), or >= 0.5 mm rain in an hour.
+    A crust forms when the temperature then drops below -2 C. It is "hard" after
+    rain, a thaw above +4 C, or a freezing level above the summit; otherwise "light".
+    Snow falling in calm-ish wind (summit < 45 km/h) after the melt buries it,
+    including snow that falls while it is still cooling; 20 cm buries it fully.
     """
     times, temp, rain, snow = H.get("_times"), H["temp"], H["rain"], H["snow"]
+    rh, fzl, felt = H.get("rh"), H.get("fzl"), H.get("_felt")
     out = {}
-    warm_run, melted, crust, since = 0, False, False, 0.0
-    melt_peak, last_melt = None, None
+    melt_dh, melted, crust, since = 0.0, False, False, 0.0
+    melt_peak = fzl_peak = last_melt = severity = crust_i = None
+    rain_melt = False
     for i, t in enumerate(temp):
         ts = times[i] if times else None
         r, s = rain[i] or 0, snow[i] or 0
         if t is not None:
-            warm_run = warm_run + 1 if t > 1 else 0
-            if warm_run >= 3 or r >= 0.5:
+            tw = wet_bulb(t, rh[i] if rh else None)
+            melt_dh = melt_dh + tw if tw > 0 else 0.0
+            z = fzl[i] if fzl else None
+            if r >= 0.5 or (melt_dh >= MELT_DH and (z is None or z >= MELT_MIN_FZL)):
+                if not melted:   # a new melt event
+                    melt_peak, fzl_peak, rain_melt = None, None, False
                 melted, crust, since = True, False, 0.0
-                melt_peak = max(melt_peak or t, t)
+                melt_peak = t if melt_peak is None else max(melt_peak, t)
+                if z is not None:
+                    fzl_peak = z if fzl_peak is None else max(fzl_peak, z)
+                rain_melt = rain_melt or r >= 0.5
                 last_melt = ts[:10] if ts else None
-            elif melted and t < -2:
-                crust, melted, since = True, False, 0.0
-        if crust:
-            since += s
-            if since >= 10:
-                crust, melt_peak = False, None
+            elif melted and t < CRUST_T:
+                crust, melted, crust_i = True, False, i   # keep `since`: snow that fell while cooling counts
+                severity = "hard" if (rain_melt or (melt_peak or 0) > 4 or (fzl_peak or 0) >= HARD_FZL) else "light"
+        if s > 0 and (crust or (melted and t is not None and t <= 0)):
+            w = felt[i] if felt else None
+            if w is None or w < BURY_WIND:
+                since += s
+        if crust and since >= BURY_FULL:
+            crust, severity = False, None
         if ts and ts.endswith("T09:00"):
             out[ts[:10]] = {
-                "crust": crust, "buried_cm": round(since, 1) if crust else None,
+                "crust": crust, "severity": severity if crust else None,
+                "buried_cm": round(since, 1) if crust else None,
+                "age_d": round((i - crust_i) / 24, 1) if crust else None,
                 "melting": melted, "melt_peak": None if melt_peak is None else round(melt_peak, 1),
-                "last_melt": last_melt,
+                "fzl_peak": None if fzl_peak is None else round(fzl_peak), "last_melt": last_melt,
             }
     return out
 
@@ -75,6 +102,9 @@ LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
 EXTREME_WIND = 100           # informational only: lifts may hold
 RAIN_CAP = 30
+CRUST_CAP = {"hard": 50, "light": 60}   # highest day score on an unburied crust
+CRUST_CAP_GROOMED = 68                   # grooming: the cap eases 5 points a day, up to this
+WIND_DAMAGE_KMH, WIND_DAMAGE_H = 50, 12  # 12+ h of 50+ km/h in 72 h, little fresh: wind-affected
 # Points per part (owner preference): snow 25, the three weather parts 20 each, surface 15.
 WEIGHTS = {"fresh": 25, "wind": 20, "vis": 20, "temp": 20, "surface": 15}
 
@@ -101,9 +131,10 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     blend) is rated as a whole day; the headline is the weighted average, and we
     report the chance of a great day (78+). Hours already past use the blend.
 
-    Components (points): fresh snow 35, wind comfort 20, visibility 15,
-    temperature / wind chill 15, snow surface 15. Rain at the Village caps the
-    day at 30. Wind is about comfort, not lift holds.
+    Components (points, see WEIGHTS): fresh snow 25, wind 20, visibility 20,
+    temperature 20, surface 15. Rain at the Village caps the day at 30; an
+    unburied melt-freeze crust caps it at 50 (hard) or 60 (light), easing with
+    grooming and new snow. Wind is about comfort, not lift holds.
     """
     hp = cfg["headline_point"]
     H, S = hourly[hp], hourly.get("summit", hourly[hp])
@@ -137,29 +168,72 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             v = b[i] if b is not None else None
         return v
 
+    # ---- surface state from the tracker (blend): crust severity, burial, age
+    surf = surface[hp].get(d, {})
+    if surf.get("crust"):
+        buried = surf.get("buried_cm") or 0
+        sev = surf.get("severity") or "light"
+        base = 0.1 if sev == "hard" else 0.2
+        crust_score = base + (1 - base) * min(1, buried / BURY_FULL)
+        cap0 = CRUST_CAP[sev]
+        crust_cap = max(min(cap0 + 5 * (surf.get("age_d") or 0), CRUST_CAP_GROOMED),
+                        interp(buried, [(BURY_START, cap0), (BURY_FULL, 100)]))
+        dust = 0.5 + 0.5 * min(1, max(0, (buried - BURY_START) / (BURY_FULL - BURY_START)))
+    else:
+        crust_score, crust_cap, dust = 1.0, 100, 1.0
+    md = (int(d[5:7]), int(d[8:10]))
+    spring = (3, 10) <= md <= (6, 30)
+    lm = surf.get("last_melt")
+    recent_melt = bool(lm) and 0 <= (dt.date.fromisoformat(d) - dt.date.fromisoformat(lm)).days <= 3
+
     def rate(sc):
         ens = sc["kind"] == "ens"
         # ---- fresh snow: last 5 days on a smooth taper (cosine: gentle at the start and the
         # end, no cliff), plus 75% of what falls before 2 pm
-        fresh = 0.0
+        # Felt wind up top for every hour from 5 days back to the end of lift hours:
+        # summit gust or 80% of free-air wind at summit height
+        lo, hi = max(0, i9 - FRESH_WINDOW_H), lift[-1]
+
+        def felt_at(i):
+            r700 = S["w700"][i] if ens else val(sc, "w700", i)
+            g = val(sc, "gust", i)
+            return None if g is None and r700 is None else max(g or 0, 0.8 * (r700 or 0))
+        fw = [felt_at(i) for i in range(lo, hi + 1)]
+        # Wind history on the snow: for snow falling at hour i, the strongest 3-hour wind
+        # between then and the end of the ski day (wind-packed / scoured snow)
+        r3 = []
+        for k in range(len(fw)):
+            win = [x for x in fw[max(0, k - 2):k + 1] if x is not None]
+            r3.append(sum(win) / len(win) if win else 0)
+        smax = r3[:]
+        for k in range(len(smax) - 2, -1, -1):
+            smax[k] = max(smax[k], smax[k + 1])
+        wfac = lambda i: interp(smax[i - lo], WIND_ON_SNOW)  # noqa: E731
+
+        fresh = fresh_eff = 0.0
         for age in range(1, FRESH_WINDOW_H + 1):
             i = i9 - age
-            if i < 0:
+            if i < lo:
                 break
-            fresh += (val(sc, "snow", i) or 0) * fresh_weight(age)
-        fresh_raw = fresh + 0.75 * sum(val(sc, "snow", i) or 0 for i in early)
+            sv = (val(sc, "snow", i) or 0) * fresh_weight(age)
+            fresh += sv
+            fresh_eff += sv * wfac(i)
+        early_snow = [(i, val(sc, "snow", i) or 0) for i in early]
+        fresh_raw = fresh + 0.75 * sum(x for _, x in early_snow)
+        fresh_eff += 0.75 * sum(x * wfac(i) for i, x in early_snow)
 
-        # ---- felt wind up top: summit gusts or 80% of free-air wind at summit height,
-        # averaged over the three windiest lift hours (one gusty hour doesn't ruin a day)
-        felt, vwind = [], []
+        # ---- felt wind for comfort: mean of the three windiest lift hours
+        felt = [fw[i - lo] or 0 for i in lift]
+        vwind = []
         for i in lift:
             r700 = S["w700"][i] if ens else val(sc, "w700", i)
-            felt.append(max(val(sc, "gust", i) or 0, 0.8 * (r700 or 0)))
             vwind.append(max(val(sc, "wind", i) or 0, kv * (r700 or 0)))   # estimated Village wind
         top = sorted(felt, reverse=True)[:3]
         wfelt = sum(top) / len(top) if top else None
         n_extreme = sum(1 for g in felt if g >= EXTREME_WIND)
-        fresh_eff = fresh_raw * (interp(wfelt, WIND_ON_SNOW) if wfelt is not None else 1.0)
+        # Wind-affected surface: a long windy spell lately and little fresh snow since
+        windy_h = sum(1 for k in range(max(0, i9 - 72 - lo), i9 - lo) if (fw[k] or 0) >= WIND_DAMAGE_KMH)
+        wind_hit = windy_h >= WIND_DAMAGE_H and fresh_eff < 5
 
         # ---- visibility, graded per hour
         vis_scores, flat = [], 0
@@ -208,10 +282,12 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         nmin = min(nt) if nt else None
 
         rain = sum(val(sc, "rain", i) or 0 for i in lift)
-        corn = (rain < 1 and nmin is not None and nmin <= -3 and tmax is not None and 0 < tmax <= 7
-                and (cmean is None or cmean < 50))
-        slush = (not corn and rain < 1 and tmax is not None and tmax > 0 and nmin is not None and nmin > -1)
-        f_fresh = interp(fresh_eff, FRESH)
+        # Corn: a real spring melt-freeze cycle (after ~10 March, recent melts, hard freeze
+        # overnight, +3 to +8 C and mostly sunny, little new snow on top)
+        corn = (spring and recent_melt and rain < 1 and nmin is not None and nmin <= -3
+                and tmax is not None and 3 <= tmax <= 8 and (cmean is None or cmean < 50) and fresh_raw < 5)
+        slush = (not corn and rain < 1 and tmax is not None and tmax >= 3 and nmin is not None and nmin > -1)
+        f_fresh = interp(fresh_eff, FRESH) * dust    # dust on crust skis like the crust
         if corn:
             f_temp = max(f_temp, 0.9)
             f_fresh = max(f_fresh, 0.4)   # a good corn cycle is its own kind of good snow
@@ -219,7 +295,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
              "vis": f_vis, "temp": f_temp}
         return {"f": f, "fresh": fresh_raw, "during": sum(val(sc, "snow", i) or 0 for i in lift), "fresh_eff": fresh_eff, "wfelt": wfelt, "extreme": n_extreme >= 2,
                 "flat": flat / len(lift), "cmean": cmean, "tmean": tmean, "tmax": tmax, "feels": fmean, "wcmin": wcmin,
-                "rain": rain, "corn": corn, "slush": slush}
+                "rain": rain, "corn": corn, "slush": slush, "wind_hit": wind_hit}
 
     scens = []
     if pool and lift[-1] >= now_i:
@@ -231,33 +307,26 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     W = sum(w for w, _ in scens)
     scens = [(w / W, r) for w, r in scens]
 
-    # ---- surface: melt-freeze crust tracked on the blend; corn / slush / rain per scenario
-    surf = surface[hp].get(d, {})
-    if surf.get("crust"):
-        buried = surf.get("buried_cm") or 0
-        base = 0.1 if (surf.get("melt_peak") or 0) > 4 else 0.2
-        crust_score = base + (1 - base) * min(1, buried / 10)
-    else:
-        crust_score = 1.0
-
+    # ---- surface per scenario (crust from the tracker above; corn / slush / rain / wind here)
     totals = []
     for w, r in scens:
+        cap = 100
         if r["rain"] >= 1:
-            fs = 0.0
+            fs, cap = 0.0, RAIN_CAP
         elif r["corn"]:
-            fs = 0.9
-        elif r["slush"]:
-            fs = 0.35
-        elif crust_score < 1.0:
-            fs = crust_score
-        elif r["tmax"] is not None and r["tmax"] > 0:
-            fs = 0.6   # softening, not a clean corn cycle
+            fs = 0.9          # the overnight crust softens to corn: no crust cap
         else:
             fs = 1.0
+            if r["slush"]:
+                fs = 0.35     # soft and wet; no cap (pleasant enough for most skiers)
+            elif r["tmax"] is not None and r["tmax"] > 2:
+                fs = 0.8      # softening, not a clean corn cycle
+            if crust_score < 1.0:
+                fs, cap = min(fs, crust_score), crust_cap
+            if r["wind_hit"]:
+                fs = min(fs, 0.6)
         r["f"]["surface"] = fs
-        t = sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS)
-        if r["rain"] >= 1:
-            t = min(t, RAIN_CAP)
+        t = min(sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS), cap)
         totals.append((w, t))
 
     total = int(round(_wmean(totals)))
@@ -347,7 +416,10 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     elif surf.get("crust"):
         flags.append("crust")
         b = surf.get("buried_cm") or 0
-        reasons.append("melt-freeze crust" + (f", {b:.0f} cm on top" if b >= 2 else ""))
+        reasons.append(("hard crust" if surf.get("severity") == "hard" else "melt-freeze crust")
+                       + (f", {b:.0f} cm on top" if b >= 2 else ""))
+    if share(lambda r: r["wind_hit"]) >= 0.5:
+        reasons.append("wind-affected snow")
 
     label = next(lbl for thr, lbl in LABELS if total >= thr)
     return {

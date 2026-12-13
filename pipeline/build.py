@@ -330,7 +330,11 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
         H["sun_elev"] = sun_elev
 
     # Surface state (melt-freeze crust tracking) per point ------------------
-    surface = {p: score.track_surface({**hourly[p], "_times": times}) for p in pts}
+    # Summit "felt" wind (gust or 80% of the 700 hPa wind): snow falling in strong wind
+    # blows off rather than burying a crust.
+    Sm = hourly.get("summit", hourly[cfg["headline_point"]])
+    felt = [None if g is None and r is None else max(g or 0, 0.8 * (r or 0)) for g, r in zip(Sm["gust"], Sm["w700"])]
+    surface = {p: score.track_surface({**hourly[p], "_times": times, "_felt": felt}) for p in pts}
 
     # Scenario pool for the rating: every deterministic run and ensemble member is a
     # possible future, weighted like the blend for that day's tier.

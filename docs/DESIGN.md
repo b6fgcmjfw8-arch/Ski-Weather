@@ -41,13 +41,24 @@ Comfort-and-conditions score for a recreational skier at the Village, lift hours
 
 | Part | Points | Rule |
 |---|---|---|
-| Fresh snow | 25 | Snow of the last 120 h (5 days) before 9 am, each hour weighted on a smooth cosine taper ½(1 + cos(π·age/120)): about 99/85/58/27/6% for snow 0–4 days old, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/2/5/10/15/20 cm → 0/20/50/80/95/100% (full marks at 20 cm; made more lenient at the owner's request). A clean spring corn cycle counts at least 40%. |
+| Fresh snow | 25 | Snow of the last 120 h (5 days) before 9 am, each hour weighted on a smooth cosine taper ½(1 + cos(π·age/120)): about 99/85/58/27/6% for snow 0–4 days old, plus 75% of snow falling before 2 pm. 0/2/5/10/15/20 cm → 0/20/50/80/95/100% (full marks at 20 cm; made more lenient at the owner's request). A clean spring corn cycle counts at least 40%. Each snowfall hour is reduced by the strongest 3-hour summit wind between when it fell and the end of the ski day (45 km/h → 1, 65 → 0.7, 85 → 0.45). Snow on an unburied crust earns half its points (dust on crust), back to full by 20 cm. |
 | Visibility | 20 | Weighted equally with wind and temperature (owner preference); graded harshly because Sunshine is high, open alpine. Graded per lift hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0; overcast (> 85%) → 0.4; mostly cloudy (60–85%) → 0.75; 40–60% → 0.9; clearer → 1.0. |
 | Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. Steep comfort curve: 20/30/40/50/60/75 km/h → 100/80/55/30/12/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
 | Temperature | 20 | Cold side uses the Village feels-like (wind chill + sun, below): full marks at −15 or warmer, easing off to 75% at −20 and 40% at −25, reaching 0 at −30. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
-| Surface | 15 | Rain → 0; spring corn (overnight ≤ −3 °C, day max 0 to +7 °C, mostly sunny) → 0.9; slush (no overnight freeze) → 0.35; unburied melt-freeze crust → 0.1–0.2 (partial credit as new snow buries it); softening → 0.6. |
+| Surface | 15 | See *Snow surface* below. Rain → 0; spring corn → 0.9; slush → 0.35; unburied crust → 0.1 (hard) / 0.2 (light), rising as new snow buries it; wind-affected (12+ h of 50+ km/h in the last 72 h with < 5 cm fresh since) → 0.6; softening (> +2 °C, not corn) → 0.8. |
 
 Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, Fair 45+, else Poor. "% great" is the share of scenarios scoring 78+.
+
+
+### Snow surface (reviewed with a ski-conditions advisor, Dec 2026)
+
+- **Melt:** wet-bulb degree-hours above 0 °C reach 3 in one warm spell (dry air keeps snow frozen a little above 0), or ≥ 0.5 mm rain in an hour. A "melt" the models put with a freezing level below 2,100 m is ignored.
+- **Crust:** forms when it then drops below −2 °C. *Hard* after rain, a thaw above +4 °C, or a freezing level above the summit (2,700 m); otherwise *light*.
+- **Burial:** snow falling while the summit wind is under 45 km/h (including snow that falls while it is still cooling). The crust starts to be covered at 5 cm and is gone at 20 cm.
+- **Cap:** an unburied crust caps the whole day at 50 (hard) or 60 (light). The cap eases 5 points a day for grooming (to 68), and lifts fully between 5 and 20 cm of new snow. Corn days are exempt (the crust softens to corn).
+- **Corn:** after 10 March, a melt in the previous 3 days, overnight ≤ −3 °C, high +3 to +8 °C, mostly sunny, < 5 cm fresh.
+- **Slush:** high ≥ +3 °C without an overnight freeze (below −1 °C). Points only, no cap.
+- **Not covered:** sun crust on south aspects (matters from late February); the resort's report has no surface description to check against.
 
 Whole-day scenarios: every deterministic run and ensemble member (weighted like that day's blend tier) is rated as a full day and the headline is the weighted average. Past hours come from the blend. Ensemble members lack 700 hPa wind and use the blended value. Long-range reasons quote probabilities ("X% chance of 5+ cm fresh") rather than the ensemble mean, which is inflated by a few snowy members.
 
