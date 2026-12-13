@@ -297,6 +297,7 @@ main[hidden] { display: none; }
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .unit { font-weight: 650; }
 .chart .grid { stroke: var(--grid); stroke-width: 1; }
 .chart .vgrid { stroke: var(--grid); stroke-width: 1; }
 .chart .axis { stroke: var(--axis); stroke-width: 1; }

@@ -267,7 +267,7 @@ function renderTemp(el) {
   if (feels.length) series.push({ values: feels, color: "var(--feels)", name: "Feels like" });
   lines(el, {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
-    series, refs: [{ y: 0, label: "0°C" }], height: 200,
+    series, refs: [{ y: 0, label: "Freezing" }], height: 200, unit: "°C",
     yFmt: (v) => `${v < 0 ? "−" : ""}${Math.abs(v)}°`,
     tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b>` +
       `<div class="row"><span class="sw" style="background:var(--temp)"></span>Temperature <b>${deg(vals[i])}</b></div>` +
@@ -287,7 +287,7 @@ function hourlyAxis() {
 function renderFzl() {
   const T = F.times, H = F.hourly[ELEV];
   lines($("#chart-fzl"), {
-    ...hourlyAxis(), height: 190, yMin: 0,
+    ...hourlyAxis(), height: 190, yMin: 0, unit: "m",
     series: [{ values: H.fzl, color: "var(--temp)", name: "Freezing level", area: true }],
     refs: F.resort.points.map((p) => ({ y: p.elev, label: `${p.short} ${p.elev} m` })),
     yFmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`),
@@ -295,6 +295,8 @@ function renderFzl() {
   });
 }
 
+// What the summit wind feels like (gusts), on the chart's own grid lines
+const WIND_REFS = [{ y: 25, label: "Breezy" }, { y: 50, label: "Windy" }, { y: 75, label: "Strong" }];
 function renderWind(el) {
   // Summit wind, next 7 days (same window as the temperature chart)
   const T = F.times, S = F.hourly.summit;
@@ -307,8 +309,8 @@ function renderWind(el) {
   const series = hasRidge ? [ridgeS, gustS] : [gustS];
   lines(el, {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
-    height: 200, yMin: 0, yMax: 90,
-    series, refs: [{ y: 80, label: "lift holds", include: false }],
+    height: 200, yMin: 0, yMax: 90, unit: "km/h", refGutter: 46,
+    series, refs: WIND_REFS,
     tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Gusts <b>${r0(gust[i])} km/h</b>${hasRidge ? `<br>Ridge wind ${r0(w700[i])} km/h` : ""}`,
   });
   const leg = document.createElement("div");

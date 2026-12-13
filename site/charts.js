@@ -164,10 +164,12 @@ function roundTop(x, y, w, h, r) {
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
 
-function refLine(svg, plot, y, label) {
+function refLine(svg, plot, y, label, outside = false) {
   el("line", { x1: plot.x0, x2: plot.x1, y1: y, y2: y, class: "ref" }, svg);
   if (label) {
-    const t = el("text", { x: plot.x1 - 2, y: y - 4, "text-anchor": "end", class: "ref-label" }, svg);
+    const t = outside
+      ? el("text", { x: plot.x1 + 5, y: y + 3.5, "text-anchor": "start", class: "ref-label" }, svg)
+      : el("text", { x: plot.x1 - 2, y: y - 4, "text-anchor": "end", class: "ref-label" }, svg);
     t.textContent = label;
   }
 }
@@ -175,10 +177,11 @@ function refLine(svg, plot, y, label) {
 /**
  * Line chart over a time axis.
  * opts: { t[] (ms), series: [{values[], color, width?, muted?, name}], band?: {lo[], hi[]},
- *         refs: [{y, label}], nowT?, yFmt, tooltip(i), height, yMin?, yMax?, dayTicks: true }
+ *         refs: [{y, label}], nowT?, yFmt, unit?, tooltip(i), height, yMin?, yMax?, dayTicks: true }
  */
 export function lines(container, o) {
-  const pad = { l: o.padL ?? 38, r: 8, t: 10, b: 24 };
+  // refGutter: room on the right for reference labels, so they never sit on the data
+  const pad = { l: o.padL ?? 38, r: o.refGutter ?? 8, t: o.unit ? 22 : 10, b: 24 };
   const { svg, plot } = frame(container, o.height || 200, pad);
   const n = o.t.length;
   // Optional: line up points with the centres of a column chart that has `bandInset` bars
@@ -198,6 +201,10 @@ export function lines(container, o) {
   if (!isFinite(lo)) { lo = 0; hi = 1; }
   const [ylo, yhi, step] = niceRange(lo, hi, 4);
   yAxis(svg, { ...plot, x0: full.x0, x1: full.x1 }, ylo, yhi, step, o.yFmt || ((v) => v));
+  if (o.unit) {  // unit above the y-axis labels, e.g. "°C", "km/h"
+    const u = el("text", { x: full.x0 - 6, y: plot.y0 - 10, "text-anchor": "end", class: "unit" }, svg);
+    u.textContent = o.unit;
+  }
   const t0 = o.t[0], t1 = o.t[n - 1];
   const xOf = (i) => plot.x0 + ((o.t[i] - t0) / (t1 - t0)) * (plot.x1 - plot.x0);
   const yOf = (v) => plot.y1 - ((v - ylo) / (yhi - ylo)) * (plot.y1 - plot.y0);
@@ -205,7 +212,7 @@ export function lines(container, o) {
   // day ticks
   const dayMs = 86400000;
   const nDays = (t1 - t0) / dayMs;
-  const every = Math.max(1, Math.ceil(nDays / Math.floor((plot.x1 - plot.x0) / 40)));
+  const every = Math.max(1, Math.ceil(nDays / Math.floor((plot.x1 - plot.x0) / 30)));
   let k = 0;
   for (let i = 0; i < n; i++) {
     const d = new Date(o.t[i]);
@@ -236,7 +243,7 @@ export function lines(container, o) {
     for (let i = n - 1; i >= 0; i--) if (o.band.lo[i] != null) d += `L${xOf(i)},${yOf(o.band.lo[i])}`;
     if (d) el("path", { d: d + "Z", fill: o.band.color || "var(--band)" }, svg);
   }
-  (o.refs || []).filter((r) => r.y >= ylo && r.y <= yhi).forEach((r) => refLine(svg, plot, yOf(r.y), r.label));
+  (o.refs || []).filter((r) => r.y >= ylo && r.y <= yhi).forEach((r) => refLine(svg, plot, yOf(r.y), r.label, !!o.refGutter));
   const sorted = [...o.series].sort((a, b) => (b.muted ? 1 : 0) - (a.muted ? 1 : 0));
   // Soft vertical wash under series flagged `area` (weather-app style)
   for (const s of o.series.filter((x) => x.area)) {
