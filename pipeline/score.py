@@ -59,7 +59,7 @@ def track_surface(H):
 # lift hours. Thresholds reviewed against what typical skiers tolerate; see
 # docs/DESIGN.md for the reasoning.
 
-FRESH = [(0, 0), (5, 0.25), (10, 0.5), (20, 0.85), (30, 1.0)]
+FRESH = [(0, 0), (2, 0.2), (5, 0.5), (10, 0.8), (15, 0.95), (20, 1.0)]   # fresh cm -> share of points
 FRESH_WINDOW_H = 96          # snow older than this no longer counts as fresh
 WIND = [(20, 1.0), (30, 0.8), (40, 0.55), (50, 0.3), (60, 0.12), (75, 0.0)]   # felt wind, km/h
 WIND_ON_SNOW = [(45, 1.0), (65, 0.7), (85, 0.45)]                      # wind-affected powder
