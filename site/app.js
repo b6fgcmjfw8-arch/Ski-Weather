@@ -174,7 +174,7 @@ function renderDays() {
     const v = d.rating.score * (d.confidence ? w[d.confidence.level] : 0.85);
     return !a || v > a.v ? { d, v } : a;
   }, null);
-  let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
+  let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet · next 7 days</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
   const storms = (S && S.storms) || [];
   for (const st of storms) {
     const open = stormOpen === st.start;
