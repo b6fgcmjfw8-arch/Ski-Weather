@@ -175,7 +175,7 @@ main[hidden] { display: none; }
 .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-bottom: 12px; }
 .card-head h2 { margin: 0; }
 .tog { display: inline-flex; background: var(--inset); border-radius: 999px; padding: 3px; gap: 2px; }
-.tog button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13.5px; font-weight: 600; min-height: 34px; min-width: 64px; padding: 0 14px; border-radius: 999px; cursor: pointer; }
+.tog button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13.5px; font-weight: 600; min-height: 36px; min-width: 52px; padding: 0 11px; border-radius: 999px; cursor: pointer; }
 .tog button[aria-selected="true"] { background: var(--tab-on); color: #fff; }
 .stamp { font-size: 12px; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
 a.stamp { color: var(--accent); text-decoration: none; font-weight: 600; }
@@ -536,4 +536,8 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .top { background: color-mix(in srgb, var(--bg-top) 55%, transparent); }
   .seg button[aria-selected="true"] { box-shadow: 0 1px 4px rgba(0,0,0,.12), inset 0 -3px 0 var(--sun); }
   .seg button[aria-selected="true"] .ti { color: var(--sun-ink); }
+}
+@media (max-width: 379px) {
+  .tog button { min-width: 44px; padding: 0 8px; font-size: 13px; }
+  #tw-title { font-size: 15.5px; }
 }
