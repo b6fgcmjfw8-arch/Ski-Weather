@@ -385,11 +385,11 @@ function dateSpan(a, b) {
   return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
 }
 function renderSummary() {
-  const fields = ["#ai-today", "#ai-recent", "#ai-next", "#ai-ahead", "#ai-best", "#ai-foot"];
+  const fields = ["#ai-conditions", "#ai-ahead", "#ai-best", "#ai-foot"];
   if (!SUM) {
     $("#ai-headline").textContent = "Summary not available yet.";
     for (const id of fields) $(id).innerHTML = "";
-    $("#ai-today").textContent = "It's written automatically a few times a day.";
+    $("#ai-conditions").textContent = "It's written automatically a few times a day.";
     $("#ai-wx").innerHTML = "";
     $("#ai-wx-card").hidden = true;
     $("#ai-events-card").hidden = true;
@@ -401,9 +401,9 @@ function renderSummary() {
     ? `<ul class="ai-list">${v.map((b) => { const m = /^([A-Z][a-z]{2,8}(?: \d{1,2})?):\s*(.*)$/.exec(b);
         return `<li>${m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(b)}</li>`; }).join("")}</ul>`
     : v ? `<p>${esc(v)}</p>` : "";
-  $("#ai-today").innerHTML = bullets(SUM.today || SUM.now);
-  $("#ai-recent").innerHTML = bullets(SUM.recent);
-  $("#ai-next").innerHTML = bullets(SUM.next_days || SUM.coming);
+  // One short paragraph (current format); older summaries fall back to their "today" text
+  const old = [].concat(SUM.today || SUM.now || []).join(" ");
+  $("#ai-conditions").textContent = SUM.conditions || old;
   $("#ai-ahead").innerHTML = bullets(SUM.ahead);
   $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day</b> ${esc(SUM.best_day)}` : "";
   $("#ai-wx-card").hidden = !(SUM.ahead || (SUM.weather_events || []).length);
