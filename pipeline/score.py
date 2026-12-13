@@ -176,8 +176,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     if surf.get("crust"):
         buried = surf.get("buried_cm") or 0
         sev = surf.get("severity") or "light"
-        base = 0.1 if sev == "hard" else 0.2
-        crust_score = base + (1 - base) * min(1, buried / BURY_FULL)
+        cb = 0.1 if sev == "hard" else 0.2
+        crust_score = cb + (1 - cb) * min(1, buried / BURY_FULL)
         cap0 = CRUST_CAP[sev]
         crust_cap = max(min(cap0 + 5 * (surf.get("age_d") or 0), CRUST_CAP_GROOMED),
                         interp(buried, [(BURY_START, cap0), (BURY_FULL, 100)]))
