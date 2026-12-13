@@ -5,7 +5,27 @@ const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
 let F, OBS, LIFTS, SUM;
 
-const SKY = { sun: "☀️", partly: "⛅", cloud: "☁️", fog: "🌫️", snow: "🌨️", "snow-heavy": "❄️", rain: "🌧️", mix: "🌨️", unknown: "·" };
+// ---------------------------------------------------------------- icons (inline SVG, themed by CSS)
+const CLOUD = (dy = 0, cls = "cl") => `<g transform="translate(0 ${dy})"><circle class="${cls}" cx="8" cy="14.6" r="4.4"/><circle class="${cls}" cx="13.2" cy="11.4" r="5.6"/><circle class="${cls}" cx="18" cy="15" r="3.9"/><rect class="${cls}" x="8" y="14" width="10" height="5" rx="1"/></g>`;
+const SUN = (cx, cy, r, ray) => `<circle class="sun" cx="${cx}" cy="${cy}" r="${r}"/>` +
+  [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+    const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180);
+    return `<line class="ray" x1="${(cx + c * (r + 2)).toFixed(1)}" y1="${(cy + s * (r + 2)).toFixed(1)}" x2="${(cx + c * (r + 2 + ray)).toFixed(1)}" y2="${(cy + s * (r + 2 + ray)).toFixed(1)}"/>`;
+  }).join("");
+const FLAKES = (pts) => pts.map(([x, y]) => `<circle class="pp" cx="${x}" cy="${y}" r="1.35"/>`).join("");
+const SKY_SVG = {
+  sun: SUN(12, 12, 4.6, 2.6),
+  partly: SUN(8.6, 8.4, 3.3, 1.9) + CLOUD(2.2),
+  cloud: CLOUD(-1.5, "cl2") + CLOUD(1),
+  fog: CLOUD(-3) + `<line class="fg" x1="4.5" y1="19.6" x2="19.5" y2="19.6"/><line class="fg" x1="7" y1="22.6" x2="17" y2="22.6"/>`,
+  snow: CLOUD(-3.4) + FLAKES([[8.5, 20.4], [15.5, 20.4], [12, 23]]),
+  "snow-heavy": CLOUD(-3.6, "cl2") + FLAKES([[6.5, 19.8], [12, 19.8], [17.5, 19.8], [9.2, 23], [14.8, 23]]),
+  rain: CLOUD(-3.4) + `<line class="pl" x1="9" y1="19" x2="8" y2="22.4"/><line class="pl" x1="13" y1="19" x2="12" y2="22.4"/><line class="pl" x1="17" y1="19" x2="16" y2="22.4"/>`,
+  mix: CLOUD(-3.4) + `<line class="pl" x1="9" y1="19" x2="8" y2="22.4"/>` + FLAKES([[13, 21.4]]) + `<line class="pl" x1="17" y1="19" x2="16" y2="22.4"/>`,
+};
+const skyIcon = (k) => (SKY_SVG[k] ? `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${SKY_SVG[k]}</svg>` : "");
+const useIcon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const WARN_SVG = `<svg class="hold" viewBox="0 0 24 24" aria-label="Lift hold risk"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#fff"/></svg>`;
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -21,16 +41,31 @@ const fmtHour = (h) => (h === 0 ? "12 am" : h < 12 ? `${h} am` : h === 12 ? "12 
 const r0 = (v) => (v == null ? "–" : Math.round(v));
 const r1 = (v) => (v == null ? "–" : (Math.round(v * 10) / 10).toString());
 const cm = (v) => (v == null ? "–" : v < 0.5 ? "0" : v < 10 ? r1(v) : r0(v));
-const deg = (v) => (v == null ? "–" : `${Math.round(v)}°`);
+const deg = (v) => (v == null ? "–" : `${Math.round(v) < 0 ? "−" : ""}${Math.abs(Math.round(v))}°`);
 const dayName = (d) => (d.lead === 0 ? "Today" : d.lead === 1 ? "Tomorrow" : dayShort(d.date));
 
-function ratingStyle(score) {
-  if (score == null) return "background:var(--axis);color:var(--text-primary)";
-  if (score >= 88) return "background:var(--seq-700);color:#fff";
-  if (score >= 78) return "background:var(--seq-600);color:#fff";
-  if (score >= 62) return "background:var(--seq-500);color:#fff";
-  if (score >= 45) return "background:var(--seq-300);color:#0b0b0b";
-  return "background:#9aa3ad;color:#0b0b0b";
+const ratingTier = (score) => (score == null ? null : score >= 88 ? 4 : score >= 78 ? 3 : score >= 62 ? 2 : score >= 45 ? 1 : 0);
+// Score as a ring gauge (0–100): arc length = score, colour = tier.
+function ring(score, lg = false) {
+  // Every day is a ring: arc length = score. Great / Epic get a thicker arc and a tinted fill.
+  const t = ratingTier(score);
+  const top = t != null && t >= 3;
+  const r = top ? 15 : 15.5, sw = top ? 5 : lg ? 3.4 : 3.6;
+  const C = 2 * Math.PI * r;
+  const frac = Math.max(0, Math.min(100, score ?? 0)) / 100;
+  const fill = top ? `<circle class="tint" cx="19" cy="19" r="${r - sw / 2}"/>` : "";
+  const arc = t == null ? "" : `<circle class="arc" cx="19" cy="19" r="${r}" stroke-width="${sw}" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}"/>`;
+  return `<span class="ring t${t ?? "x"}${lg ? " lg" : ""}" title="Ski score ${score ?? "–"}/100"><svg viewBox="0 0 38 38" aria-hidden="true">${fill}<circle class="trk" cx="19" cy="19" r="${r}" stroke-width="${sw}"/>${arc}</svg><b>${score ?? "–"}</b></span>`;
+}
+// Temperature colour (Apple-Weather-style ramp, tuned for winter): indigo → blue → cyan → mint → amber → orange
+const TSTOPS = [[-30, [91, 92, 214]], [-18, [64, 128, 232]], [-8, [62, 182, 226]], [0, [104, 214, 180]], [6, [242, 192, 64]], [14, [244, 114, 48]]];
+function tempColor(v) {
+  if (v <= TSTOPS[0][0]) return `rgb(${TSTOPS[0][1]})`;
+  for (let i = 1; i < TSTOPS.length; i++) {
+    const [b, cb] = TSTOPS[i], [a, ca] = TSTOPS[i - 1];
+    if (v <= b) { const f = (v - a) / (b - a); return `rgb(${ca.map((x, k) => Math.round(x + (cb[k] - x) * f)).join(",")})`; }
+  }
+  return `rgb(${TSTOPS[TSTOPS.length - 1][1]})`;
 }
 const confDots = (c) => {
   const n = c ? { High: 3, Medium: 2, Low: 1 }[c.level] : 0;
@@ -100,10 +135,15 @@ function renderDays() {
   const S = F.storm_watch;
   const stormP = Object.fromEntries(((S && S.days) || []).map((x) => [x.date, x.p15]));
   const wrap = $("#days");
+  // Shared temperature scale for the range bars
+  const tv = days.flatMap((d) => [d.points[ELEV].tmin, d.points[ELEV].tmax]).filter((v) => v != null);
+  const tLo = Math.min(...tv), tHi = Math.max(...tv), tSpan = Math.max(1, tHi - tLo);
+  const pct = (v) => (((v - tLo) / tSpan) * 100).toFixed(1);
   wrap.innerHTML = days.map((d) => {
     const P = d.points[ELEV];
     const s = P.snow || {};
-    const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small> 5+cm</small>` : `${s.p50 == null ? "–" : Math.round(s.p50)}<small> cm</small>`;
+    const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small class="u"> 5+cm</small>` : `${s.p50 == null ? "–" : Math.round(s.p50)}<small> cm</small>`;
+    const snowy = d.lead >= 8 ? (s.prob5 ?? 0) >= 50 : (s.p50 ?? 0) >= 0.5;
     const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat" title="Chance of a great day (${d.rating.great_at || 78}+)">${Math.round(d.rating.p_great * 100)}% great</span>` : "";
     const sp = stormP[d.date];
     let chip = "";
@@ -111,14 +151,17 @@ function renderDays() {
       const [bg, ink] = stormShade(sp);
       chip = `<span class="chip" style="background:${bg};color:${ink}" title="Storm potential: ${Math.round(sp * 100)}% chance of ${S.storm_cm}+ cm over the 3 days around this day">❄ ${Math.round(sp * 100)}%</span>`;
     }
-    const hold = d.rating.flags.includes("lift-hold") ? " ⚠️" : "";
+    const hold = d.rating.flags.includes("lift-hold") ? WARN_SVG : "";
     const open = d.date === state.day;
-    return `<button class="drow" aria-expanded="${open}" data-d="${d.date}">
+    const bar = P.tmin != null && P.tmax != null
+      ? `<span class="bar" aria-hidden="true"><i style="left:${pct(P.tmin)}%;right:${(100 - pct(P.tmax)).toFixed(1)}%;background:linear-gradient(90deg,${tempColor(P.tmin)},${tempColor(P.tmax)})"></i></span>`
+      : `<span class="bar" aria-hidden="true"></span>`;
+    return `<button class="drow${snowy ? " snowy" : ""}" aria-expanded="${open}" data-d="${d.date}">
       <div class="dn"><b>${dayName(d)}</b><small>${dateShort(d.date)} ${confDots(d.confidence)}</small></div>
-      <div class="sk" aria-hidden="true">${SKY[d.sky] || ""}</div>
-      <div class="sc"><span class="rating" style="${ratingStyle(d.rating.score)}">${d.rating.score}</span>${pg}</div>
-      <div class="sn"><div>${snowTxt}${hold}</div>${chip}</div>
-      <div class="tt">${deg(P.tmax)} <span>/ ${deg(P.tmin)}</span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
+      <div class="sk">${skyIcon(d.sky)}</div>
+      <div class="sc">${ring(d.rating.score)}${pg}</div>
+      <div class="sn"><div class="amt">${snowTxt}${hold}</div>${chip}</div>
+      <div class="tt"><span class="trange" aria-label="High ${deg(P.tmax)}, low ${deg(P.tmin)}"><span class="lo">${deg(P.tmin)}</span>${bar}<span class="hi">${deg(P.tmax)}</span></span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
   }).join("");
 
@@ -129,9 +172,9 @@ function renderDays() {
     const v = d.rating.score * (d.confidence ? w[d.confidence.level] : 0.85);
     return !a || v > a.v ? { d, v } : a;
   }, null);
-  let h = best ? `<span class="line"><b>Best bet:</b> ${dayName(best.d)} ${dateShort(best.d.date)} <span class="rating" style="${ratingStyle(best.d.rating.score)}">${best.d.rating.score}</span></span>` : "";
+  let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
   for (const st of (S && S.storms) || []) {
-    h += `<span class="line"><b>❄ Storm potential:</b> ${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]} · ${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span>`;
+    h += `<span class="line storm"><span class="sicon">${useIcon("i-flake")}</span><span class="txt"><small>Storm potential</small><b>${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]}</b>${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span></span>`;
   }
   $("#best").innerHTML = h;
 
@@ -171,7 +214,7 @@ function renderTiming() {
     labels.push(hourOf(T[i]) < P.step_h ? dayShort(T[i]) : "");
   }
   columns($("#chart-3h"), {
-    values: vals, labels, color: "var(--series-1)", height: 170, minMax: 2, forceLabels: true, padL: PAD_L,
+    values: vals, labels, color: "var(--snow)", height: 170, minMax: 2, forceLabels: true, padL: PAD_L,
     tooltip: (j) => {
       const [i, rn] = idx[j];
       const t = T[i];
@@ -193,7 +236,7 @@ function renderPlume(n) {
   const ts = Array.from({ length: n }, (_, j) => T[P.start_index + j * P.step_h]);
   const series = Object.entries(P.models).map(([id, v]) => ({ values: Array.from({ length: n }, (_, j) => at(v, j)), color: "var(--muted-line)", width: 1.25, muted: true, id }));
   const best = Array.from({ length: n }, (_, j) => at(P.blend, j));
-  series.push({ values: best, color: "var(--series-1)", width: 2.5, name: "Best estimate", endLabel: true });
+  series.push({ values: best, color: "var(--snow)", width: 2.5, name: "Best estimate", endLabel: true });
   const label = Object.fromEntries(F.models.map((m) => [m.id, m.label]));
   lines($("#chart-plume"), {
     t: ts.map((_, j) => j), series, height: 190, yMin: 0, tz: true, padL: PAD_L, bandInset: n, centerLabels: true,
@@ -207,7 +250,7 @@ function renderPlume(n) {
       return h;
     },
   });
-  $("#plume-legend").innerHTML = `<span><i style="background:var(--series-1)"></i>Best estimate</span><span><i class="box" style="background:var(--band)"></i>Likely range</span><span><i style="background:var(--muted-line)"></i>Each model</span>`;
+  $("#plume-legend").innerHTML = `<span><i style="background:var(--snow)"></i>Best estimate</span><span><i class="box" style="background:var(--band)"></i>Likely range</span><span><i style="background:var(--muted-line)"></i>Each model</span>`;
 }
 
 function renderTemp() {
@@ -218,15 +261,15 @@ function renderTemp() {
   const vals = H.temp.slice(i0, i1);
   const feels = (H.feels || []).slice(i0, i1);
   const wind = (H.wind_est || H.wind).slice(i0, i1);
-  const series = [{ values: vals, color: "var(--series-2)", name: "Temperature" }];
-  if (feels.length) series.push({ values: feels, color: "var(--series-1)", name: "Feels like" });
+  const series = [{ values: vals, color: "var(--temp)", name: "Temperature" }];
+  if (feels.length) series.push({ values: feels, color: "var(--feels)", name: "Feels like" });
   lines($("#chart-temp"), {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
     series, refs: [{ y: 0, label: "0°C" }], height: 200,
-    yFmt: (v) => `${v}°`,
+    yFmt: (v) => `${v < 0 ? "−" : ""}${Math.abs(v)}°`,
     tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b>` +
-      `<div class="row"><span class="sw" style="background:var(--series-2)"></span>Temperature <b>${deg(vals[i])}</b></div>` +
-      (feels.length ? `<div class="row"><span class="sw" style="background:var(--series-1)"></span>Feels like <b>${deg(feels[i])}</b></div><div>Wind ~${r0(wind[i])} km/h</div>` : ""),
+      `<div class="row"><span class="sw" style="background:var(--temp)"></span>Temperature <b>${deg(vals[i])}</b></div>` +
+      (feels.length ? `<div class="row"><span class="sw" style="background:var(--feels)"></span>Feels like <b>${deg(feels[i])}</b></div><div>Wind ~${r0(wind[i])} km/h</div>` : ""),
   });
   const leg = document.createElement("div");
   leg.className = "legend";
@@ -243,7 +286,7 @@ function renderFzl() {
   const T = F.times, H = F.hourly[ELEV];
   lines($("#chart-fzl"), {
     ...hourlyAxis(), height: 190, yMin: 0,
-    series: [{ values: H.fzl, color: "var(--series-1)", name: "Freezing level" }],
+    series: [{ values: H.fzl, color: "var(--temp)", name: "Freezing level", area: true }],
     refs: F.resort.points.map((p) => ({ y: p.elev, label: `${p.short} ${p.elev} m` })),
     yFmt: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`),
     tooltip: (i) => `<b>${dayShort(T[i])} ${fmtHour(hourOf(T[i]))}</b><br>Freezing level <b>${r0(H.fzl[i])} m</b>`,
@@ -253,8 +296,10 @@ function renderFzl() {
 function renderWind() {
   const T = F.times, S = F.hourly.summit;
   const hasRidge = S.w700 && S.w700.some((v) => v != null);
-  const series = [{ values: S.gust, color: "var(--series-1)", name: "Gusts" }];
-  if (hasRidge) series.push({ values: S.w700, color: "var(--series-2)", name: "Ridge wind" });
+  const gustS = { values: S.gust, color: "var(--gust)", name: "Gusts", area: true };
+  const ridgeS = { values: S.w700, color: "var(--ridge)", name: "Ridge wind", width: 1.5 };
+  // Ridge wind is context: drawn first (underneath), gusts on top
+  const series = hasRidge ? [ridgeS, gustS] : [gustS];
   lines($("#chart-wind"), {
     ...hourlyAxis(), height: 190, yMin: 0, yMax: 90,
     series, refs: [{ y: 80, label: "lift holds", include: false }],
@@ -262,7 +307,7 @@ function renderWind() {
   });
   const leg = document.createElement("div");
   leg.className = "legend";
-  leg.innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("");
+  leg.innerHTML = [gustS, ...(hasRidge ? [ridgeS] : [])].map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("");
   $("#chart-wind").appendChild(leg);
 }
 
@@ -289,7 +334,7 @@ function renderOpen() {
   if (!L) { $("#open-tiles").innerHTML = `<p class="note">Lift status not available yet.</p>`; return; }
   const S = L.summary;
   $("#lifts-time").textContent = `Sunshine · checked ${stampFor(L.checked_local)}`;
-  const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div></div>`;
+  const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div>${b ? `<span class="tbar" aria-hidden="true"><i style="width:${Math.round((a / b) * 100)}%"></i></span>` : ""}</div>`;
   $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null);
 
   const lifts = [...L.lifts].sort((a, b) => (a.status === "Open" ? 0 : 1) - (b.status === "Open" ? 0 : 1) || a.name.localeCompare(b.name));
@@ -305,7 +350,7 @@ function renderOpen() {
       return `<div class="run ${t.status === "Open" ? "" : "closed"}"><span class="lvl ${cls}" title="${lbl}" aria-label="${lbl}"></span>
         <span>${t.name}</span><span class="grm">${t.groomed ? "Groomed" : ""}</span>${t.status === "Open" ? "<span></span>" : statusChip(t.status)}</div>`;
     };
-    return `<details class="area" ${k === 0 ? "" : ""}><summary><span>${a.name}</span><span class="cnt">${open.length} of ${a.trails.length} open</span></summary>
+    return `<details class="area" ${k === 0 ? "" : ""}><summary><span>${a.name}</span><span class="cnt">${open.length} of ${a.trails.length} open</span><span class="abar" aria-hidden="true"><i style="width:${a.trails.length ? Math.round((open.length / a.trails.length) * 100) : 0}%"></i></span></summary>
       ${open.sort(byLevel).map(row).join("")}
       ${closed.length ? `<button class="toggle-closed" data-k="${k}">Show ${closed.length} closed</button><div class="closed-list" id="closed-${k}" hidden>${closed.sort(byLevel).map(row).join("")}</div>` : ""}
     </details>`;
@@ -327,7 +372,12 @@ async function openMapTab() {
 
 // ---------------------------------------------------------------- summary (AI)
 function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-const WX_ICON = { storm: "❄️", snow: "🌨️", cold: "🥶", wind: "💨", warm: "🌡️", clear: "☀️", flat_light: "🌫️" };
+// Weather-event tiles: line icon on a tint of the matching series colour
+const WX_ICON = {
+  storm: ["i-flake", "var(--snow)"], snow: ["i-flake", "var(--snow)"], cold: ["i-therm", "var(--feels)"],
+  wind: ["i-wind", "var(--gust)"], warm: ["i-therm", "var(--temp)"], clear: ["i-sun", "var(--ridge)"], flat_light: ["i-mtn", "var(--text-secondary)"],
+};
+const wxTile = (k) => { const [id, c] = WX_ICON[k] || ["i-list", "var(--text-secondary)"]; return `<div class="ic" style="--k:${c}" aria-hidden="true">${useIcon(id)}</div>`; };
 function dateSpan(a, b) {
   const ok = (x) => /^\d{4}-\d{2}-\d{2}/.test(x || "");
   if (!ok(a)) return esc(a);
@@ -349,14 +399,15 @@ function renderSummary() {
   $("#ai-recent").textContent = SUM.recent || "";
   $("#ai-next").textContent = SUM.next_days || SUM.coming || "";
   $("#ai-ahead").textContent = SUM.ahead || "";
-  $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day:</b> ${esc(SUM.best_day)}` : "";
-  $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx"><div class="ic" aria-hidden="true">${WX_ICON[w.kind] || "•"}</div>
+  $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day</b> ${esc(SUM.best_day)}` : "";
+  $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx">${wxTile(w.kind)}
       <div><div class="t">${esc(w.title)}<small>${dateSpan(w.start_date, w.end_date)}</small></div><div class="n">${esc(w.detail)}</div></div></div>`).join("");
   const ev = SUM.events || [];
   $("#ai-events-card").hidden = !ev.length;
   $("#ai-events").innerHTML = ev.map((e) => {
     const ok = /^\d{4}-\d{2}-\d{2}/.test(e.date || "");
-    return `<div class="ev"><div class="d">${ok ? dayShort(e.date) : ""}<small>${ok ? dateShort(e.date) : esc(e.date)}</small></div>
+    const [, m, dd] = ok ? ymd(e.date) : [];
+    return `<div class="ev"><div class="d">${ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
       <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
   $("#ai-foot").textContent = `Written by Claude from this site's forecast and measurements, Sunshine's report and events calendar · ${stampFor(SUM.generated_local)}`;

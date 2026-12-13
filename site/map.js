@@ -184,7 +184,7 @@ function show(i) {
 
 function play(on) {
   st.playing = on;
-  document.getElementById("map-play").textContent = on ? "❚❚" : "▶";
+  document.getElementById("map-play").innerHTML = `<svg aria-hidden="true"><use href="#${on ? "i-pause" : "i-play"}"/></svg>`;
   document.getElementById("map-play").setAttribute("aria-label", on ? "Pause" : "Play");
   clearTimeout(st.timer);
   if (!on) return;
@@ -222,7 +222,7 @@ export async function openMap(center) {
     maxZoom: 12, minZoom: 4,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Radar & forecast © <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Environment Canada</a>',
   }).addTo(map);
-  L.circleMarker([center.lat, center.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#0e3d7e", fillOpacity: 1 })
+  L.circleMarker([center.lat, center.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#1b64be", fillOpacity: 1 })
     .addTo(map).bindTooltip("Sunshine Village", { permanent: true, direction: "right", offset: [8, 0], className: "map-label" });
 
   loading("Loading radar & forecast…");

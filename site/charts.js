@@ -2,6 +2,7 @@
 // Hover/touch crosshair + tooltip on every chart.
 
 const NS = "http://www.w3.org/2000/svg";
+let washId = 0;
 const tip = () => document.getElementById("tip");
 
 function el(tag, attrs = {}, parent) {
@@ -60,7 +61,7 @@ function yAxis(svg, plot, lo, hi, step, fmt) {
   }
 }
 
-function attachHover(svg, plot, n, xOf, html, onPick) {
+function attachHover(svg, plot, n, xOf, html, onPick, onHide) {
   const cross = el("line", { y1: plot.y0, y2: plot.y1, class: "cross", visibility: "hidden" }, svg);
   const hit = el("rect", { x: plot.x0, y: 0, width: plot.x1 - plot.x0, height: plot.H, fill: "transparent" }, svg);
   hit.style.cursor = "crosshair";
@@ -74,7 +75,7 @@ function attachHover(svg, plot, n, xOf, html, onPick) {
       if (d < bd) { bd = d; best = i; }
     }
     const h = html(best);
-    if (!h) { cross.setAttribute("visibility", "hidden"); hideTip(); return; }
+    if (!h) { cross.setAttribute("visibility", "hidden"); hideTip(); if (onHide) onHide(); return; }
     cross.setAttribute("x1", xOf(best)); cross.setAttribute("x2", xOf(best));
     cross.setAttribute("visibility", "visible");
     showTip(h, ev.clientX, ev.clientY);
@@ -83,7 +84,7 @@ function attachHover(svg, plot, n, xOf, html, onPick) {
   hit.addEventListener("pointermove", pick);
   hit.addEventListener("pointerdown", pick);
   hit.addEventListener("pointerleave", (ev) => {
-    if (ev.pointerType === "mouse") { cross.setAttribute("visibility", "hidden"); hideTip(); }
+    if (ev.pointerType === "mouse") { cross.setAttribute("visibility", "hidden"); hideTip(); if (onHide) onHide(); }
   });
 }
 
@@ -210,6 +211,7 @@ export function lines(container, o) {
     const d = new Date(o.t[i]);
     if (o.tz ? o.hourOf(i) === 0 : d.getHours() === 0) {
       if (k % every === 0 || o.centerLabels) {
+        if (i > 0) el("line", { x1: xOf(i), x2: xOf(i), y1: plot.y0, y2: plot.y1, class: "vgrid" }, svg);
         const x = xOf(i);
         if (o.centerLabels) {
           const t = el("text", { x, y: plot.y1 + 15, "text-anchor": "middle" }, svg);
@@ -236,6 +238,23 @@ export function lines(container, o) {
   }
   (o.refs || []).filter((r) => r.y >= ylo && r.y <= yhi).forEach((r) => refLine(svg, plot, yOf(r.y), r.label));
   const sorted = [...o.series].sort((a, b) => (b.muted ? 1 : 0) - (a.muted ? 1 : 0));
+  // Soft vertical wash under series flagged `area` (weather-app style)
+  for (const s of o.series.filter((x) => x.area)) {
+    const id = `wash${++washId}`;
+    const defs = el("defs", {}, svg);
+    const lg = el("linearGradient", { id, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el("stop", { offset: "0%", "stop-color": s.color, "stop-opacity": 0.22 }, lg);
+    el("stop", { offset: "100%", "stop-color": s.color, "stop-opacity": 0.02 }, lg);
+    let d = "", first = null, last = null;
+    for (let i = 0; i < n; i++) {
+      const v = s.values[i];
+      if (v == null) continue;
+      if (first == null) first = i;
+      last = i;
+      d += `${d ? "L" : "M"}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`;
+    }
+    if (d) el("path", { d: `${d}L${xOf(last).toFixed(1)},${plot.y1}L${xOf(first).toFixed(1)},${plot.y1}Z`, fill: `url(#${id})` }, svg);
+  }
   for (const s of sorted) {
     let d = "", pen = false;
     for (let i = 0; i < n; i++) {
@@ -257,5 +276,13 @@ export function lines(container, o) {
       }
     }
   }
-  attachHover(svg, plot, n, xOf, o.tooltip);
+  // Hover dots ride each named series at the crosshair
+  const dots = o.series.filter((x) => !x.muted).map((x) => ({ s: x, c: el("circle", { r: 4.5, fill: x.color, class: "hdot", visibility: "hidden" }, svg) }));
+  attachHover(svg, plot, n, xOf, o.tooltip, (i) => {
+    for (const { s: x, c } of dots) {
+      const v = x.values[i];
+      if (v == null) { c.setAttribute("visibility", "hidden"); continue; }
+      c.setAttribute("cx", xOf(i)); c.setAttribute("cy", yOf(v)); c.setAttribute("visibility", "visible");
+    }
+  }, () => dots.forEach(({ c }) => c.setAttribute("visibility", "hidden")));
 }

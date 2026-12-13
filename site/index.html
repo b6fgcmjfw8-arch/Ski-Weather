@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunshine Village Forecast</title>
-<meta name="theme-color" content="#0e3d7e">
+<meta name="theme-color" content="#9cc3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1729" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sunshine Wx">
@@ -14,103 +15,141 @@
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h16M4 15h10M4 19.5h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-flake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5"/><path d="M9.3 3.9 12 6.3l2.7-2.4M9.3 20.1 12 17.7l2.7 2.4M3.6 10.6l3.5.9-1.1 3.4M20.4 13.4l-3.5-.9 1.1-3.4M6 9.1l1.1 3.4-3.5.9M18 14.9l-1.1-3.4 3.5-.9"/></g></symbol>
+    <symbol id="i-lift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5 21.5 3M12 4.3V9"/><rect x="5.5" y="9" width="13" height="11.5" rx="3"/><path d="M5.5 14h13M10 9v5M14 9v5"/></g></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 18.4 5.6"/></g><circle cx="12" cy="12" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="m12 13.5 4-4.5"/></g></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-therm" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14.2V5a2 2 0 0 1 4 0v9.2a4 4 0 1 1-4 0z"/><path d="M12 9v7"/></g></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 13.5h15a3 3 0 1 1-3 3M3 18h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-mtn" viewBox="0 0 24 24"><path d="m2.5 19.5 6.5-11 3.6 6 2.4-3.5 6.5 8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M9.3 20V4M14.6 20v-7M20 20V8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/></g><g fill="currentColor"><circle cx="4.5" cy="6.5" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="4.5" cy="17.5" r="1.4"/></g></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
 <header class="top">
+  <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
+    <path class="r1" d="M0 96 L70 58 L130 78 L215 18 L285 66 L350 44 L440 86 L540 30 L610 52 L700 6 L780 62 L860 40 L950 80 L1040 22 L1120 58 L1200 34 V160 H0Z"/>
+    <path class="r2" d="M0 120 L110 84 L190 104 L290 68 L390 110 L500 76 L620 112 L740 80 L860 108 L980 74 L1090 104 L1200 86 V160 H0Z"/>
+    <path class="r3" d="M0 148 L140 122 L250 138 L380 116 L520 142 L660 120 L800 140 L940 118 L1070 138 L1200 124 V161 H0Z"/>
+  </svg>
   <div class="top-row">
-    <div>
+    <div class="brand">
       <h1 id="resort-name">Sunshine Village</h1>
       <div class="sub" id="updated">Loading forecast…</div>
     </div>
-    <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">◐</button>
+    <nav class="seg" role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="false" data-tab="summary"><svg class="ti" aria-hidden="true"><use href="#i-text"/></svg><span>Summary</span></button>
+      <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast"><svg class="ti" aria-hidden="true"><use href="#i-flake"/></svg><span>Forecast</span></button>
+      <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open"><svg class="ti" aria-hidden="true"><use href="#i-lift"/></svg><span>Lifts</span></button>
+      <button role="tab" id="tab-btn-radar" aria-controls="tab-radar" aria-selected="false" data-tab="radar"><svg class="ti" aria-hidden="true"><use href="#i-radar"/></svg><span>Radar</span></button>
+    </nav>
+    <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode"><svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </div>
-  <nav class="seg" role="tablist" aria-label="Sections">
-    <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="false" data-tab="summary">Summary</button>
-    <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast">Forecast</button>
-    <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open">Lifts</button>
-    <button role="tab" id="tab-btn-radar" aria-controls="tab-radar" aria-selected="false" data-tab="radar">Radar</button>
-  </nav>
 </header>
 
 <main id="tab-summary" role="tabpanel" aria-labelledby="tab-btn-summary" hidden>
-  <section class="card ai-card">
-    <p class="ai-headline" id="ai-headline"></p>
-    <h3 class="ai-h">Today</h3>
-    <p class="ai-text" id="ai-today"></p>
-  </section>
-  <section class="card">
-    <h2>Recently</h2>
-    <p class="ai-text" id="ai-recent"></p>
-  </section>
-  <section class="card">
-    <h2>Next few days</h2>
-    <p class="ai-text" id="ai-next"></p>
-    <p class="ai-best" id="ai-best"></p>
-  </section>
-  <section class="card">
-    <h2>Weather ahead</h2>
-    <p class="ai-text" id="ai-ahead"></p>
-    <div class="olist" id="ai-wx"></div>
-  </section>
-  <section class="card" id="ai-events-card">
-    <h2>Events at Sunshine</h2>
-    <div class="olist" id="ai-events"></div>
-  </section>
-  <p class="ai-foot" id="ai-foot"></p>
+  <p class="ai-headline" id="ai-headline"></p>
+  <div class="col">
+    <section class="card ai-card">
+      <h3 class="ai-h"><svg class="hi" aria-hidden="true"><use href="#i-sun"/></svg>Today</h3>
+      <p class="ai-text" id="ai-today"></p>
+    </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-clock"/></svg>Recently</h2>
+      <p class="ai-text" id="ai-recent"></p>
+    </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Next few days</h2>
+      <p class="ai-text" id="ai-next"></p>
+      <p class="ai-best" id="ai-best"></p>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-mtn"/></svg>Weather ahead</h2>
+      <p class="ai-text" id="ai-ahead"></p>
+      <div class="olist" id="ai-wx"></div>
+    </section>
+    <section class="card" id="ai-events-card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Events at Sunshine</h2>
+      <div class="olist" id="ai-events"></div>
+    </section>
+    <p class="ai-foot" id="ai-foot"></p>
+  </div>
 </main>
 
 <main id="tab-forecast" role="tabpanel" aria-labelledby="tab-btn-forecast">
-  <section class="card" id="sec-now">
-    <div class="card-head"><h2>Snow report</h2><span class="stamp" id="report-time"></span></div>
-    <div class="tiles" id="recent-tiles"></div>
-    <p class="note warn" id="recent-note" hidden></p>
-  </section>
+  <div class="col">
+    <section class="card hero-card" id="sec-now">
+      <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-flake"/></svg>Snow report</h2><span class="stamp" id="report-time"></span></div>
+      <div class="tiles" id="recent-tiles"></div>
+      <p class="note warn" id="recent-note" hidden></p>
+    </section>
 
-  <section class="card">
-    <h2>Next 14 days</h2>
-    <p class="note" id="best"></p>
-    <div class="dlist" id="days"></div>
-  </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Next 14 days</h2>
+      <p class="note" id="best"></p>
+      <div class="dlist" id="days"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-chart"/></svg>Snow forecast</h2>
+      <div class="tiles two" id="snow-totals"></div>
+      <div class="chart-title">Per 3 hours</div>
+      <div class="chart" id="chart-3h"></div>
+      <div class="chart-title">Running total</div>
+      <div class="chart" id="chart-plume"></div>
+      <div class="legend" id="plume-legend"></div>
+    </section>
 
-  <section class="card">
-    <h2>Snow forecast</h2>
-    <div class="tiles two" id="snow-totals"></div>
-    <div class="chart-title">Per 3 hours</div>
-    <div class="chart" id="chart-3h"></div>
-    <div class="chart-title">Running total</div>
-    <div class="chart" id="chart-plume"></div>
-    <div class="legend" id="plume-legend"></div>
-  </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-therm"/></svg>Temperature at the Village</h2>
+      <div class="chart" id="chart-temp"></div>
+    </section>
 
-  <section class="card">
-    <h2>Temperature at the Village</h2>
-    <div class="chart" id="chart-temp"></div>
-  </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-mtn"/></svg>Freezing level</h2>
+      <div class="chart" id="chart-fzl"></div>
+    </section>
 
-  <section class="card">
-    <h2>Freezing level</h2>
-    <div class="chart" id="chart-fzl"></div>
-  </section>
-
-  <section class="card">
-    <h2>Wind at the summit</h2>
-    <div class="chart" id="chart-wind"></div>
-  </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-wind"/></svg>Wind at the summit</h2>
+      <div class="chart" id="chart-wind"></div>
+    </section>
+  </div>
 </main>
 
 <main id="tab-open" role="tabpanel" aria-labelledby="tab-btn-open" hidden>
-  <section class="card">
-    <div class="card-head"><h2>Lifts &amp; runs open</h2><span class="stamp" id="lifts-time"></span></div>
-    <div class="tiles three" id="open-tiles"></div>
-  </section>
+  <div class="col">
+    <section class="card hero-card">
+      <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-lift"/></svg>Lifts &amp; runs open</h2><span class="stamp" id="lifts-time"></span></div>
+      <div class="tiles three" id="open-tiles"></div>
+    </section>
 
-  <section class="card">
-    <h2>Lifts</h2>
-    <div class="olist" id="lift-list"></div>
-  </section>
-
-  <section class="card">
-    <h2>Runs</h2>
-    <div id="run-areas"></div>
-  </section>
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-lift"/></svg>Lifts</h2>
+      <div class="olist" id="lift-list"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-mtn"/></svg>Runs</h2>
+      <div id="run-areas"></div>
+    </section>
+  </div>
 </main>
 <main id="tab-radar" role="tabpanel" aria-labelledby="tab-btn-radar" hidden>
   <section class="card map-card">
@@ -120,9 +159,9 @@
       <div class="map-progress" id="map-progress" hidden></div>
     </div>
     <div class="map-bar">
-      <button class="mbtn" id="map-prev" aria-label="Previous frame">‹</button>
-      <button class="mbtn play" id="map-play" aria-label="Play">▶</button>
-      <button class="mbtn" id="map-next" aria-label="Next frame">›</button>
+      <button class="mbtn" id="map-prev" aria-label="Previous frame"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="mbtn play" id="map-play" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+      <button class="mbtn" id="map-next" aria-label="Next frame"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
       <div class="map-time" id="map-time" aria-live="polite"></div>
     </div>
     <div class="map-slider-wrap">
