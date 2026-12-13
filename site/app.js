@@ -325,25 +325,18 @@ function renderWind(el) {
   el.appendChild(leg);
 }
 
-// Cloud cover at the Village, next 7 days: total cloud (flat light) and low cloud (fog)
+// Cloud cover at the Village, next 7 days (flat light)
 const CLOUD_REFS = [{ y: 60, label: "Cloudy" }, { y: 85, label: "Overcast" }];
 function renderCloud(el) {
   const T = F.times, H = F.hourly[ELEV];
   const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
-  const ts = T.slice(i0, i1), cloud = H.cloud.slice(i0, i1), low = (H.cloud_low || []).slice(i0, i1);
-  const hasLow = low.some((v) => v != null);
-  const cloudS = { values: cloud, color: "var(--ridge)", name: "Cloud cover", area: true };
-  const lowS = { values: low, color: "var(--snow)", name: "Low cloud / fog", width: 1.5 };
+  const ts = T.slice(i0, i1), cloud = H.cloud.slice(i0, i1);
   lines(el, {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
     height: 200, yMin: 0, yMax: 100, unit: "%", refGutter: 58,
-    series: hasLow ? [cloudS, lowS] : [cloudS], refs: CLOUD_REFS,
-    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Cloud cover <b>${r0(cloud[i])}%</b>${hasLow ? `<br>Low cloud / fog ${r0(low[i])}%` : ""}`,
+    series: [{ values: cloud, color: "var(--ridge)", name: "Cloud cover", area: true }], refs: CLOUD_REFS,
+    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Cloud cover <b>${r0(cloud[i])}%</b>`,
   });
-  const leg = document.createElement("div");
-  leg.className = "legend";
-  leg.innerHTML = (hasLow ? [cloudS, lowS] : [cloudS]).map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
-  el.appendChild(leg);
 }
 
 // One card, three charts: temperature at the Village, wind at the summit, cloud cover
