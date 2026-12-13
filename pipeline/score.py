@@ -1,4 +1,5 @@
 """Ski-day rating, melt-freeze surface tracking, confidence and sky summary."""
+import math
 from .physics import EXPOSURE, sun_bonus, wind_chill
 
 
@@ -60,7 +61,12 @@ def track_surface(H):
 # docs/DESIGN.md for the reasoning.
 
 FRESH = [(0, 0), (2, 0.2), (5, 0.5), (10, 0.8), (15, 0.95), (20, 1.0)]   # fresh cm -> share of points
-FRESH_WINDOW_H = 96          # snow older than this no longer counts as fresh
+FRESH_WINDOW_H = 120         # snow older than this (5 days) no longer counts as fresh
+def fresh_weight(age_h):
+    """Share of snow that fell age_h hours before 9 am still counting as fresh."""
+    return 0.5 * (1 + math.cos(math.pi * min(age_h - 0.5, FRESH_WINDOW_H) / FRESH_WINDOW_H))
+
+
 WIND = [(20, 1.0), (30, 0.8), (40, 0.55), (50, 0.3), (60, 0.12), (75, 0.0)]   # felt wind, km/h
 WIND_ON_SNOW = [(45, 1.0), (65, 0.7), (85, 0.45)]                      # wind-affected powder
 COLD = [(-30, 0.0), (-25, 0.4), (-20, 0.75), (-15, 1.0)]                # feels-like (wind chill + sun), C
@@ -133,13 +139,14 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
     def rate(sc):
         ens = sc["kind"] == "ens"
-        # ---- fresh snow: last 4 days fading linearly, plus 75% of what falls before 2 pm
+        # ---- fresh snow: last 5 days on a smooth taper (cosine: gentle at the start and the
+        # end, no cliff), plus 75% of what falls before 2 pm
         fresh = 0.0
         for age in range(1, FRESH_WINDOW_H + 1):
             i = i9 - age
             if i < 0:
                 break
-            fresh += (val(sc, "snow", i) or 0) * (1 - (age - 0.5) / FRESH_WINDOW_H)
+            fresh += (val(sc, "snow", i) or 0) * fresh_weight(age)
         fresh_raw = fresh + 0.75 * sum(val(sc, "snow", i) or 0 for i in early)
 
         # ---- felt wind up top: summit gusts or 80% of free-air wind at summit height,
@@ -287,7 +294,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         elif s24 >= 3:
             reasons.append(f"{s24:.0f} cm in 24 h")
         if s96 >= max(5, s24 + 3):
-            reasons.append(f"{s96:.0f} cm over 4 days")
+            reasons.append(f"{s96:.0f} cm over {FRESH_WINDOW_H // 24} days")
         elif s96 < 1 and during < 2:
             reasons.append("no new snow")
     dur = _wmedian([(w, r["during"]) for w, r in scens])

@@ -41,7 +41,7 @@ Comfort-and-conditions score for a recreational skier at the Village, lift hours
 
 | Part | Points | Rule |
 |---|---|---|
-| Fresh snow | 30 | Snow of the last 96 h before 9 am, each hour weighted 1 − age/96, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/2/5/10/15/20 cm → 0/20/50/80/95/100% (full marks at 20 cm; made more lenient at the owner's request). A clean spring corn cycle counts at least 40%. |
+| Fresh snow | 30 | Snow of the last 120 h (5 days) before 9 am, each hour weighted on a smooth cosine taper ½(1 + cos(π·age/120)): about 99/85/58/27/6% for snow 0–4 days old, plus 75% of snow falling before 2 pm. Multiplied by a wind factor (45 km/h → 1, 65 → 0.7, 85 → 0.45: wind-scoured/packed snow). 0/2/5/10/15/20 cm → 0/20/50/80/95/100% (full marks at 20 cm; made more lenient at the owner's request). A clean spring corn cycle counts at least 40%. |
 | Visibility | 20 | Weighted equally with wind and temperature (owner preference); graded harshly because Sunshine is high, open alpine. Graded per lift hour: fog / low cloud > 80% / heavy snow ≥ 1 cm/h → 0; overcast (> 85%) → 0.4; mostly cloudy (60–85%) → 0.75; 40–60% → 0.9; clearer → 1.0. |
 | Wind | 20 | Felt wind up top = max(summit 10 m gust, 0.8 × 700 hPa wind), mean of the 3 windiest lift hours. Steep comfort curve: 20/30/40/50/60/75 km/h → 100/80/55/30/12/0%. No lift-hold cap; 100+ km/h for 2+ hours only adds an informational flag. |
 | Temperature | 20 | Cold side uses the Village feels-like (wind chill + sun, below): full marks at −15 or warmer, easing off to 75% at −20 and 40% at −25, reaching 0 at −30. Warm side uses actual temperature: −2 → 100%, 0 → 80%, +5 → 60%. |
