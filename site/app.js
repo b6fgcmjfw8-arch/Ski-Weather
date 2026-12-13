@@ -147,9 +147,11 @@ function renderDays() {
     const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat" title="Chance of a great day (${d.rating.great_at || 78}+)">${Math.round(d.rating.p_great * 100)}% great</span>` : "";
     const sp = stormP[d.date];
     let chip = "";
-    if (sp != null && sp >= 0.25) {
+    // Only on the days of a flagged storm (as in the "Storm potential" box), not its shoulders
+    const inStorm = ((S && S.storms) || []).some((st) => d.date >= st.start && d.date <= st.end);
+    if (inStorm && sp != null) {
       const [bg, ink] = stormShade(sp);
-      chip = `<span class="chip" style="background:${bg};color:${ink}" title="Storm potential: ${Math.round(sp * 100)}% chance of ${S.storm_cm}+ cm over the 3 days around this day">❄ ${Math.round(sp * 100)}%</span>`;
+      chip = `<span class="chip" style="background:${bg};color:${ink}" title="Storm potential: ${Math.round(sp * 100)}% chance of ${S.storm_cm}+ cm over the 3 days around this day">Storm ${Math.round(sp * 100)}%</span>`;
     }
     const hold = d.rating.flags.includes("lift-hold") ? WARN_SVG : "";
     const open = d.date === state.day;
