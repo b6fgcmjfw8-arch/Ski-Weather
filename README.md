@@ -64,6 +64,7 @@ body `{"ref":"main"}`) with a fine-grained token limited to this repository
 and 35, 07:00-16:59 America/Edmonton. The token expires after a year; renew it
 in GitHub settings and paste the new one into both cron-job.org jobs.
 - `docs/DESIGN.md`: the method and roadmap.
+- **Score history:** every run records each date's score before lifts open (and how it was forecast 1–15 days out) in `scores/log.json` on the `data` branch, tagged with `SCORE_VERSION`. `site/data/score_stats.json` summarises the spread (labels, histogram, parts, forecast drift) for the current method.
 
 ## Run locally
 ```

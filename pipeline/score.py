@@ -81,6 +81,10 @@ def track_surface(H):
     return out
 
 
+# Bump when the scoring method changes, so score history can be compared like with like.
+SCORE_VERSION = "2026-12-13b"
+
+
 # ------------------------------------------------------------------ rating
 #
 # A comfort-and-conditions score for a recreational skier at the Village during

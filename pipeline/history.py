@@ -17,7 +17,7 @@ import os
 import re
 import sys
 
-from . import lifts, obs
+from . import lifts, obs, scorelog
 
 BUCKETS = [("1 day", 1, 1), ("2–3 days", 2, 3), ("4–6 days", 4, 6), ("7–10 days", 7, 10), ("11–15 days", 11, 15)]
 
@@ -234,6 +234,11 @@ def main():
     print(f"archived: {saved}", file=sys.stderr)
     o, resort_db, pillow_db = update_obs(hist)
     lifts.update(hist, site)
+    try:
+        sstats = scorelog.update(hist, site)["current_method"]
+        print(f"score history: {sstats.get('n_days')} days, mean {sstats.get('mean')}, sd {sstats.get('sd')}", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001  score history must never break the run
+        print(f"score history failed: {e}", file=sys.stderr)
     print(f"obs errors: {o['errors']}", file=sys.stderr)
     truth = truth_by_date(resort_db, pillow_db)
     v = verify(hist, truth)
