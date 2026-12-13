@@ -13,7 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
-from . import blend, om, physics, score
+from . import blend, history, obs, om, physics, score
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -117,7 +117,32 @@ def day_sum(arr, idxs, min_cov=20):
 
 # ---------------------------------------------------------------- main build
 
-def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
+def resort_base(hist_dir="history"):
+    """Settled base depth from Sunshine's snow report (upper mountain, else mid).
+
+    Fresh scrape first; if that fails, the last report saved on the data branch.
+    Returns {"cm", "at" (local ISO of the report), "source"} or None.
+    """
+    pick = lambda r: (r.get("upper") or {}).get("base") or (r.get("mid") or {}).get("base")  # noqa: E731
+    try:
+        rep = obs.fetch_resort()
+        upd = history.parse_updated(rep.get("updated"))
+        if pick(rep):
+            return {"cm": pick(rep), "at": upd.strftime("%Y-%m-%dT%H:%M") if upd else None, "source": "report"}
+    except Exception as e:  # noqa: BLE001
+        print(f"base depth: report unavailable ({e})", file=sys.stderr)
+    try:
+        with open(os.path.join(hist_dir, "obs", "resort.json")) as f:
+            db = json.load(f)
+        for key in sorted(db, reverse=True):
+            if pick(db[key]):
+                return {"cm": pick(db[key]), "at": key, "source": "history"}
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None):
     stale = stale or {}
     tz = ZoneInfo(cfg["timezone"])
     now_local = now_utc.astimezone(tz)
@@ -416,7 +441,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None):
             continue
         if lead >= 0:
             entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i,
-                                               scenario_pool(d, hp))
+                                               scenario_pool(d, hp), base=base)
             entry["confidence"] = score.confidence(lead, entry["points"][hp]["snow"])
             entry["sky"] = score.sky(entry["points"][hp], lead)
         days_out.append(entry)
@@ -646,6 +671,8 @@ def main():
     ap.add_argument("--cache", help="dir holding the last good response per model (fallback)")
     ap.add_argument("--out", default=os.path.join(ROOT, "site", "data", "forecast.json"))
     ap.add_argument("--now", help="override current time (UTC ISO) for testing")
+    ap.add_argument("--history", default="history", help="data-branch checkout (fallback for the base depth)")
+    ap.add_argument("--no-base", action="store_true", help="skip the base depth (testing)")
     args = ap.parse_args()
     cfg = load_config()
     now = dt.datetime.fromisoformat(args.now).replace(tzinfo=dt.timezone.utc) if args.now \
@@ -661,7 +688,10 @@ def main():
     if not det:
         print("No deterministic data (fresh or cached <18 h); keeping the previous site.", file=sys.stderr)
         sys.exit(1)
-    out = build(cfg, det, ens, errors, now, stale)
+    base = None if args.no_base else resort_base(args.history)
+    print(f"base depth: {base}", file=sys.stderr)
+    out = build(cfg, det, ens, errors, now, stale, base=base)
+    out["base"] = base
     archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(os.path.join(os.path.dirname(args.out), "archive_snapshot.json"), "w") as f:

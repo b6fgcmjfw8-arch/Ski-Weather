@@ -105,6 +105,9 @@ RAIN_CAP = 30
 CRUST_CAP = {"hard": 50, "light": 60}   # highest day score on an unburied crust
 CRUST_CAP_GROOMED = 68                   # grooming: the cap eases 5 points a day, up to this
 WIND_DAMAGE_KMH, WIND_DAMAGE_H = 50, 12  # 12+ h of 50+ km/h in 72 h, little fresh: wind-affected
+BASE_FULL_CM = 150      # settled base for full base marks (owner preference); linear below
+BASE_SHARE = 1 / 3      # base is a third of the surface part (5 of 15 points)
+BASE_SETTLE = 0.35      # forecast new snow adds about a third of its depth to the settled base
 # Points per part (owner preference): snow 25, the three weather parts 20 each, surface 15.
 WEIGHTS = {"fresh": 25, "wind": 20, "vis": 20, "temp": 20, "surface": 15}
 
@@ -124,7 +127,7 @@ def _wmedian(pairs):
     return None
 
 
-def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None):
+def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None, base=None):
     """Rate a ski day 0-100.
 
     Every scenario (each deterministic run and ensemble member, weighted like the
@@ -181,6 +184,15 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         dust = 0.5 + 0.5 * min(1, max(0, (buried - BURY_START) / (BURY_FULL - BURY_START)))
     else:
         crust_score, crust_cap, dust = 1.0, 100, 1.0
+    # ---- base depth: the resort's settled base, plus a third of the forecast snow since
+    base_cm = base_f = None
+    if base and base.get("cm"):
+        base_cm = float(base["cm"])
+        at = base.get("at")
+        r_i = next((k for k, ts in enumerate(times) if at and ts >= at[:13] + ":00"), None)
+        if r_i is not None and i9 > r_i:
+            base_cm += BASE_SETTLE * sum(sn[k] or 0 for k in range(r_i, i9))
+        base_f = min(1.0, base_cm / BASE_FULL_CM)
     md = (int(d[5:7]), int(d[8:10]))
     spring = (3, 10) <= md <= (6, 30)
     lm = surf.get("last_melt")
@@ -325,6 +337,9 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
                 fs, cap = min(fs, crust_score), crust_cap
             if r["wind_hit"]:
                 fs = min(fs, 0.6)
+        r["f"]["cond"] = fs
+        if base_f is not None:
+            fs = (1 - BASE_SHARE) * fs + BASE_SHARE * base_f
         r["f"]["surface"] = fs
         t = min(sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS), cap)
         totals.append((w, t))
@@ -338,6 +353,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     p5 = share(lambda r: r["fresh"] >= 5)
     p_corn, p_slush = share(lambda r: r["corn"]), share(lambda r: r["slush"])
     parts = {k: round(_wmean([(w, r["f"][k]) for w, r in scens]), 2) for k in ("fresh", "wind", "vis", "temp", "surface")}
+    if base_f is not None:
+        parts["base"] = round(base_f, 2)
     fresh_cm = _wmean([(w, r["fresh"]) for w, r in scens])
     fresh_med = _wmedian([(w, r["fresh"]) for w, r in scens])
     wmed = _wmedian([(w, r["wfelt"]) for w, r in scens if r["wfelt"] is not None])
@@ -420,6 +437,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
                        + (f", {b:.0f} cm on top" if b >= 2 else ""))
     if share(lambda r: r["wind_hit"]) >= 0.5:
         reasons.append("wind-affected snow")
+    if base_cm is not None and base_cm < 100:
+        reasons.append(f"thin base (~{base_cm:.0f} cm)")
 
     label = next(lbl for thr, lbl in LABELS if total >= thr)
     return {
@@ -432,6 +451,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         "t_lift": None if tmean is None else round(tmean, 1),
         "feels_like": None if feels is None else round(feels),
         "wind_chill_min": None if wcmin is None else round(wcmin),
+        "base_cm": None if base_cm is None else round(base_cm),
     }
 
 
