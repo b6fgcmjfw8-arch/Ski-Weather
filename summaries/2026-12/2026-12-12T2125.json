@@ -1,0 +1,89 @@
+{
+ "headline": "58 cm this week; ski Sunday before flat, windy weekdays",
+ "today": [
+  "Sun: soft settled snow, 12 cm Friday night",
+  "Cloudy morning, sunny periods late morning onward",
+  "High \u221211\u00b0C, feels \u221219\u00b0C; summit gusts ~55 km/h",
+  "9/12 lifts, 66/139 runs; Goat's Eye, Great Divide closed"
+ ],
+ "recent": [
+  "Resort: 12 cm in 24 h, 58 cm this week",
+  "Snow pillow: 31 mm water over 4 days",
+  "Mild storm (\u22122 to \u22129\u00b0C), summit winds 60\u201377 km/h midweek"
+ ],
+ "next_days": [
+  "Mon: dry, overcast flat light, summit ~62 km/h, \u22128\u00b0C",
+  "Tue: light snow ~5 cm, flat light, \u22127\u00b0C",
+  "Wed: mostly dry, sunny periods, breezy up top, \u221210\u00b0C"
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "~19 cm, up to 35 cm; low confidence"
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Highs \u221215 to \u221218\u00b0C, feels \u221223\u00b0C; low confidence"
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-26",
+   "kind": "flat_light",
+   "title": "Grey, light flurries",
+   "detail": "Mostly overcast, few cm; low confidence"
+  }
+ ],
+ "best_day": "Sunday: fresh snow, afternoon sun, but cold and breezy",
+ "events": [
+  {
+   "date": "2026-12-13",
+   "title": "Sean Marko Memorial Rail Jam",
+   "time": "11:00 am-3:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-13",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s electronic DJ set"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "2000s anthems apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  }
+ ],
+ "format": 2,
+ "generated_utc": "2026-12-13T03:25:18Z",
+ "generated_local": "2026-12-12T21:25",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9637,
+  "output": 1902
+ }
+}
