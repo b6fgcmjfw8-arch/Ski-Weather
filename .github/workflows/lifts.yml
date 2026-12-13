@@ -1,12 +1,11 @@
 name: Update lifts
 
 # Lift and run status changes through the day (wind holds, openings), so it's
-# re-checked every 30 minutes during operating hours, 08:00-17:30 Banff time
-# (UTC-6). Only Sunshine's lifts page is read; weather models are not fetched,
-# so this doesn't use the forecast API quota.
+# re-checked every 30 minutes, 07:05-16:35 Banff time. Scheduled externally:
+# cron-job.org calls the workflow_dispatch API (GitHub's own schedule never
+# fired for this repository). Only Sunshine's lifts page is read; weather
+# models are not fetched, so this doesn't use the forecast API quota.
 on:
-  schedule:
-    - cron: '5,35 14-23 * * *'
   workflow_dispatch:
 
 permissions:

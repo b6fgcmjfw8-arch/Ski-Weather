@@ -4,7 +4,7 @@ A personal, phone-first 14-day forecast for Banff Sunshine Village. It blends ma
 weather models, works at three elevations, rates each upcoming ski day, and keeps
 score of which models are most accurate for this hill.
 
-**Site:** served from GitHub Pages once `main` is deployed. It rebuilds every 3 hours.
+**Site:** served from GitHub Pages from `main`. It rebuilds every hour (see *Scheduling* below).
 
 ## What it does
 - **Sources:** 12 deterministic models and 5 ensembles (161 members) via
@@ -37,9 +37,9 @@ score of which models are most accurate for this hill.
   data plus that calendar, regenerated about every 6 hours, and needs an
   `ANTHROPIC_API_KEY` repository secret; without it the tab says it isn't set
   up.
-- **Lifts tab:** lifts (hours and status) and runs (difficulty, groomed,
+- **Mountain tab:** Sunshine's webcams, then lifts (hours and status) and runs (difficulty, groomed,
   open or closed) by area, from Sunshine's Lifts & Trails Report. Re-checked
-  every 30 minutes, 8 am to 5:30 pm, by `.github/workflows/lifts.yml`. That job
+  every 30 minutes, 7:05 am to 4:35 pm, by `.github/workflows/lifts.yml`. That job
   only reads the lifts page, not the weather models. Snapshots are saved on the
   `data` branch under `obs/lifts/` so wind-hold thresholds can be checked
   against what actually happened.
@@ -53,8 +53,16 @@ score of which models are most accurate for this hill.
   - `build.py`: fetch, blend, rate, and write `site/data/forecast.json`.
   - `history.py`: archive runs, fetch observations, and score the models.
 - `site/`: static page (vanilla JS, SVG charts, no build step).
-- `.github/workflows/update.yml`: runs every 3 h, deploys to Pages and commits
+- `.github/workflows/update.yml`: runs hourly, deploys to Pages and commits
   history to the `data` branch.
+
+**Scheduling:** GitHub's own `schedule:` trigger never fired for this repository,
+so both workflows are started by cron-job.org, which calls GitHub's
+`workflow_dispatch` API (`POST /repos/b6fgcmjfw8-arch/Ski-Weather/actions/workflows/<file>/dispatches`,
+body `{"ref":"main"}`) with a fine-grained token limited to this repository
+(Actions: read and write). Forecast: minute 23 of every hour. Lifts: minutes 5
+and 35, 07:00-16:59 America/Edmonton. The token expires after a year; renew it
+in GitHub settings and paste the new one into both cron-job.org jobs.
 - `docs/DESIGN.md`: the method and roadmap.
 
 ## Run locally

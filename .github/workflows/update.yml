@@ -1,8 +1,8 @@
 name: Update forecast
 
+# Scheduled externally: cron-job.org calls the workflow_dispatch API hourly
+# (GitHub's own schedule never fired for this repository).
 on:
-  schedule:
-    - cron: '23 */3 * * *'   # every 3 hours
   workflow_dispatch:
   push:
     branches: [main, 'claude/**']
