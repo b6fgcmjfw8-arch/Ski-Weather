@@ -423,7 +423,7 @@ function dateSpan(a, b) {
   return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
 }
 function renderSummary() {
-  const fields = ["#ai-conditions", "#ai-ahead", "#ai-best", "#ai-foot"];
+  const fields = ["#ai-conditions", "#ai-ahead", "#ai-best"];
   if (!SUM) {
     $("#ai-headline").textContent = "Summary not available yet.";
     for (const id of fields) $(id).innerHTML = "";
@@ -455,7 +455,6 @@ function renderSummary() {
     return `<div class="ev"><div class="d">${ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
       <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
-  $("#ai-foot").textContent = `Written by Claude from this site's forecast and measurements, Sunshine's report and events calendar · ${stampFor(SUM.generated_local)}`;
 }
 
 // ---------------------------------------------------------------- tabs
