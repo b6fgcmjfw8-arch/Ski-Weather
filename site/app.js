@@ -255,7 +255,7 @@ function renderPlume(n) {
   $("#plume-legend").innerHTML = `<span><i style="background:var(--snow)"></i>Best estimate</span><span><i class="box" style="background:var(--band)"></i>Likely range</span><span><i style="background:var(--muted-line)"></i>Each model</span>`;
 }
 
-function renderTemp() {
+function renderTemp(el) {
   // Village temperature, next 7 days, hourly
   const T = F.times, H = F.hourly[ELEV];
   const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
@@ -265,7 +265,7 @@ function renderTemp() {
   const wind = (H.wind_est || H.wind).slice(i0, i1);
   const series = [{ values: vals, color: "var(--temp)", name: "Temperature" }];
   if (feels.length) series.push({ values: feels, color: "var(--feels)", name: "Feels like" });
-  lines($("#chart-temp"), {
+  lines(el, {
     t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
     series, refs: [{ y: 0, label: "0°C" }], height: 200,
     yFmt: (v) => `${v < 0 ? "−" : ""}${Math.abs(v)}°`,
@@ -276,7 +276,7 @@ function renderTemp() {
   const leg = document.createElement("div");
   leg.className = "legend";
   leg.innerHTML = series.map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
-  $("#chart-temp").appendChild(leg);
+  el.appendChild(leg);
 }
 
 function hourlyAxis() {
@@ -295,23 +295,49 @@ function renderFzl() {
   });
 }
 
-function renderWind() {
+function renderWind(el) {
+  // Summit wind, next 7 days (same window as the temperature chart)
   const T = F.times, S = F.hourly.summit;
-  const hasRidge = S.w700 && S.w700.some((v) => v != null);
-  const gustS = { values: S.gust, color: "var(--gust)", name: "Gusts", area: true };
-  const ridgeS = { values: S.w700, color: "var(--ridge)", name: "Ridge wind", width: 1.5 };
+  const i0 = F.now_index, i1 = Math.min(T.length, i0 + 7 * 24 + 1);
+  const ts = T.slice(i0, i1), gust = S.gust.slice(i0, i1), w700 = (S.w700 || []).slice(i0, i1);
+  const hasRidge = w700.some((v) => v != null);
+  const gustS = { values: gust, color: "var(--gust)", name: "Gusts", area: true };
+  const ridgeS = { values: w700, color: "var(--ridge)", name: "Ridge wind", width: 1.5 };
   // Ridge wind is context: drawn first (underneath), gusts on top
   const series = hasRidge ? [ridgeS, gustS] : [gustS];
-  lines($("#chart-wind"), {
-    ...hourlyAxis(), height: 190, yMin: 0, yMax: 90,
+  lines(el, {
+    t: ts.map(tms), tz: true, hourOf: (i) => hourOf(ts[i]), dayLabel: (i) => dayShort(ts[i]),
+    height: 200, yMin: 0, yMax: 90,
     series, refs: [{ y: 80, label: "lift holds", include: false }],
-    tooltip: (i) => `<b>${dayShort(T[i])} ${fmtHour(hourOf(T[i]))}</b><br>Gusts <b>${r0(S.gust[i])} km/h</b>${hasRidge ? `<br>Ridge wind ${r0(S.w700[i])} km/h` : ""}`,
+    tooltip: (i) => `<b>${dayShort(ts[i])} ${fmtHour(hourOf(ts[i]))}</b><br>Gusts <b>${r0(gust[i])} km/h</b>${hasRidge ? `<br>Ridge wind ${r0(w700[i])} km/h` : ""}`,
   });
   const leg = document.createElement("div");
   leg.className = "legend";
-  leg.innerHTML = [gustS, ...(hasRidge ? [ridgeS] : [])].map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("");
-  $("#chart-wind").appendChild(leg);
+  leg.innerHTML = [gustS, ...(hasRidge ? [ridgeS] : [])].map((x) => `<span><i style="background:${x.color}"></i>${x.name}</span>`).join("");
+  el.appendChild(leg);
 }
+
+// One card, two charts: temperature at the Village or wind at the summit
+const TW = {
+  temp: ["i-therm", "Temperature", renderTemp],
+  wind: ["i-wind", "Summit wind", renderWind],
+};
+let twMode = (() => { try { return localStorage.getItem("tw") === "wind" ? "wind" : "temp"; } catch { return "temp"; } })();
+function renderTW() {
+  const [icon, title, draw] = TW[twMode];
+  $("#tw-title").innerHTML = `<svg class="hi" aria-hidden="true"><use href="#${icon}"/></svg>${title}`;
+  for (const b of document.querySelectorAll("#tw-card [data-tw]")) b.setAttribute("aria-selected", String(b.dataset.tw === twMode));
+  const el = $("#chart-tw");
+  el.innerHTML = "";
+  draw(el);
+}
+document.querySelector("#tw-card .tog").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tw]");
+  if (!b || b.dataset.tw === twMode) return;
+  twMode = b.dataset.tw;
+  try { localStorage.setItem("tw", twMode); } catch {}
+  renderTW();
+});
 
 // ---------------------------------------------------------------- what's open
 const LEVEL = { "Easiest": ["green", "Easiest"], "More Difficult": ["blue", "More difficult"], "Most Difficult": ["black", "Most difficult"], "Experts Only": ["dbl", "Experts only"] };
@@ -440,7 +466,7 @@ function renderAll() {
   hideTip();
   // Each card renders on its own: one failure must not blank the rest of the page.
   const steps = [renderHeader, renderRecent, renderDays, renderSnowTotals,
-    () => renderPlume(renderTiming()), renderTemp, renderFzl, renderWind];
+    () => renderPlume(renderTiming()), renderTW, renderFzl];
   for (const fn of steps) {
     try { fn(); } catch (e) { console.error(`${fn.name || "render"} failed`, e); }
   }

@@ -107,9 +107,15 @@
       <div class="legend" id="plume-legend"></div>
     </section>
 
-    <section class="card">
-      <h2><svg class="hi" aria-hidden="true"><use href="#i-therm"/></svg>Temperature at the Village</h2>
-      <div class="chart" id="chart-temp"></div>
+    <section class="card" id="tw-card">
+      <div class="card-head">
+        <h2 id="tw-title"><svg class="hi" aria-hidden="true"><use href="#i-therm"/></svg>Temperature</h2>
+        <div class="tog" role="tablist" aria-label="Chart">
+          <button type="button" role="tab" data-tw="temp" aria-selected="true">Temp</button>
+          <button type="button" role="tab" data-tw="wind" aria-selected="false">Wind</button>
+        </div>
+      </div>
+      <div class="chart" id="chart-tw"></div>
     </section>
 
     <section class="card">
@@ -117,10 +123,6 @@
       <div class="chart" id="chart-fzl"></div>
     </section>
 
-    <section class="card">
-      <h2><svg class="hi" aria-hidden="true"><use href="#i-wind"/></svg>Wind at the summit</h2>
-      <div class="chart" id="chart-wind"></div>
-    </section>
   </div>
 </main>
 
