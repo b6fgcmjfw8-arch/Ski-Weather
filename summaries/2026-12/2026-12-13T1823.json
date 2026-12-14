@@ -1,0 +1,74 @@
+{
+ "headline": "60 cm this week; next storm likely Friday to Sunday",
+ "conditions": "The resort reports 60 cm up top over the past week, so Monday should ski soft and deep off-piste. Expect cloud and some flat light, feels around \u221214\u00b0C, and summit gusts near 60 km/h. Tuesday brings light snow (about 2 cm). Midweek stays quiet before a bigger system arrives Friday.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-15",
+   "end_date": "2026-12-15",
+   "kind": "snow",
+   "title": "Light snow",
+   "detail": "About 2 cm, up to 7 cm; low confidence"
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "Around 20 cm, up to 35 cm; medium confidence"
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221222\u00b0C, wind chill \u221231 up top"
+  }
+ ],
+ "best_day": "Sunday Dec 20: fresh storm snow, lighter wind; low confidence",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs Dec 19\u201320"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume earns lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-14T00:23:36Z",
+ "generated_local": "2026-12-13T18:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9520,
+  "output": 1350
+ }
+}
