@@ -1,0 +1,81 @@
+{
+ "headline": "Soft snow now; Friday\u2013Sunday storm could add about 20 cm",
+ "conditions": "Light flurries today on a deep, soft base: 3 cm overnight and 61 cm in the past week up top. Expect flat light and gusty ridgetop wind. Wednesday clears to partly sunny and colder, feeling around \u221214\u00b0C. Thursday turns cloudy before a storm arrives Friday.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-16",
+   "end_date": "2026-12-16",
+   "kind": "clear",
+   "title": "Partly sunny break",
+   "detail": "Dry, high \u22129\u00b0C, feels \u221214\u00b0C. High confidence."
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 22 cm total, up to 32 cm. Medium confidence."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221223\u00b0C, summit wind chill \u221230\u00b0C."
+  },
+  {
+   "start_date": "2026-12-28",
+   "end_date": "2026-12-29",
+   "kind": "wind",
+   "title": "Windy up top",
+   "detail": "Summit gusts 65\u201377 km/h. Low confidence."
+  }
+ ],
+ "best_day": "Tue Dec 22: post-storm powder, partly sunny, light wind; very cold",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Dec 19\u201320, all three mountains"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume earns lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-15T18:23:44Z",
+ "generated_local": "2026-12-15T12:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10161,
+  "output": 1429
+ }
+}
