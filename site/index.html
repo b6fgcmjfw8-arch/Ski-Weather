@@ -158,6 +158,13 @@
 </main>
 <main id="tab-radar" role="tabpanel" aria-labelledby="tab-btn-radar" hidden>
   <section class="card map-card">
+    <div class="map-modes">
+      <div class="tog" role="tablist" aria-label="Map">
+        <button type="button" role="tab" data-mm="radar" aria-selected="true">Radar</button>
+        <button type="button" role="tab" data-mm="snow48" aria-selected="false">Snow 2 days</button>
+        <button type="button" role="tab" data-mm="snow7" aria-selected="false">Snow 7 days</button>
+      </div>
+    </div>
     <div class="map-wrap">
       <div class="map-box" id="map-box"></div>
       <div class="map-loading" id="map-loading" role="status"><span class="spin" aria-hidden="true"></span><span id="map-loading-text">Loading map…</span></div>
@@ -182,6 +189,10 @@
       <span class="chip"><i style="background:#00a000"></i>Rain</span>
       <span class="chip"><i style="background:#e00000"></i>Freezing rain</span>
       <span class="hint">darker = more (3-hour total)</span>
+    </div>
+    <div class="map-legend" id="map-legend-snow" hidden>
+      <span class="steps" id="snow-steps"></span>
+      <span class="hint">cm of snow (10:1 from the model's water amount)</span>
     </div>
   </section>
 </main>

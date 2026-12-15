@@ -582,3 +582,11 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .sd-row b { font-weight: 550; }
 .sd-h { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 2px; }
 .sd-h small { font-size: 11.5px; opacity: 0.85; margin-left: 4px; }
+
+/* ---------------------------------------------------------------- map modes / snow totals */
+.map-modes { display: flex; justify-content: center; margin: 0 0 10px; }
+.map-legend .steps { display: flex; width: 100%; }
+.map-legend .steps span { flex: 1; display: flex; flex-direction: column; align-items: flex-start; font-size: 11px; font-variant-numeric: tabular-nums; }
+.map-legend .steps i { display: block; width: 100%; height: 9px; }
+.map-legend .steps span:first-child i { border-radius: 4px 0 0 4px; }
+.map-legend .steps span:last-child i { border-radius: 0 4px 4px 0; }
