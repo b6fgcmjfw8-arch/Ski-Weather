@@ -1,0 +1,67 @@
+{
+ "headline": "Storm Friday to Sunday, about 22 cm likely; cold snap follows",
+ "conditions": "The upper mountain picked up 61 cm over the past week, including 3 cm in the last day, so soft snow remains on lightly tracked terrain. Wednesday looks partly sunny with a high near \u22129\u00b0C, feeling around \u221214\u00b0C, and a breezy summit. Thursday turns cloudy with flat light. Snow returns Friday through Sunday, then much colder air arrives.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 22 cm, up to 36 cm; windy Friday."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows to \u221225\u00b0C, wind chill near \u221232\u00b0C up top."
+  }
+ ],
+ "best_day": "Sunday: fresh storm snow and light wind, but flat light",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs Dec 19-20"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-16T06:23:39Z",
+ "generated_local": "2026-12-16T00:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10197,
+  "output": 1290
+ }
+}
