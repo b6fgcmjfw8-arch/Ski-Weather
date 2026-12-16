@@ -168,10 +168,15 @@ function renderDays() {
   }).join("");
 
   // Headlines: best bet in the next 7 days, and any storm potential
-  const w = { High: 1, Medium: 0.93, Low: 0.85 };
+  // Best bet: the day most likely to be great (share of forecast versions scoring 78+),
+  // which already allows for uncertainty. If no day has a real chance of great, the
+  // highest score. (Snow-amount confidence isn't used: it says how sure the snow total
+  // is, not how sure the day is to be good.)
   const late = hourOf(F.generated_local) >= 15;
-  const best = days.filter((d) => d.lead <= 7 && !(late && d.lead === 0)).reduce((a, d) => {
-    const v = d.rating.score * (d.confidence ? w[d.confidence.level] : 0.85);
+  const cand = days.filter((d) => d.lead <= 7 && !(late && d.lead === 0));
+  const anyGreat = cand.some((d) => (d.rating.p_great || 0) >= 0.15);
+  const best = cand.reduce((a, d) => {
+    const v = anyGreat ? (d.rating.p_great || 0) + d.rating.score / 1e4 : d.rating.score;
     return !a || v > a.v ? { d, v } : a;
   }, null);
   let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet · next 7 days</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
