@@ -1,0 +1,81 @@
+{
+ "headline": "Weekend storm likely brings about 20 cm; Sunday looks best",
+ "conditions": "About 61 cm fell up top over the past week, plus 3 cm overnight, so expect soft, settled snow and good groomers. Wednesday is dry and partly sunny, high near \u22129\u00b0C (feels \u221214\u00b0C). Thursday turns cloudier. Snow arrives Friday into Saturday with flat light, then much colder air settles in early next week.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-16",
+   "end_date": "2026-12-16",
+   "kind": "clear",
+   "title": "Sunny break",
+   "detail": "Partly cloudy, dry, high \u22129\u00b0C; high confidence."
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-18",
+   "kind": "wind",
+   "title": "Windy up top",
+   "detail": "Summit winds near 69 km/h; medium confidence."
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 20 cm, up to 32 cm; medium confidence."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221223\u00b0C, wind chill \u221232 up top."
+  }
+ ],
+ "best_day": "Sunday: fresh snow from the storm and light wind",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs Dec 19\u201320"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-16T00:23:37Z",
+ "generated_local": "2026-12-15T18:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10188,
+  "output": 1576
+ }
+}
