@@ -1,0 +1,74 @@
+{
+ "headline": "Storm likely Thursday night to Sunday, around 25 cm expected",
+ "conditions": "Snow has been steady, with 44 cm over the past week and 2 cm overnight, so expect soft, settled snow on a 98 cm upper base. Today is partly cloudy, high \u22129\u00b0C, feeling around \u221214\u00b0C. Thursday stays dry and greyer, then snow arrives Thursday night and continues into the weekend.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 25 cm total, up to 40 cm possible"
+  },
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-18",
+   "kind": "wind",
+   "title": "Windy Friday",
+   "detail": "Summit winds near 64 km/h, flat light"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-24",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221224\u00b0C, summit wind chill \u221232; medium confidence"
+  }
+ ],
+ "best_day": "Saturday: fresh snow from the storm, lighter winds, some flat light",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs Dec 19\u201320"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-16T18:24:00Z",
+ "generated_local": "2026-12-16T12:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10149,
+  "output": 1504
+ }
+}
