@@ -1,0 +1,81 @@
+{
+ "headline": "Snow arrives tonight; Saturday looks best with fresh snow and calm winds",
+ "conditions": "Today stays dry and cloudy with flat light, a high near \u221210\u00b0C and summit wind around 52 km/h. Snow is a few days old after 44 cm last week, with only 2 cm reported Wednesday. About 10 cm lands by Friday with strong ridgetop wind. Flurries continue through the weekend before a deep cold snap.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 23 cm total; windy Friday, calmer weekend."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "More snow",
+   "detail": "Around 6 cm, overcast and flat; medium confidence."
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-24",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows to \u221226\u00b0C, wind chill \u221234 up top."
+  },
+  {
+   "start_date": "2026-12-26",
+   "end_date": "2026-12-29",
+   "kind": "snow",
+   "title": "Unsettled, light snow",
+   "detail": "Few cm daily, cloudy; low confidence."
+  }
+ ],
+ "best_day": "Saturday: fresh snow, light wind, milder; low confidence",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Saturday and Sunday"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-17T06:23:38Z",
+ "generated_local": "2026-12-17T00:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10183,
+  "output": 1540
+ }
+}
