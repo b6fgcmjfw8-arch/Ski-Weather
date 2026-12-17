@@ -509,19 +509,37 @@ function renderNow() {
   const L = CAMOBS && CAMOBS.latest;
   const items = [];
   const fresh = (x, maxMin) => x && ageMin(x.at_utc) <= maxMin;
-  if (fresh(L && L.board, 180)) {
+  if (fresh(L && L.board, 200)) {
     const b = L.board;
-    items.push(`<div class="now-item"><small>Storm Board · since 3 pm</small><b>${b.readable ? `~${Math.round(b.cm)} cm` : "Can't read"}</b><span>${b.confidence !== "high" && b.readable ? `${b.confidence} confidence · ` : ""}${stampFor(b.at)}</span></div>`);
+    const since = +b.at.slice(11, 13) >= 15 ? "since 3 pm" : "since 3 pm yesterday";
+    const OBS = { frost: "frost on the lens", snow_on_lens: "snow on the lens", glare: "glare", dark: "too dark" };
+    const val = b.readable && b.cm != null ? `~${Math.round(b.cm)} cm` : "Can't read";
+    const sub = [b.readable && b.cm != null && (b.sticks_agree === false || b.confidence === "low") ? "uncertain" : "",
+      !b.readable && OBS[b.obstruction] ? OBS[b.obstruction] : "", stampFor(b.at)].filter(Boolean).join(" · ");
+    items.push(`<div class="now-item"><small>Storm Board · ${since}</small><b>${val}</b><span>${esc(sub)}</span></div>`);
   }
-  if (fresh(L && L.sky, 120)) {
+  if (fresh(L && L.sky, 90)) {
     const v = L.sky.village || {}, a = L.sky.assiniboine || {};
     const parts = [v.shown ? SKY_TXT[v.sky] || "" : "", v.shown && SNOWING_TXT[v.snowing] ? SNOWING_TXT[v.snowing] : "", a.shown ? PEAKS_TXT[a.distant_peaks] || "" : ""].filter(Boolean);
-    if (parts.length) items.push(`<div class="now-item"><small>Sky at the Village</small><b>${esc(parts[0])}</b><span>${parts.slice(1).map(esc).join(" · ")}${parts.length > 1 ? " · " : ""}${stampFor(L.sky.at)}</span></div>`);
+    if (parts.length && v.sky !== "dark") items.push(`<div class="now-item"><small>Sky at the Village</small><b>${esc(parts[0])}</b><span>${parts.slice(1).map(esc).join(" · ")}${parts.length > 1 ? " · " : ""}${stampFor(L.sky.at)}</span></div>`);
   }
-  if (fresh(L && L.lines, 60)) {
-    const rows = (L.lines.lifts || []).filter((x) => x.visible && x.operating).map((x) =>
-      `<span class="ln lv${LEVEL_N[x.level] ?? 0}"><b>${LIFT_NAME[x.lift] || esc(x.lift)}</b> ${LEVEL_TXT[x.level] || ""}${x.people_in_line ? ` · ~${x.people_in_line}` : ""}</span>`).join("");
+  if (fresh(L && L.lines, 45)) {
+    const lifts = L.lines.lifts || {};
+    const rows = ["goats_eye", "strawberry", "standish"].filter((k) => lifts[k]).map((k) => {
+      const x = lifts[k];
+      if (!x.running) return `<span class="ln off"><b>${LIFT_NAME[k]}</b> Not running</span>`;
+      if (!x.visible || x.level === "unknown") return `<span class="ln off"><b>${LIFT_NAME[k]}</b> Can't see</span>`;
+      return `<span class="ln lv${LEVEL_N[x.level] ?? 0}"><b>${LIFT_NAME[k]}</b> ${LEVEL_TXT[x.level] || ""}</span>`;
+    }).join("");
     if (rows) items.push(`<div class="now-item wide"><small>Lift lines · ${stampFor(L.lines.at)}</small><div class="lns">${rows}</div></div>`);
+  }
+  // Readings stopped: say so instead of quietly showing nothing
+  const S = (CAMOBS && CAMOBS.status) || {};
+  const okT = Math.max(...["last_ok_hourly", "last_ok_lines"].map((k) => (S[k] ? Date.parse(S[k]) : 0)));
+  const errs = ["last_error_hourly", "last_error_lines"].map((k) => S[k]).filter((e) => e && Date.parse(e.at_utc) > okT);
+  if (!items.length && errs.length && okT) {
+    const d = new Date(okT);
+    items.push(`<div class="now-item wide"><small>Webcam readings</small><b>Paused</b><span>No readings since ${dayShort(d.toISOString())} ${fmtHour(d.getHours())}</span></div>`);
   }
   $("#now-card").hidden = !items.length;
   $("#now-grid").innerHTML = items.join("");
@@ -535,12 +553,14 @@ function renderCrowds() {
     $("#crowds").innerHTML = `<p class="note">Collecting lift-line readings: ${C.n_days} full day${C.n_days === 1 ? "" : "s"} so far. Busiest and quietest days and times appear after about a week.</p>`;
     return;
   }
-  // Bars from ordered [label, value] pairs (plain objects would re-sort numeric keys)
-  const bars = (pairs) => {
+  // Bars from ordered [label, value] pairs; values printed (hover titles don't work on phones)
+  const bars = (pairs, fmt = (v) => v) => {
     const max = Math.max(1, ...pairs.map(([, v]) => v));
-    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><i style="height:${Math.max(4, (100 * v) / max)}%" title="${k}: ~${v} people in line"></i><span>${k}</span></div>`).join("")}</div>`;
+    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><em>${fmt(v)}</em><i style="height:${Math.max(4, (100 * v) / max)}%"></i><span>${k}</span></div>`).join("")}</div>`;
   };
-  let h = `<div class="c-h">People in line by day of week</div>${bars(Object.entries(C.by_weekday || {}))}`;
+  let h = "";
+  const wk = Object.entries(C.by_weekday || {});
+  if (wk.length) h += `<div class="c-h">Busyness by day of week <small>100 = a normal day · holidays left out</small></div>${bars(wk)}`;
   for (const [lift, slots] of Object.entries(C.by_time || {})) {
     const byHour = new Map();
     for (const [slot, v] of Object.entries(slots).sort()) {
@@ -550,9 +570,9 @@ function renderCrowds() {
     const pairs = [...byHour.entries()].sort((a, b) => a[0] - b[0])
       .map(([hr, vs]) => [hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`, Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)]);
     const top = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
-    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day${top ? ` <small>busiest around ${fmtHour(+top[0].slice(0, 2))}</small>` : ""}</div>${bars(pairs)}`;
+    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day <small>people in line${top ? ` · busiest around ${fmtHour(+top[0].slice(0, 2))}` : ""}</small></div>${bars(pairs)}`;
   }
-  const d = (x) => `${x.dow} ${dateShort(x.date)}`;
+  const d = (x) => `${x.dow} ${dateShort(x.date)}${x.type === "holiday" ? " (holiday)" : ""}`;
   if ((C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, 3).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, 3).map(d).join(", ")}</p>`;
   $("#crowds").innerHTML = h;
 }

@@ -53,10 +53,12 @@ SCHEMA_HOURLY = {
     "properties": {
         "storm_board": {
             "type": "object", "additionalProperties": False,
-            "required": ["readable", "cm", "confidence", "note"],
+            "required": ["readable", "cm", "inches", "obstruction", "confidence", "note"],
             "properties": {
-                "readable": {"type": "boolean", "description": "Can the snow level on the cm stick be read?"},
-                "cm": {"type": "number", "description": "New snow on the board in cm, read from the LEFT (cm) stick where the snow surface meets it. 0 if the board is bare or unreadable."},
+                "readable": {"type": "boolean", "description": "Can the snow level on the sticks be read?"},
+                "cm": {"type": "number", "description": "New snow on the board in cm, read from the LEFT (cm) stick where the snow surface meets it. 0 if the board is bare."},
+                "inches": {"type": "number", "description": "The same snow level read independently from the RIGHT (inch) stick."},
+                "obstruction": {"type": "string", "enum": ["none", "frost", "snow_on_lens", "glare", "dark", "other"]},
                 "confidence": CONF,
                 "note": {"type": "string", "description": "Max 10 words."},
             },
@@ -86,22 +88,22 @@ SCHEMA_HOURLY = {
 }
 
 LIFT_IDS = ["goats_eye", "strawberry", "standish"]
-SCHEMA_LINES = {
-    "type": "object", "additionalProperties": False, "required": ["lifts"],
-    "properties": {"lifts": {"type": "array", "items": {
-        "type": "object", "additionalProperties": False,
-        "required": ["lift", "visible", "operating", "people_in_line", "level", "confidence"],
-        "properties": {
-            "lift": {"type": "string", "enum": LIFT_IDS},
-            "visible": {"type": "boolean", "description": "Is this lift's load area visible and readable?"},
-            "operating": {"type": "boolean", "description": "Are chairs running / people loading?"},
-            "people_in_line": {"type": "integer", "description": "Estimated number of people waiting in the line (not on chairs). 0 if none or not visible."},
-            "level": {"type": "string", "enum": ["none", "short", "moderate", "long", "very_long", "unknown"],
-                      "description": "short = walk on or a few rows; moderate = maze partly full; long = maze full; very_long = spilling out."},
-            "confidence": CONF,
-        },
-    }}},
+# Lift-status names (from Sunshine's lifts page) and the camera each lift is seen on
+LIFT_STATUS_NAME = {"goats_eye": "Goat's Eye Express", "strawberry": "Strawberry Express", "standish": "Standish Express"}
+LIFT_CAM = {"goats_eye": "goats_eye", "strawberry": "strawberry_standish", "standish": "strawberry_standish"}
+_LINE = {
+    "type": "object", "additionalProperties": False,
+    "required": ["visible", "people_in_line", "level", "confidence"],
+    "properties": {
+        "visible": {"type": "boolean", "description": "Is this lift's load area and maze visible and readable? False if its image wasn't provided."},
+        "people_in_line": {"type": "integer", "description": "Rough number of people waiting in the line (not on chairs). 0 if none."},
+        "level": {"type": "string", "enum": ["none", "short", "moderate", "long", "very_long", "unknown"],
+                  "description": "none = no one waiting; short = walk on or a few rows; moderate = maze partly full; long = maze full; very_long = spilling out of the maze."},
+        "confidence": CONF,
+    },
 }
+SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS,
+                "properties": {k: _LINE for k in LIFT_IDS}}
 
 
 def _get(url):
@@ -151,26 +153,86 @@ def daylight(now_utc):
     return physics.solar_elevation(now_utc, *VILLAGE_LATLON) > 2
 
 
-def read(mode, now_utc):
+def in_season(now_l):
+    """Sunshine's season runs roughly November to late May."""
+    return now_l.month in (11, 12, 1, 2, 3, 4, 5)
+
+
+NIGHT_BOARD_HOURS = (18, 21, 0, 3, 5, 6, 7)   # after dark: every 3 h, then hourly before the morning report
+
+
+def _minutes(hhmm):
+    """'9:30am' -> 570"""
+    t = hhmm.strip().lower()
+    pm = t.endswith("pm")
+    h, m = (t[:-2].split(":") + ["0"])[:2]
+    h = int(h) % 12 + (12 if pm else 0)
+    return h * 60 + int(m)
+
+
+def lift_running(site, now_l):
+    """{lift: True/False} from the lifts page: open, and inside its posted hours (5 min in)."""
+    try:
+        with open(os.path.join(site, "data", "lifts.json")) as f:
+            L = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    out, t = {}, now_l.hour * 60 + now_l.minute
+    for key, name in LIFT_STATUS_NAME.items():
+        x = next((l for l in L.get("lifts", []) if l.get("name", "").startswith(name)), None)
+        if not x:
+            continue
+        ok = (x.get("status") or "").lower() == "open"
+        try:
+            a, b = (_minutes(p) for p in (x.get("hours") or "").split("-"))
+            ok = ok and a + 5 <= t <= b - 5
+        except (ValueError, IndexError):
+            pass
+        out[key] = ok
+    return out
+
+
+def read(mode, now_utc, site="site"):
     now_l = now_utc.astimezone(TZ)
+    if not in_season(now_l):
+        return None
+    base = {"at": now_l.strftime("%Y-%m-%dT%H:%M"), "at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": mode}
     if mode == "hourly":
-        cams = CAMS_HOURLY + (CAMS_SKY if daylight(now_utc) else [])
-        blocks, shown = _image_blocks(cams)
+        day = daylight(now_utc)
+        if not day and now_l.hour not in NIGHT_BOARD_HOURS:
+            return None
+        blocks, shown = _image_blocks(CAMS_HOURLY + (CAMS_SKY if day else []))
         if "storm_board" not in shown:
             return None
         out, usage = _ask(blocks, SCHEMA_HOURLY,
-                          f"Local time {now_l:%a %H:%M}. Read each image. For images not provided, set shown=false "
-                          "and use unknown.")
-    else:
-        if not (8 * 60 + 30 <= now_l.hour * 60 + now_l.minute <= 16 * 60 + 15):
-            return None   # lifts closed: no lines to read
-        blocks, shown = _image_blocks(CAMS_LINES)
-        if not shown:
-            return None
-        out, usage = _ask(blocks, SCHEMA_LINES,
-                          f"Local time {now_l:%a %H:%M}. Report every lift in {LIFT_IDS}: Goat's Eye from image "
-                          "goats_eye; Strawberry and Standish from image strawberry_standish.")
-    return {"at": now_l.strftime("%Y-%m-%dT%H:%M"), "at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": mode, "images": shown, **out, "usage": usage}
+                          f"Local time {now_l:%a %H:%M}. Read each image provided. Read both sticks of the Storm "
+                          "Board independently. For images not provided, set shown=false and use unknown.")
+        b = out.get("storm_board", {})
+        if not b.get("readable"):
+            b["cm"] = None
+        elif b.get("cm") is not None and b.get("inches") is not None:
+            # cross-check: the two sticks should agree (1 in = 2.54 cm), within 3 cm
+            b["sticks_agree"] = abs(b["cm"] - 2.54 * b["inches"]) <= 3
+        for k in ("village", "assiniboine"):
+            if k in out:
+                out[k]["shown"] = k in shown          # set from what was sent, not by the model
+        return {**base, "images": shown, **out, "usage": usage}
+    running = lift_running(site, now_l)
+    want = [k for k in LIFT_IDS if running.get(k)]
+    if not want:
+        return {**base, "images": [], "lifts": {k: {"running": False} for k in LIFT_IDS}, "usage": {"usd": 0}} if running else None
+    cams = [c for c in CAMS_LINES if any(LIFT_CAM[k] == c[1] for k in want)]
+    blocks, shown = _image_blocks(cams)
+    if not shown:
+        return None
+    out, usage = _ask(blocks, SCHEMA_LINES,
+                      f"Local time {now_l:%a %H:%M}. Report each lift: Goat's Eye from image goats_eye; Strawberry "
+                      "and Standish from image strawberry_standish. A lift whose image wasn't provided: visible=false.")
+    lifts = {}
+    for k in LIFT_IDS:
+        x = out.get(k, {}) if LIFT_CAM[k] in shown else {}
+        lifts[k] = {"running": bool(running.get(k)), **({k2: v for k2, v in x.items()} if running.get(k) else {})}
+    return {**base, "images": shown, "lifts": lifts, "usage": usage}
 
 
 # ------------------------------------------------------------------ storage & summary
@@ -191,7 +253,7 @@ def _save(path, data, compact=False):
 
 def all_readings(hist):
     out = []
-    for f in sorted(glob.glob(os.path.join(hist, "obs", "cams", "*.json"))):
+    for f in sorted(glob.glob(os.path.join(hist, "obs", "cams", "2*.json"))):
         out.extend(_load(f, []))
     return out
 
@@ -231,7 +293,15 @@ def day_type(d):
     return "weekend" if x.weekday() >= 5 else "weekday"
 
 
-def summarise(readings, now_utc):
+def _lifts_of(r):
+    """A lines reading's lifts as {lift: {...}} (older readings stored a list)."""
+    L = r.get("lifts") or {}
+    if isinstance(L, list):
+        return {x.get("lift"): {"running": x.get("operating", True), **x} for x in L if x.get("lift")}
+    return L
+
+
+def summarise(readings, now_utc, status=None):
     latest = {}
     for r in readings:
         if r.get("mode") == "hourly":
@@ -239,36 +309,58 @@ def summarise(readings, now_utc):
             if (r.get("village") or {}).get("shown") or (r.get("assiniboine") or {}).get("shown"):
                 latest["sky"] = {"at": r["at"], "at_utc": r.get("at_utc"), "village": r.get("village"), "assiniboine": r.get("assiniboine")}
         elif r.get("mode") == "lines":
-            latest["lines"] = {"at": r["at"], "at_utc": r.get("at_utc"), "lifts": r.get("lifts", [])}
+            latest["lines"] = {"at": r["at"], "at_utc": r.get("at_utc"), "lifts": _lifts_of(r)}
 
-    # Crowds: people in line per lift, by weekday and half hour; day-level busyness
-    per_day, by_dow, by_slot = {}, {}, {}
+    # Crowds. Each lift is measured against its own normal (its median people-in-line), so a
+    # small, distant lift and a busy one count alike and a missing camera doesn't skew a day.
+    obs = []   # (date, slot, lift, people)
     for r in readings:
         if r.get("mode") != "lines":
             continue
         t = dt.datetime.fromisoformat(r["at"])
         slot = f"{t.hour:02d}:{'00' if t.minute < 30 else '30'}"
-        for x in r.get("lifts", []):
-            if not (x.get("visible") and x.get("operating")) or x.get("confidence") == "low":
-                continue
-            p = x.get("people_in_line", 0)
-            per_day.setdefault(r["at"][:10], []).append(p)
-            by_slot.setdefault(x["lift"], {}).setdefault(slot, []).append(p)
-            by_dow.setdefault(DOW[t.weekday()], []).append(p)
-    days = sorted(({"date": d, "dow": DOW[dt.date.fromisoformat(d).weekday()], "mean_people": round(st.mean(v), 1), "n": len(v)}
-                   for d, v in per_day.items() if len(v) >= 6), key=lambda x: x["mean_people"])
+        for lift, x in _lifts_of(r).items():
+            if x.get("running") and x.get("visible") and x.get("level") != "unknown":
+                obs.append((r["at"][:10], slot, lift, x.get("people_in_line", 0)))
+    norm = {}
+    for lift in {o[2] for o in obs}:
+        norm[lift] = max(3.0, st.median(o[3] for o in obs if o[2] == lift))
+    # a full day: readings across the core of the day (10:00-14:30), at least 8 of them
+    slots_by_day = {}
+    for d, slot, _, _ in obs:
+        slots_by_day.setdefault(d, set()).add(slot)
+    full = {d for d, ss in slots_by_day.items()
+            if len(ss) >= 8 and min(ss) <= "10:30" and max(ss) >= "14:00"}
+    per_day = {}
+    for d, slot, lift, p in obs:
+        if d in full:
+            per_day.setdefault(d, []).append(p / norm[lift])
+    days = sorted(({"date": d, "dow": DOW[dt.date.fromisoformat(d).weekday()], "type": day_type(d),
+                    "busy": round(100 * st.mean(v))} for d, v in per_day.items()), key=lambda x: x["busy"])
+    by_dow = {}
+    for x in days:
+        if x["type"] != "holiday":                         # holidays would skew the weekday pattern
+            by_dow.setdefault(x["dow"], []).append(x["busy"])
+    by_slot = {}
+    for d, slot, lift, p in obs:
+        by_slot.setdefault(lift, {}).setdefault(slot, []).append(p)
     crowds = {
         "n_days": len(days),
         "quietest_days": days[:5], "busiest_days": days[::-1][:5],
-        "by_weekday": {d: round(st.mean(by_dow[d]), 1) for d in DOW if d in by_dow},
-        "by_time": {lift: {s: round(st.mean(v), 1) for s, v in sorted(slots.items())} for lift, slots in by_slot.items()},
+        "by_weekday": {d: round(st.mean(by_dow[d])) for d in DOW if d in by_dow},
+        "by_weekday_n": {d: len(by_dow[d]) for d in DOW if d in by_dow},
+        # times of day with at least 3 readings (one-off readings make noisy bars)
+        "by_time": {lift: t for lift, t in ((lift, {s: round(st.mean(v), 1) for s, v in sorted(slots.items()) if len(v) >= 3})
+                                             for lift, slots in by_slot.items()) if len(t) >= 4},
     }
     week_ago = (now_utc.astimezone(TZ) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
     recent = [r for r in readings if r["at"] >= week_ago]
     usd = sum((r.get("usage") or {}).get("usd", 0) for r in recent)
     span_days = max(1.0, min(7.0, (now_utc - dt.datetime.fromisoformat(readings[0]["at"]).replace(tzinfo=TZ)).total_seconds() / 86400)) if readings else 1.0
     return {"generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "latest": latest, "crowds": crowds,
-            "cost": {"calls_7d": len(recent), "usd_7d": round(usd, 2), "usd_per_month_est": round(usd / span_days * 30, 1)}}
+            "status": status or {},
+            "cost": {"calls_7d": sum(1 for r in recent if (r.get("usage") or {}).get("usd")), "usd_7d": round(usd, 2),
+                     "usd_per_month_est": round(usd / span_days * 30, 1)}}
 
 
 def main():
@@ -278,23 +370,31 @@ def main():
     ap.add_argument("--site", default="site")
     args = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
+    spath = os.path.join(args.history, "obs", "cams", "_status.json")
+    status = _load(spath, {})
     if os.environ.get("ANTHROPIC_API_KEY"):
         try:
-            r = read(args.mode, now)
+            r = read(args.mode, now, args.site)
             if r:
                 path = os.path.join(args.history, "obs", "cams", f"{r['at'][:10]}.json")
                 day = _load(path, [])
                 day.append(r)
                 _save(path, day)
+                if r.get("images"):
+                    status[f"last_ok_{args.mode}"] = r["at_utc"]
                 print(f"cams: {args.mode} reading saved ({r['usage']})", file=sys.stderr)
+            else:
+                print(f"cams: {args.mode}: nothing to read now", file=sys.stderr)
         except Exception as e:  # noqa: BLE001  a failed reading must never break the run
+            status[f"last_error_{args.mode}"] = {"at_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "error": f"{type(e).__name__}: {str(e)[:200]}"}
             print(f"cams: reading failed ({type(e).__name__}: {e})", file=sys.stderr)
+        _save(spath, status)
     else:
         print("cams: ANTHROPIC_API_KEY not set; no new reading", file=sys.stderr)
     readings = all_readings(args.history)
     if readings:
         try:
-            _save(os.path.join(args.site, "data", "cams.json"), summarise(readings, now), compact=True)
+            _save(os.path.join(args.site, "data", "cams.json"), summarise(readings, now, status), compact=True)
         except Exception as e:  # noqa: BLE001  a summary failure must never block the deploy
             print(f"cams: summary failed ({type(e).__name__}: {e})", file=sys.stderr)
 
