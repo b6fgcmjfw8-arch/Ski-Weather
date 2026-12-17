@@ -380,5 +380,74 @@
    "usd": 0.0129,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-17T13:23",
+  "at_utc": "2026-12-17T19:23:33Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": false,
+   "cm": null,
+   "inches": 0,
+   "obstruction": "other",
+   "fresh_clearing": false,
+   "confidence": "low",
+   "note": "Webcam unavailable placeholder image shown; no board visible."
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "no",
+   "confidence": "medium"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "hidden",
+   "confidence": "medium"
+  },
+  "usage": {
+   "in": 5173,
+   "out": 153,
+   "usd": 0.0238,
+   "model": "claude-opus-5-5"
+  }
+ },
+ {
+  "at": "2026-12-17T13:23",
+  "at_utc": "2026-12-17T19:23:38Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 8,
+    "level": "short",
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 3,
+    "level": "short",
+    "confidence": "high"
+   }
+  },
+  "usage": {
+   "in": 2667,
+   "out": 114,
+   "usd": 0.0129,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
