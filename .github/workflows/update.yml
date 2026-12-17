@@ -73,6 +73,7 @@ jobs:
           fi
 
       - name: Webcam readings (Claude; Storm Board every hour, sky in daylight)
+        continue-on-error: true   # a webcam problem must never stop the site updating
         if: github.ref == 'refs/heads/main'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

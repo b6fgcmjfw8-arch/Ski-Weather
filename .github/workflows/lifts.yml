@@ -53,6 +53,7 @@ jobs:
         run: python -m pipeline.lifts --history history --site site
 
       - name: Lift lines from the webcams (Claude; 8:30 am-4:15 pm)
+        continue-on-error: true   # a webcam problem must never stop the site updating
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |

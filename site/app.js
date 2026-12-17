@@ -552,19 +552,6 @@ function renderCrowds() {
     const top = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
     h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day${top ? ` <small>busiest around ${fmtHour(+top[0].slice(0, 2))}</small>` : ""}</div>${bars(pairs)}`;
   }
-  // Weather vs crowds, each day measured against its usual crowd (weekday / weekend / holiday)
-  const W = C.weather;
-  if (W && W.n_days) {
-    const TYPE = { weekday: "weekdays", weekend: "weekends", holiday: "holidays" };
-    const types = Object.entries(W.day_types || {}).map(([t, v]) => `${TYPE[t] || t} ~${Math.round(v.mean_people)}`).join(" · ");
-    const ready = (W.factors || []).filter((f) => f.effect_pct != null);
-    h += `<div class="c-h">What changes the crowds</div><p class="c-sub">Typical line: ${types}. Each day is compared with its usual crowd for that kind of day.</p>`;
-    h += ready.length ? `<div class="wfx">${ready.map((f) => {
-      const e = f.effect_pct, w = Math.min(50, Math.abs(e)) ;
-      return `<div class="wf"><span class="wl">${esc(f.label)}</span><span class="wb"><i class="${e < 0 ? "neg" : "pos"}" style="width:${w}%;${e < 0 ? `right:50%` : `left:50%`}"></i></span><span class="wv">${e === 0 ? "no change" : `${Math.abs(e)}% ${e < 0 ? "shorter" : "longer"}`}<small>${f.n_with} days</small></span></div>`;
-    }).join("")}</div>`
-      : `<p class="c-sub">Weather effects appear once there are at least 3 days with and without each condition (cold, powder, wind, sun).</p>`;
-  }
   const d = (x) => `${x.dow} ${dateShort(x.date)}`;
   if ((C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, 3).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, 3).map(d).join(", ")}</p>`;
   $("#crowds").innerHTML = h;

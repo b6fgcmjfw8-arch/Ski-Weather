@@ -200,7 +200,7 @@ LEVEL_N = {"none": 0, "short": 1, "moderate": 2, "long": 3, "very_long": 4}
 DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
-# ------------------------------------------------------------------ crowds vs weather
+# ------------------------------------------------------------------ day types (holidays)
 
 def _easter(y):
     a, b, c = y % 19, y // 100, y % 100
@@ -231,54 +231,7 @@ def day_type(d):
     return "weekend" if x.weekday() >= 5 else "weekday"
 
 
-GOOD_SKY = {"sunny", "partly_cloudy", "overcast"}
-POOR_SKY = {"flat_light", "fog"}
-# key, label, "with" test, "without" test (days in neither group are left out)
-FACTORS = [
-    ("cold", "Cold: feels −20° or colder", lambda w: w["feels"] is not None and w["feels"] <= -20,
-     lambda w: w["feels"] is not None and w["feels"] > -15),
-    ("very_cold", "Very cold: feels −25° or colder", lambda w: w["feels"] is not None and w["feels"] <= -25,
-     lambda w: w["feels"] is not None and w["feels"] > -15),
-    ("powder", "Powder morning: 10+ cm overnight", lambda w: (w["snow24"] or 0) >= 10, lambda w: (w["snow24"] or 0) < 2),
-    ("windy", "Windy up top: 50+ km/h", lambda w: (w["wind"] or 0) >= 50, lambda w: w["wind"] is not None and w["wind"] < 35),
-    ("sunny", "Sunny (seen on the webcams)", lambda w: w["sky"] == "good", lambda w: w["sky"] == "poor"),
-    ("great", "Great or Epic score", lambda w: (w["score"] or 0) >= 78, lambda w: w["score"] is not None and w["score"] < 62),
-]
-
-
-def crowd_analysis(per_day, score_log, sky_by_day, min_n=3):
-    """How weather relates to lift lines, measured against each day's usual crowd.
-
-    Each day's average people-in-line is divided by the average for its day type
-    (weekday / weekend / holiday), so a quiet Tuesday and a quiet Saturday count alike.
-    A factor's effect = average of that ratio on days with it vs days without, as a %.
-    """
-    days = {d: st.mean(v) for d, v in per_day.items() if len(v) >= 6}
-    types = {}
-    for d, m in days.items():
-        types.setdefault(day_type(d), []).append(m)
-    base = {t: st.mean(v) for t, v in types.items()}
-    rows = []
-    for d, m in days.items():
-        e = (score_log or {}).get(d, {})
-        r = e.get("final") or e.get("day_of") or {}
-        wx = r.get("wx") or {}
-        rows.append({"date": d, "type": day_type(d), "people": round(m, 1),
-                     "index": m / base[day_type(d)] if base[day_type(d)] > 0 else None,
-                     "feels": wx.get("feels_like"), "snow24": wx.get("snow_24h"), "wind": wx.get("wind_felt"),
-                     "score": r.get("score"), "sky": sky_by_day.get(d)})
-    factors = []
-    for key, label, yes, no in FACTORS:
-        a = [x["index"] for x in rows if x["index"] is not None and yes(x)]
-        b = [x["index"] for x in rows if x["index"] is not None and no(x)]
-        eff = round((st.mean(a) / st.mean(b) - 1) * 100) if len(a) >= min_n and len(b) >= min_n and st.mean(b) > 0 else None
-        factors.append({"key": key, "label": label, "n_with": len(a), "n_without": len(b), "effect_pct": eff})
-    return {"n_days": len(rows),
-            "day_types": {t: {"mean_people": round(v, 1), "n": len(types[t])} for t, v in base.items()},
-            "factors": factors, "days": sorted(rows, key=lambda x: x["date"])[-60:]}
-
-
-def summarise(readings, now_utc, score_log=None):
+def summarise(readings, now_utc):
     latest = {}
     for r in readings:
         if r.get("mode") == "hourly":
@@ -302,17 +255,6 @@ def summarise(readings, now_utc, score_log=None):
             per_day.setdefault(r["at"][:10], []).append(p)
             by_slot.setdefault(x["lift"], {}).setdefault(slot, []).append(p)
             by_dow.setdefault(DOW[t.weekday()], []).append(p)
-    # The day's sky from the webcams: mostly good light vs mostly flat / fog (10 am-3 pm)
-    sky_votes = {}
-    for r in readings:
-        v = r.get("village") or {}
-        if r.get("mode") == "hourly" and v.get("shown") and 10 <= int(r["at"][11:13]) <= 15 and v.get("confidence") != "low":
-            sky_votes.setdefault(r["at"][:10], []).append("good" if v.get("sky") in GOOD_SKY else "poor" if v.get("sky") in POOR_SKY else None)
-    sky_by_day = {}
-    for d, vs in sky_votes.items():
-        g, p = vs.count("good"), vs.count("poor")
-        if g + p >= 3:
-            sky_by_day[d] = "good" if g >= 2 * p else "poor" if p >= 2 * g else "mixed"
     days = sorted(({"date": d, "dow": DOW[dt.date.fromisoformat(d).weekday()], "mean_people": round(st.mean(v), 1), "n": len(v)}
                    for d, v in per_day.items() if len(v) >= 6), key=lambda x: x["mean_people"])
     crowds = {
@@ -320,7 +262,6 @@ def summarise(readings, now_utc, score_log=None):
         "quietest_days": days[:5], "busiest_days": days[::-1][:5],
         "by_weekday": {d: round(st.mean(by_dow[d]), 1) for d in DOW if d in by_dow},
         "by_time": {lift: {s: round(st.mean(v), 1) for s, v in sorted(slots.items())} for lift, slots in by_slot.items()},
-        "weather": crowd_analysis(per_day, score_log, sky_by_day),
     }
     week_ago = (now_utc.astimezone(TZ) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
     recent = [r for r in readings if r["at"] >= week_ago]
@@ -352,8 +293,10 @@ def main():
         print("cams: ANTHROPIC_API_KEY not set; no new reading", file=sys.stderr)
     readings = all_readings(args.history)
     if readings:
-        score_log = _load(os.path.join(args.history, "scores", "log.json"), {})
-        _save(os.path.join(args.site, "data", "cams.json"), summarise(readings, now, score_log), compact=True)
+        try:
+            _save(os.path.join(args.site, "data", "cams.json"), summarise(readings, now), compact=True)
+        except Exception as e:  # noqa: BLE001  a summary failure must never block the deploy
+            print(f"cams: summary failed ({type(e).__name__}: {e})", file=sys.stderr)
 
 
 if __name__ == "__main__":
