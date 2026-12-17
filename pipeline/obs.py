@@ -146,6 +146,30 @@ def swe_at(sw, ts, window_h=1):
 
 # ------------------------------------------------------------------ lifts & trails
 
+WEBCAMS_URL = "https://www.skibanff.com/the-mountain/mountain-report/webcams"
+
+
+def parse_webcam_temps(page):
+    """Temperature, elevation and time shown with each webcam on Sunshine's webcam page.
+
+    The cameras share a few on-mountain sensors (the Village cams all show one reading).
+    Returns [{id, name, elev_m, time (local 'YYYY-MM-DDTHH:MM'), temp_c}].
+    """
+    out = []
+    for m in re.finditer(
+            r'cameras\.skibanff\.com/dynamic/(\d+)m[^"]*"\s+alt="([^"]*)".*?<span class="d-block h4 m-b-1">\s*(\d+)M[^<]*</span>'
+            r'\s*([\d-]+ [\d:]+)\s*</div>\s*<div class="d-flex temps">\s*<div class="lh-1 weather-data">\s*'
+            r'<span class="value">\s*(-?[\d.]+)\s*</span>\s*<sup class="t-label unit">\s*&deg;C', page, re.S):
+        cid, name, elev, when, temp = m.groups()
+        out.append({"id": cid, "name": html.unescape(name).strip(), "elev_m": int(elev),
+                    "time": when.strip().replace(" ", "T")[:16], "temp_c": float(temp)})
+    return out
+
+
+def fetch_webcam_temps():
+    return parse_webcam_temps(_get(WEBCAMS_URL))
+
+
 LIFTS_URL = "https://www.skibanff.com/the-mountain/mountain-report/lifts-trails-report"
 
 

@@ -69,6 +69,19 @@ def update_obs(hist):
         out["errors"]["resort"] = str(e)[:200]
     jsave(os.path.join(hist, "obs", "resort.json"), resort_db, compact=False)
 
+    # Temperatures shown with Sunshine's webcams (on-mountain sensors): latest for the site,
+    # every reading kept by month, for checking the forecast temperatures later
+    try:
+        temps = obs.fetch_webcam_temps()
+        out["cam_temps"] = temps
+        tpath = os.path.join(hist, "obs", "temps", f"{dt.date.today():%Y-%m}.json")
+        tdb = jload(tpath, {})
+        for x in temps:
+            tdb.setdefault(f"{x['time']}|{x['elev_m']}", x["temp_c"])
+        jsave(tpath, tdb)
+    except Exception as e:  # noqa: BLE001
+        out["errors"]["cam_temps"] = str(e)[:200]
+
     pillow_db = jload(os.path.join(hist, "obs", "pillow.json"), {})
     try:
         pl = obs.fetch_pillow()

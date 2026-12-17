@@ -505,6 +505,19 @@ const PEAKS_TXT = { clear: "distant peaks clear", partly_hidden: "distant peaks 
 const LEVEL_TXT = { none: "No line", short: "Short", moderate: "Moderate", long: "Long", very_long: "Very long", unknown: "Can't tell" };
 const LIFT_NAME = { goats_eye: "Goat's Eye", strawberry: "Strawberry", standish: "Standish" };
 const ageMin = (utc) => (utc ? (Date.now() - Date.parse(utc)) / 60000 : Infinity);
+// Temperatures shown with Sunshine's webcams (on-mountain sensors), from obs.json
+function camTemps() {
+  const T = (OBS && OBS.cam_temps) || [];
+  if (!T.length || !F) return null;
+  // local time -> age in minutes, using the forecast's own local/UTC offset
+  const off = Date.parse(`${F.generated_local}:00Z`) - Date.parse(F.generated_utc);
+  const age = (t) => (Date.now() - (Date.parse(`${t}:00Z`) - off)) / 60000;
+  const fresh = T.filter((x) => age(x.time) <= 150 && x.elev_m < 3000);   // Assiniboine view's 3,618 m is the peak, not the sensor
+  const pick = (ok) => fresh.filter(ok).sort((a, b) => b.elev_m - a.elev_m)[0];
+  return { village: pick((x) => x.elev_m <= 2150), top: pick((x) => x.elev_m >= 2300), byId: Object.fromEntries(fresh.map((x) => [x.id, x])) };
+}
+const tdeg = (v) => (v == null ? "–" : `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))}°`);
+
 function renderNow() {
   const L = CAMOBS && CAMOBS.latest;
   const items = [];
@@ -525,10 +538,25 @@ function renderNow() {
       !b.readable && OBS[b.obstruction] ? OBS[b.obstruction] : "", stampFor(b.at)].filter(Boolean).join(" · ");
     items.push(`<div class="now-item"><small>Storm Board</small><b>${val}</b><span>since ${clearTxt}<br>read ${esc(sub)}</span></div>`);
   }
-  if (fresh(L && L.sky, 90)) {
-    const v = L.sky.village || {}, a = L.sky.assiniboine || {};
-    const parts = [v.shown ? SKY_TXT[v.sky] || "" : "", v.shown && SNOWING_TXT[v.snowing] ? SNOWING_TXT[v.snowing] : "", a.shown ? PEAKS_TXT[a.distant_peaks] || "" : ""].filter(Boolean);
-    if (parts.length && v.sky !== "dark") items.push(`<div class="now-item"><small>Sky at the Village</small><b>${esc(parts[0])}</b><span>${parts.slice(1).map(esc).join(" · ")}${parts.length > 1 ? " · " : ""}${stampFor(L.sky.at)}</span></div>`);
+  // Right now: measured temperatures + the camera's sky (daytime) + forecast feels-like / wind
+  {
+    const ct = camTemps();
+    const i = F ? F.now_index : null;
+    const feels = F && F.hourly[ELEV].feels ? F.hourly[ELEV].feels[i] : null;
+    const S = F && F.hourly.summit, w = S ? Math.max(S.gust[i] || 0, 0.8 * (S.w700[i] || 0)) : null;
+    const sky = fresh(L && L.sky, 90) && L.sky.village && L.sky.village.shown && L.sky.village.sky !== "dark" ? L.sky : null;
+    const v = sky ? sky.village : {};
+    const tV = ct && ct.village ? ct.village.temp_c : F ? F.hourly[ELEV].temp[i] : null;
+    const temps = ct && ct.village
+      ? `${tdeg(ct.village.temp_c)} Village${ct.top ? ` · ${tdeg(ct.top.temp_c)} up top` : ""}`
+      : `${tdeg(tV)} Village (forecast)`;
+    const head = sky ? SKY_TXT[v.sky] || tdeg(tV) : tdeg(tV);
+    const extra = [sky ? temps : `at the Village${ct && ct.village ? "" : " (forecast)"}${ct && ct.top ? ` · ${tdeg(ct.top.temp_c)} up top` : ""}`,
+      feels != null ? `feels ${tdeg(feels)}` : "",
+      w != null ? `wind up top ~${Math.round(w)} km/h` : "",
+      sky && SNOWING_TXT[v.snowing] ? SNOWING_TXT[v.snowing] : "",
+      sky && sky.assiniboine && sky.assiniboine.shown && PEAKS_TXT[sky.assiniboine.distant_peaks] ? PEAKS_TXT[sky.assiniboine.distant_peaks] : ""].filter(Boolean);
+    if (F) items.push(`<div class="now-item"><small>Right now</small><b>${esc(head)}</b><span>${extra.map(esc).join(" · ")}</span></div>`);
   }
   if (fresh(L && L.lines, 45)) {
     const lifts = L.lines.lifts || {};
@@ -736,7 +764,11 @@ function refreshCams() {
   camsAt = Date.now();
   document.querySelectorAll("#cams .cam").forEach((b) => {
     const [id] = CAMS[+b.dataset.k];
-    loadCam(b.querySelector("img"), camUrl(id, "s"), b.querySelector(".ct"));
+    loadCam(b.querySelector("img"), camUrl(id, "s"), b.querySelector(".ct")).then(() => {
+      const t = (camTemps() || { byId: {} }).byId[id];
+      const ct = b.querySelector(".ct");
+      if (t && ct) ct.textContent = [ct.textContent, tdeg(t.temp_c)].filter(Boolean).join(" · ");
+    });
   });
 }
 function showCams() {
