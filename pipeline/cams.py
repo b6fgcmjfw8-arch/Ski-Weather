@@ -302,56 +302,57 @@ def _lifts_of(r):
     return L
 
 
-def board_clearings(readings):
-    """Was the Storm Board cleared around 3 pm each day? Judged from the readings themselves.
+def board_events(readings):
+    """Clearings seen on the camera at any time, and 3 pm clearings that were skipped.
 
-    For each day: the last readable board reading from 10:00 to 14:44 ("before") and the
-    first from 14:45 to 18:00 ("after"). Cleared (seen) if the snow on it dropped by 2+ cm,
-    or the model saw signs of fresh clearing. Not cleared if 2+ cm was there before and at
-    least as much is still there after with no signs. Otherwise unknown (bare before and after).
+    Sunshine clears the board at 3 pm, but sometimes lets it sit through a storm, forgets,
+    or clears it at another time. From consecutive readable board readings (each within
+    12 h of the last):
+      - a clearing is seen when the snow on it drops by 2+ cm, or the model sees a freshly
+        cleared board (at a reading showing under 2 cm);
+      - a 3 pm clearing was skipped when 2+ cm sat there before 3 pm and at least as much is
+        still there at the first reading after 3 pm (by 6 pm), with no clearing seen.
+    Returns (seen: [local ISO times], skipped: {date}).
     """
-    by_day = {}
-    for r in readings:
-        b = r.get("storm_board") or {}
-        if r.get("mode") != "hourly" or not b.get("readable") or b.get("cm") is None:
-            continue
-        hm = r["at"][11:16]
-        if "10:00" <= hm <= "18:00":
-            by_day.setdefault(r["at"][:10], []).append((hm, b))
-    out = {}
-    for d, rs in by_day.items():
-        rs.sort(key=lambda x: x[0])
-        before = [x for x in rs if x[0] < "14:45"]
-        after = [x for x in rs if x[0] >= "14:45"]
-        if not after:
-            continue
-        hm, a = after[0]
-        b = before[-1][1] if before else None
-        if a.get("fresh_clearing") or (b and b["cm"] - a["cm"] >= 2):
-            out[d] = {"state": "seen", "at": hm}
-        elif b and b["cm"] >= 2 and a["cm"] >= b["cm"] - 1:
-            out[d] = {"state": "not_cleared", "at": hm}
-        else:
-            out[d] = {"state": "unknown", "at": hm}
-    return out
+    rs = sorted(((r["at"], r["storm_board"]) for r in readings
+                 if r.get("mode") == "hourly" and (r.get("storm_board") or {}).get("readable")
+                 and r["storm_board"].get("cm") is not None), key=lambda x: x[0])
+    seen, skipped = [], set()
+    prev = None
+    for at, b in rs:
+        gap_ok = prev and (dt.datetime.fromisoformat(at) - dt.datetime.fromisoformat(prev[0])) <= dt.timedelta(hours=12)
+        dropped = gap_ok and prev[1]["cm"] - b["cm"] >= 2
+        if dropped or (b.get("fresh_clearing") and b["cm"] < 2):
+            seen.append(at)
+        elif gap_ok and prev[0][:10] == at[:10] and prev[0][11:16] < "15:00" <= at[11:16] <= "18:00" \
+                and prev[1]["cm"] >= 2 and b["cm"] >= prev[1]["cm"] - 1:
+            skipped.add(at[:10])
+        prev = (at, b)
+    return seen, skipped
 
 
-def last_clearing(board_at, clearings):
-    """The clearing the latest board reading counts from: the most recent 3 pm on or before
-    it that wasn't seen to be skipped. Returns {date, how: camera|schedule, skipped: [dates]}."""
+def last_clearing(board_at, events):
+    """What the latest board reading counts from: the most recent clearing seen on camera,
+    or else the most recent scheduled 3 pm clearing that wasn't seen to be skipped.
+    Returns {date, time, how: camera|schedule, skipped: [dates since]}."""
+    seen, skipped = events
+    last_seen = max((t for t in seen if t <= board_at), default=None)
     d = dt.date.fromisoformat(board_at[:10])
     if board_at[11:16] < "15:00":
         d -= dt.timedelta(days=1)
-    skipped = []
-    for _ in range(7):
-        c = clearings.get(d.isoformat())
-        if c and c["state"] == "not_cleared":
-            skipped.append(d.isoformat())
+    passed = []
+    for _ in range(10):
+        sched = f"{d.isoformat()}T15:00"
+        if last_seen and last_seen >= sched:
+            break                                  # a clearing was seen after this 3 pm
+        if d.isoformat() in skipped:
+            passed.append(d.isoformat())
             d -= dt.timedelta(days=1)
             continue
-        return {"date": d.isoformat(), "how": "camera" if c and c["state"] == "seen" else "schedule",
-                "seen_at": c["at"] if c and c["state"] == "seen" else None, "skipped": skipped}
-    return {"date": d.isoformat(), "how": "schedule", "seen_at": None, "skipped": skipped}
+        return {"date": d.isoformat(), "time": "15:00", "how": "schedule", "skipped": passed}
+    if last_seen:
+        return {"date": last_seen[:10], "time": last_seen[11:16], "how": "camera", "skipped": passed}
+    return {"date": d.isoformat(), "time": "15:00", "how": "schedule", "skipped": passed}
 
 
 def summarise(readings, now_utc, status=None):
@@ -365,7 +366,7 @@ def summarise(readings, now_utc, status=None):
             latest["lines"] = {"at": r["at"], "at_utc": r.get("at_utc"), "lifts": _lifts_of(r)}
 
     if latest.get("board"):
-        latest["board"]["cleared"] = last_clearing(latest["board"]["at"], board_clearings(readings))
+        latest["board"]["cleared"] = last_clearing(latest["board"]["at"], board_events(readings))
 
     # Crowds. Each lift is measured against its own normal (its median people-in-line), so a
     # small, distant lift and a busy one count alike and a missing camera doesn't skew a day.
