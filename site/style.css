@@ -590,3 +590,22 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .map-legend .steps i { display: block; width: 100%; height: 9px; }
 .map-legend .steps span:first-child i { border-radius: 4px 0 0 4px; }
 .map-legend .steps span:last-child i { border-radius: 0 4px 4px 0; }
+
+/* ---------------------------------------------------------------- on the hill now / crowds */
+.now-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.now-item { background: var(--inset); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.now-item.wide { grid-column: 1 / -1; }
+.now-item small { display: block; font-size: 11.5px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
+.now-item b { display: block; font-size: 18px; font-weight: 650; margin: 2px 0 1px; }
+.now-item span { font-size: 12.5px; color: var(--text-secondary); }
+.lns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.lns .ln { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-1); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border); }
+.lns .ln b { display: inline; font-size: 13px; margin: 0 2px 0 0; }
+.lns .ln.lv3, .lns .ln.lv4 { box-shadow: inset 0 0 0 1.5px var(--serious); }
+.c-h { font-size: 13px; font-weight: 650; margin: 12px 0 4px; }
+.c-h small { font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+.cbars { display: flex; align-items: flex-end; gap: 4px; height: 70px; }
+.cb { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; }
+.cb i { display: block; width: 100%; max-width: 26px; background: var(--accent); border-radius: 4px 4px 0 0; opacity: 0.8; }
+.cb span { font-size: 10.5px; color: var(--text-secondary); margin-top: 3px; }
+.c-days { font-size: 13px; margin: 12px 0 0; line-height: 1.5; }

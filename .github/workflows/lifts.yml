@@ -45,10 +45,19 @@ jobs:
           for f in forecast.json obs.json verification.json; do
             curl -fsSL "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f"
           done
-          curl -fsSL "$BASE/data/summary.json?t=$(date +%s)" -o site/data/summary.json || rm -f site/data/summary.json
+          for f in summary.json score_stats.json cams.json; do   # optional files
+            curl -fsSL "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f" || rm -f "site/data/$f"
+          done
 
       - name: Check lifts
         run: python -m pipeline.lifts --history history --site site
+
+      - name: Lift lines from the webcams (Claude; 8:30 am-4:15 pm)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic; fi
+          python -m pipeline.cams --mode lines --history history --site site
 
       - name: Commit lift history
         run: |

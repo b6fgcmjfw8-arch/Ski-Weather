@@ -133,6 +133,10 @@
 </main>
 
 <main id="tab-open" role="tabpanel" aria-labelledby="tab-btn-open" hidden>
+  <section class="card span" id="now-card" hidden>
+    <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-cam"/></svg>On the hill now</h2><span class="stamp">read from the webcams</span></div>
+    <div class="now-grid" id="now-grid"></div>
+  </section>
   <section class="card span" id="cams-card">
     <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-cam"/></svg>Webcams</h2><a class="stamp" href="https://www.skibanff.com/the-mountain/mountain-report/webcams" target="_blank" rel="noopener">Sunshine Village</a></div>
     <div class="cams" id="cams"></div>
@@ -153,6 +157,11 @@
     <section class="card">
       <h2><svg class="hi" aria-hidden="true"><use href="#i-mtn"/></svg>Runs</h2>
       <div id="run-areas"></div>
+    </section>
+
+    <section class="card" id="crowds-card" hidden>
+      <h2><svg class="hi" aria-hidden="true"><use href="#i-chart"/></svg>Crowds</h2>
+      <div id="crowds"></div>
     </section>
   </div>
 </main>

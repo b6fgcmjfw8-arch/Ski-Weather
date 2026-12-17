@@ -60,6 +60,7 @@ jobs:
         run: python -m pipeline.history --history history --site site
 
       - name: AI summary (Claude; skipped without the ANTHROPIC_API_KEY secret)
+        if: github.ref == 'refs/heads/main'   # branch test runs don't spend on Claude
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
@@ -70,6 +71,14 @@ jobs:
             pip install -q anthropic
             python -m pipeline.summary --site site --history history
           fi
+
+      - name: Webcam readings (Claude; Storm Board every hour, sky in daylight)
+        if: github.ref == 'refs/heads/main'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic; fi
+          python -m pipeline.cams --mode hourly --history history --site site
 
       - name: Commit history to data branch
         if: github.ref == 'refs/heads/main'

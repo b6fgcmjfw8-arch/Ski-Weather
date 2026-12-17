@@ -3,7 +3,7 @@ import { columns, lines, hideTip } from "./charts.js?v=__V__";
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS, LIFTS, SUM;
+let F, OBS, LIFTS, SUM, CAMOBS;
 
 // ---------------------------------------------------------------- icons (inline SVG, themed by CSS)
 const CLOUD = (dy = 0, cls = "cl") => `<g transform="translate(0 ${dy})"><circle class="${cls}" cx="8" cy="14.6" r="4.4"/><circle class="${cls}" cx="13.2" cy="11.4" r="5.6"/><circle class="${cls}" cx="18" cy="15" r="3.9"/><rect class="${cls}" x="8" y="14" width="10" height="5" rx="1"/></g>`;
@@ -498,6 +498,65 @@ function stampFor(iso) {
   return `${when}${hh % 12 || 12}:${mm} ${hh < 12 ? "am" : "pm"}`;
 }
 
+// ---------------------------------------------------------------- webcam readings (Claude)
+const SKY_TXT = { sunny: "Sunny", partly_cloudy: "Partly cloudy", overcast: "Overcast, good contrast", flat_light: "Flat light", fog: "In the fog", dark: "Dark", unknown: "Can't tell" };
+const SNOWING_TXT = { light: "light snow", moderate: "snowing", heavy: "heavy snow" };
+const PEAKS_TXT = { clear: "distant peaks clear", partly_hidden: "distant peaks partly hidden", hidden: "distant peaks hidden" };
+const LEVEL_TXT = { none: "No line", short: "Short", moderate: "Moderate", long: "Long", very_long: "Very long", unknown: "Can't tell" };
+const LIFT_NAME = { goats_eye: "Goat's Eye", strawberry: "Strawberry", standish: "Standish" };
+const ageMin = (utc) => (utc ? (Date.now() - Date.parse(utc)) / 60000 : Infinity);
+function renderNow() {
+  const L = CAMOBS && CAMOBS.latest;
+  const items = [];
+  const fresh = (x, maxMin) => x && ageMin(x.at_utc) <= maxMin;
+  if (fresh(L && L.board, 180)) {
+    const b = L.board;
+    items.push(`<div class="now-item"><small>Storm Board · since 3 pm</small><b>${b.readable ? `~${Math.round(b.cm)} cm` : "Can't read"}</b><span>${b.confidence !== "high" && b.readable ? `${b.confidence} confidence · ` : ""}${stampFor(b.at)}</span></div>`);
+  }
+  if (fresh(L && L.sky, 120)) {
+    const v = L.sky.village || {}, a = L.sky.assiniboine || {};
+    const parts = [v.shown ? SKY_TXT[v.sky] || "" : "", v.shown && SNOWING_TXT[v.snowing] ? SNOWING_TXT[v.snowing] : "", a.shown ? PEAKS_TXT[a.distant_peaks] || "" : ""].filter(Boolean);
+    if (parts.length) items.push(`<div class="now-item"><small>Sky at the Village</small><b>${esc(parts[0])}</b><span>${parts.slice(1).map(esc).join(" · ")}${parts.length > 1 ? " · " : ""}${stampFor(L.sky.at)}</span></div>`);
+  }
+  if (fresh(L && L.lines, 60)) {
+    const rows = (L.lines.lifts || []).filter((x) => x.visible && x.operating).map((x) =>
+      `<span class="ln lv${LEVEL_N[x.level] ?? 0}"><b>${LIFT_NAME[x.lift] || esc(x.lift)}</b> ${LEVEL_TXT[x.level] || ""}${x.people_in_line ? ` · ~${x.people_in_line}` : ""}</span>`).join("");
+    if (rows) items.push(`<div class="now-item wide"><small>Lift lines · ${stampFor(L.lines.at)}</small><div class="lns">${rows}</div></div>`);
+  }
+  $("#now-card").hidden = !items.length;
+  $("#now-grid").innerHTML = items.join("");
+}
+const LEVEL_N = { none: 0, short: 1, moderate: 2, long: 3, very_long: 4 };
+function renderCrowds() {
+  const C = CAMOBS && CAMOBS.crowds;
+  if (!C || !CAMOBS.latest || (!CAMOBS.latest.lines && !C.n_days)) { $("#crowds-card").hidden = true; return; }
+  $("#crowds-card").hidden = false;
+  if (C.n_days < 5) {
+    $("#crowds").innerHTML = `<p class="note">Collecting lift-line readings: ${C.n_days} full day${C.n_days === 1 ? "" : "s"} so far. Busiest and quietest days and times appear after about a week.</p>`;
+    return;
+  }
+  // Bars from ordered [label, value] pairs (plain objects would re-sort numeric keys)
+  const bars = (pairs) => {
+    const max = Math.max(1, ...pairs.map(([, v]) => v));
+    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><i style="height:${Math.max(4, (100 * v) / max)}%" title="${k}: ~${v} people in line"></i><span>${k}</span></div>`).join("")}</div>`;
+  };
+  let h = `<div class="c-h">People in line by day of week</div>${bars(Object.entries(C.by_weekday || {}))}`;
+  for (const [lift, slots] of Object.entries(C.by_time || {})) {
+    const byHour = new Map();
+    for (const [slot, v] of Object.entries(slots).sort()) {
+      const hr = +slot.slice(0, 2);
+      byHour.set(hr, [...(byHour.get(hr) || []), v]);
+    }
+    const pairs = [...byHour.entries()].sort((a, b) => a[0] - b[0])
+      .map(([hr, vs]) => [hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`, Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)]);
+    const top = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
+    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day${top ? ` <small>busiest around ${fmtHour(+top[0].slice(0, 2))}</small>` : ""}</div>${bars(pairs)}`;
+  }
+  const d = (x) => `${x.dow} ${dateShort(x.date)}`;
+  if ((C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, 3).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, 3).map(d).join(", ")}</p>`;
+  $("#crowds").innerHTML = h;
+}
+
 function renderOpen() {
   const L = LIFTS;
   if (!L) { $("#open-tiles").innerHTML = `<p class="note">Lift status not available yet.</p>`; return; }
@@ -753,6 +812,8 @@ async function main() {
   showTab(location.hash.slice(1));
   LIFTS = await getJSON("data/lifts.json").catch(() => null);
   try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
+  CAMOBS = await getJSON("data/cams.json").catch(() => null);
+  try { renderNow(); renderCrowds(); } catch (e) { console.error("webcam readings failed", e); }
   let w = window.innerWidth;
   window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; if (!$("#tab-forecast").hidden) renderAll(); } });
 }

@@ -64,6 +64,7 @@ body `{"ref":"main"}`) with a fine-grained token limited to this repository
 and 35, 07:00-16:59 America/Edmonton. The token expires after a year; renew it
 in GitHub settings and paste the new one into both cron-job.org jobs.
 - `docs/DESIGN.md`: the method and roadmap.
+- **Webcam readings (Claude):** `pipeline/cams.py` sends Sunshine webcam images to Claude Opus 5.5 (structured JSON out). Hourly: the Storm Board (new snow since it is cleared at 3 pm) and, in daylight, the Village and Mount Assiniboine cams (sky, flat light, fog, snowing). Every 30 min from 8:30 am to 4:15 pm (lifts job): Goat's Eye and Strawberry / Standish load cams (people in line). Readings go to `obs/cams/` on the `data` branch; `site/data/cams.json` has the latest readings, crowd patterns and the running cost. Shown on the Mountain tab; not yet fed into the scores.
 - **Score history:** every run records each date's score before lifts open (and how it was forecast 1–15 days out) in `scores/log.json` on the `data` branch, tagged with `SCORE_VERSION`. `site/data/score_stats.json` summarises the spread (labels, histogram, parts, forecast drift) for the current method.
 
 ## Run locally
