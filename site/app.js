@@ -511,12 +511,14 @@ function renderNow() {
   const fresh = (x, maxMin) => x && ageMin(x.at_utc) <= maxMin;
   if (fresh(L && L.board, 200)) {
     const b = L.board;
-    const since = +b.at.slice(11, 13) >= 15 ? "since 3 pm" : "since 3 pm yesterday";
+    // Sunshine clears the board every day at 3 pm: the last clearing before this reading
+    const rd = b.at.slice(0, 10);
+    const cleared = +b.at.slice(11, 13) >= 15 ? rd : (() => { const t = new Date(`${rd}T12:00:00Z`); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); })();
     const OBS = { frost: "frost on the lens", snow_on_lens: "snow on the lens", glare: "glare", dark: "too dark" };
     const val = b.readable && b.cm != null ? `~${Math.round(b.cm)} cm` : "Can't read";
     const sub = [b.readable && b.cm != null && (b.sticks_agree === false || b.confidence === "low") ? "uncertain" : "",
       !b.readable && OBS[b.obstruction] ? OBS[b.obstruction] : "", stampFor(b.at)].filter(Boolean).join(" · ");
-    items.push(`<div class="now-item"><small>Storm Board · ${since}</small><b>${val}</b><span>${esc(sub)}</span></div>`);
+    items.push(`<div class="now-item"><small>Storm Board</small><b>${val}</b><span>since cleared ${dayShort(cleared)} 3 pm · read ${esc(sub)}</span></div>`);
   }
   if (fresh(L && L.sky, 90)) {
     const v = L.sky.village || {}, a = L.sky.assiniboine || {};
