@@ -309,7 +309,7 @@ def board_events(readings):
     or clears it at another time. From consecutive readable board readings (each within
     12 h of the last):
       - a clearing is seen when the snow on it drops by 2+ cm, or the model sees a freshly
-        cleared board (at a reading showing under 2 cm);
+        cleared board (under 2 cm left) around 3 pm or right after snow was on it;
       - a 3 pm clearing was skipped when 2+ cm sat there before 3 pm and at least as much is
         still there at the first reading after 3 pm (by 6 pm), with no clearing seen.
     Returns (seen: [local ISO times], skipped: {date}).
@@ -322,7 +322,11 @@ def board_events(readings):
     for at, b in rs:
         gap_ok = prev and (dt.datetime.fromisoformat(at) - dt.datetime.fromisoformat(prev[0])) <= dt.timedelta(hours=12)
         dropped = gap_ok and prev[1]["cm"] - b["cm"] >= 2
-        if dropped or (b.get("fresh_clearing") and b["cm"] < 2):
+        # "looks freshly cleared" alone only counts around the 3 pm clearing, or when there was
+        # snow on the board before: a bare board otherwise looks smooth and flat anyway
+        signs = b.get("fresh_clearing") and b["cm"] < 2 and (
+            "14:30" <= at[11:16] <= "17:30" or (gap_ok and prev[1]["cm"] >= 1))
+        if dropped or signs:
             seen.append(at)
         elif gap_ok and prev[0][:10] == at[:10] and prev[0][11:16] < "15:00" <= at[11:16] <= "18:00" \
                 and prev[1]["cm"] >= 2 and b["cm"] >= prev[1]["cm"] - 1:
