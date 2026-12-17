@@ -80,6 +80,8 @@ jobs:
         run: |
           if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic; fi
           python -m pipeline.cams --mode hourly --history history --site site
+          # backup for the lifts job: lift lines at least hourly while lifts are open
+          python -m pipeline.cams --mode lines --history history --site site
 
       - name: Commit history to data branch
         if: github.ref == 'refs/heads/main'

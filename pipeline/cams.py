@@ -159,7 +159,8 @@ def in_season(now_l):
     return now_l.month in (11, 12, 1, 2, 3, 4, 5)
 
 
-NIGHT_BOARD_HOURS = (18, 21, 0, 3, 5, 6, 7)   # after dark: every 3 h, then hourly before the morning report
+NIGHT_BOARD_HOURS = (21, 0, 3)   # overnight (8 pm-5 am): every 3 h; otherwise hourly
+MIN_GAP_MIN = {"hourly": 40, "lines": 25}   # skip if the last reading of this kind is newer (publish runs, backups)
 
 
 def _minutes(hhmm):
@@ -200,7 +201,7 @@ def read(mode, now_utc, site="site"):
     base = {"at": now_l.strftime("%Y-%m-%dT%H:%M"), "at_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": mode}
     if mode == "hourly":
         day = daylight(now_utc)
-        if not day and now_l.hour not in NIGHT_BOARD_HOURS:
+        if (now_l.hour >= 20 or now_l.hour < 5) and now_l.hour not in NIGHT_BOARD_HOURS:
             return None
         blocks, shown = _image_blocks(CAMS_HOURLY + (CAMS_SKY if day else []))
         if "storm_board" not in shown:
@@ -433,7 +434,12 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     spath = os.path.join(args.history, "obs", "cams", "_status.json")
     status = _load(spath, {})
-    if os.environ.get("ANTHROPIC_API_KEY"):
+    last = max((r.get("at_utc") or "" for r in all_readings(args.history)
+                if r.get("mode") == args.mode and r.get("images")), default="")
+    recent = last and (now - dt.datetime.fromisoformat(last.replace("Z", "+00:00"))) < dt.timedelta(minutes=MIN_GAP_MIN[args.mode])
+    if recent:
+        print(f"cams: {args.mode}: last reading {last} is recent; skipping", file=sys.stderr)
+    elif os.environ.get("ANTHROPIC_API_KEY"):
         try:
             r = read(args.mode, now, args.site)
             if r:
