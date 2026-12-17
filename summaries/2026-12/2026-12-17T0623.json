@@ -1,0 +1,81 @@
+{
+ "headline": "Weekend storm brings ~23 cm, then a sharp cold snap",
+ "conditions": "About 43 cm fell over the past week, mostly Dec 10\u201311, with only 1 cm overnight. Today expect settled, wind-affected snow, morning sun turning to cloud, and a high near \u221210\u00b0C (feels \u221215\u00b0C). Flurries start tonight. Friday brings 5\u201315 cm with flat light and strong summit wind, then more snow through Monday before a deep freeze.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 23 cm total, up to 35; medium confidence"
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "More snow",
+   "detail": "Around 8 cm, flat light, light wind"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-22",
+   "kind": "clear",
+   "title": "Sunny break",
+   "detail": "Partly sunny after storm, light wind"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-24",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows to \u221226\u00b0C, wind chill \u221235\u00b0C up top"
+  }
+ ],
+ "best_day": "Tuesday: weekend powder, sun and light wind, but very cold",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs Dec 19\u201320"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-17T12:23:49Z",
+ "generated_local": "2026-12-17T06:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10152,
+  "output": 1508
+ }
+}
