@@ -598,6 +598,21 @@ function renderCrowds() {
     return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><em>${fmt(v)}</em><i style="height:${Math.max(4, (100 * v) / max)}%"></i><span>${k}</span></div>`).join("")}</div>`;
   };
   let h = "";
+  // Best times to ski: half hours usually quietest / busiest (overall busyness 1-10)
+  const bt = Object.entries(C.busyness_by_time || {});
+  if (bt.length >= 6) {
+    const fmtSlot = (k) => { const hh = +k.slice(0, 2), mm = k.slice(3); return `${hh > 12 ? hh - 12 : hh}${mm === "30" ? ":30" : ""}`; };
+    const lo = Math.min(...bt.map(([, v]) => v)), hi = Math.max(...bt.map(([, v]) => v));
+    const runs = (ok) => {   // group consecutive half hours into "9:30–10:30"
+      const out = []; let cur = null;
+      for (const [k, v] of bt) {
+        if (ok(v)) { if (cur && cur.next === k) { cur.end = k; } else { cur = { start: k, end: k }; out.push(cur); } const [hh, mm] = k.split(":").map(Number); cur.next = `${String(mm === 30 ? hh + 1 : hh).padStart(2, "0")}:${mm === 30 ? "00" : "30"}`; }
+      }
+      return out.map((r) => `${fmtSlot(r.start)}–${fmtSlot(r.next)}`).join(", ");
+    };
+    const span = hi - lo;
+    if (span >= 1) h += `<div class="c-h">Best times to ski</div><p class="c-days"><b>Usually quietest:</b> ${runs((v) => v <= lo + 0.3 * span)}<br><b>Usually busiest:</b> ${runs((v) => v >= hi - 0.25 * span)}</p>`;
+  }
   const wk = Object.entries(C.by_weekday || {});
   if (wk.length) h += `<div class="c-h">Busyness by day of week <small>100 = a normal day · holidays left out</small></div>${bars(wk)}`;
   for (const [lift, slots] of Object.entries(C.by_time || {})) {

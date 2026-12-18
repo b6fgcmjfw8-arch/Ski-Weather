@@ -545,8 +545,16 @@ def summarise(readings, now_utc, status=None):
     by_slot = {}
     for d, slot, lift, p in obs:
         by_slot.setdefault(lift, {}).setdefault(slot, []).append(p)
+    # Overall busyness (1-10) by half hour across full days: when it's usually quiet / busy
+    bslot = {}
+    for r in readings:
+        if r.get("mode") == "lines" and r.get("busyness") and r["at"][:10] in full:
+            t = dt.datetime.fromisoformat(r["at"])
+            bslot.setdefault(f"{t.hour:02d}:{'00' if t.minute < 30 else '30'}", []).append(r["busyness"])
+    by_slot_busy = {k: round(st.mean(v), 1) for k, v in sorted(bslot.items()) if len(v) >= 3}
     crowds = {
         "n_days": len(days),
+        "busyness_by_time": by_slot_busy,
         "quietest_days": days[:5], "busiest_days": days[::-1][:5],
         "by_weekday": {d: round(st.mean(by_dow[d])) for d in DOW if d in by_dow},
         "by_weekday_n": {d: len(by_dow[d]) for d in DOW if d in by_dow},
@@ -588,8 +596,17 @@ def daily_records(readings, score_log=None):
         sc = e.get("final") or e.get("day_of") or {}
         wx = sc.get("wx") or {}
         skies = [x for x in sky.get(d, []) if x]
+        # When it was busy: readings within 1 point of the day's peak (and at least 4/10);
+        # when it eased: the first reading after the busy spell at least 2 points below the peak.
+        rs.sort()
+        thr = max(4, pk[1] - 1)
+        busy_t = [t for t, b in rs if b >= thr]
+        eased = next((t for t, b in rs if busy_t and t > busy_t[-1] and b <= pk[1] - 2), None)
         out[d] = {
             "dow": DOW[dt.date.fromisoformat(d).weekday()], "type": day_type(d),
+            "busy_from": busy_t[0] if busy_t else None, "busy_until": busy_t[-1] if busy_t else None,
+            "quiet_again_at": eased,
+            "busyness_by_time": {t: b for t, b in rs},
             "busyness": round(st.mean(core), 1) if core else None, "peak": pk[1], "peak_at": pk[0],
             "n_readings": len(rs), "n_core": len(core),
             "fresh_snow_24h_cm": wx.get("snow_24h"), "overnight_cm": wx.get("overnight_cm"),
