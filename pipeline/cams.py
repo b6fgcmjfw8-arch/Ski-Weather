@@ -260,7 +260,9 @@ def read(mode, now_utc, site="site"):
     running = lift_running(site, now_l)
     want = [k for k in LIFT_IDS if running.get(k)]
     if not want:
-        return {**base, "images": [], "lifts": {k: {"running": False} for k in LIFT_IDS}, "usage": {"usd": 0}} if running else None
+        # record "not running" (holds, closures) only during lift hours; overnight there's nothing to say
+        in_hours = 8 * 60 + 30 <= now_l.hour * 60 + now_l.minute <= 16 * 60 + 45
+        return {**base, "images": [], "lifts": {k: {"running": False} for k in LIFT_IDS}, "usage": {"usd": 0}} if running and in_hours else None
     cams = [c for c in CAMS_LINES if any(LIFT_CAM[k] == c[1] for k in want)]
     blocks, shown = _image_blocks(cams)
     if not shown:
