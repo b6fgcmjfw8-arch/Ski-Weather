@@ -122,5 +122,28 @@
   "usage": {
    "usd": 0
   }
+ },
+ {
+  "at": "2026-12-18T04:23",
+  "at_utc": "2026-12-18T10:23:24Z",
+  "mode": "lines",
+  "images": [],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   },
+   "jackrabbit": {
+    "running": false
+   }
+  },
+  "usage": {
+   "usd": 0
+  }
  }
 ]
