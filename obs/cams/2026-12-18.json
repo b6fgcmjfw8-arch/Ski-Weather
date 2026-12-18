@@ -1289,5 +1289,71 @@
    "usd": 0.0237,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T15:35",
+  "at_utc": "2026-12-18T21:35:22Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 3,
+    "level": "short",
+    "maze_fill_pct": 5,
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 8,
+    "level": "short",
+    "maze_fill_pct": 15,
+    "confidence": "high"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 18,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "clear",
+    "people_in_view": 50,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -6.0,
+   "temp_village_at": "2026-12-18T14:26",
+   "temp_top_c": -11.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -6.7,
+   "fc_feels_c": -11.1,
+   "fc_wind_up_top_kmh": 57,
+   "fc_cloud_pct": 67,
+   "fc_snow_cm_h": 0.2
+  },
+  "busyness": 4,
+  "busyness_reason": "Short lines at Standish and Strawberry, steady afternoon traffic.",
+  "usage": {
+   "in": 6812,
+   "out": 295,
+   "usd": 0.0331,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
