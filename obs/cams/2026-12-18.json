@@ -1197,5 +1197,60 @@
    "usd": 0.0283,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T15:05",
+  "at_utc": "2026-12-18T21:05:24Z",
+  "mode": "lines",
+  "images": [
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 25,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "reduced",
+    "people_in_view": 40,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -6.0,
+   "temp_village_at": "2026-12-18T13:21",
+   "temp_top_c": -10.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -6.7,
+   "fc_feels_c": -11.2,
+   "fc_wind_up_top_kmh": 57,
+   "fc_cloud_pct": 67,
+   "fc_snow_cm_h": 0.2
+  },
+  "busyness": 4,
+  "busyness_reason": "Steady skier flow at Jackrabbit top and Village; no lift lines visible.",
+  "usage": {
+   "in": 5559,
+   "out": 302,
+   "usd": 0.0283,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
