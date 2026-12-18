@@ -664,5 +664,42 @@
    "usd": 0.0249,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T11:09",
+  "at_utc": "2026-12-18T17:09:03Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 18,
+   "inches": 7,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Deep snow; lowest visible marks 20 cm, 8 in.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "moderate",
+   "confidence": "high"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "hidden",
+   "confidence": "high"
+  },
+  "usage": {
+   "in": 5186,
+   "out": 157,
+   "usd": 0.0239,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
