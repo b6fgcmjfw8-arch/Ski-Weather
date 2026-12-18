@@ -858,5 +858,41 @@
   "usage": {
    "usd": 0
   }
+ },
+ {
+  "at": "2026-12-17T21:23",
+  "at_utc": "2026-12-18T03:23:29Z",
+  "mode": "hourly",
+  "images": [],
+  "storm_board": {
+   "readable": false,
+   "cm": null,
+   "obstruction": "camera_down",
+   "confidence": "high",
+   "note": "Sunshine's camera is showing 'image unavailable'"
+  },
+  "usage": {
+   "usd": 0
+  }
+ },
+ {
+  "at": "2026-12-17T21:23",
+  "at_utc": "2026-12-18T03:23:30Z",
+  "mode": "lines",
+  "images": [],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   }
+  },
+  "usage": {
+   "usd": 0
+  }
  }
 ]
