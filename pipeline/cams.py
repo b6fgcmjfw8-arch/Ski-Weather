@@ -43,6 +43,8 @@ CAMS_SKY = [("131", "village", "The Village (Sunshine Mountain Lodge and the bas
 CAMS_LINES = [("6", "goats_eye", "Goat's Eye Express: the chairlift load area and its lift-line maze."),
               ("136", "strawberry_standish", "Strawberry Express (back, left) and Mt. Standish Express "
                "(front, right): both load areas and their lift-line mazes."),
+              ("131", "village_overview", "The Village overview: Sunshine Mountain Lodge, the base area and plaza, "
+               "and the runs coming into the Village. Count the people you can see (skiing, standing, walking)."),
               ("16", "jackrabbit_unload", "Jackrabbit unload: the top of the Jackrabbit chair, its unload area "
                "and the open slope below it toward Wolverine. No lift line is visible here: judge how busy the "
                "area is from how full the arriving chairs are and how many skiers are in view.")]
@@ -93,13 +95,13 @@ SCHEMA_HOURLY = {
 }
 
 LINE_IDS = ["goats_eye", "strawberry", "standish"]   # lift lines seen at the load
-AREA_IDS = ["jackrabbit"]                             # busyness seen at an unload (no line in view)
+AREA_IDS = ["jackrabbit", "village"]                  # busyness of an area (no line in view)
 LIFT_IDS = LINE_IDS + AREA_IDS
 # Lift-status names (from Sunshine's lifts page) and the camera each lift is seen on
 LIFT_STATUS_NAME = {"goats_eye": "Goat's Eye Express", "strawberry": "Strawberry Express", "standish": "Standish Express",
-                    "jackrabbit": "Jackrabbit"}
+                    "jackrabbit": "Jackrabbit", "village": None}
 LIFT_CAM = {"goats_eye": "goats_eye", "strawberry": "strawberry_standish", "standish": "strawberry_standish",
-            "jackrabbit": "jackrabbit_unload"}
+            "jackrabbit": "jackrabbit_unload", "village": "village_overview"}
 _LINE = {
     "type": "object", "additionalProperties": False,
     "required": ["visible", "people_in_line", "level", "maze_fill_pct", "confidence"],
@@ -128,8 +130,19 @@ _AREA = {
 BUSY_SCALE = ("1 = empty, walk-on everywhere; 2 = very quiet; 3 = a quiet weekday; 4 = some short lines; "
               "5 = a typical weekend morning, moderate lines at the main lifts; 6 = busy; 7 = long lines at the "
               "main lifts; 8 = very busy, mazes full; 9 = holiday peak, lines spilling out; 10 = packed everywhere.")
+_VILLAGE = {
+    "type": "object", "additionalProperties": False,
+    "required": ["visible", "people_in_view", "crowd", "confidence"],
+    "properties": {
+        "visible": {"type": "boolean", "description": "Is the Village view visible and readable? False if its image wasn't provided."},
+        "people_in_view": {"type": "integer", "description": "Rough number of people visible in the whole image (skiing, standing, walking)."},
+        "crowd": {"type": "string", "enum": ["quiet", "moderate", "busy", "very_busy", "unknown"],
+                  "description": "quiet = a few people scattered; moderate = steady flow; busy = groups everywhere, runs busy; very_busy = crowded throughout."},
+        "confidence": CONF,
+    },
+}
 SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS + ["busyness", "busyness_reason"],
-                "properties": {**{k: _LINE for k in LINE_IDS}, **{k: _AREA for k in AREA_IDS},
+                "properties": {**{k: _LINE for k in LINE_IDS}, "jackrabbit": _AREA, "village": _VILLAGE,
                                "busyness": {"type": "integer", "description": "Overall, how busy the resort looks across the images provided, 1-10: " + BUSY_SCALE},
                                "busyness_reason": {"type": "string", "description": "Max 12 words: what drove the rating."}}}
 
@@ -218,6 +231,8 @@ def lift_running(site, now_l):
         return {}
     out, t = {}, now_l.hour * 60 + now_l.minute
     for key, name in LIFT_STATUS_NAME.items():
+        if name is None:
+            continue
         x = next((l for l in L.get("lifts", []) if l.get("name", "").startswith(name)), None)
         if not x:
             continue
@@ -228,6 +243,8 @@ def lift_running(site, now_l):
         except (ValueError, IndexError):
             pass
         out[key] = ok
+    if out:
+        out["village"] = any(out.values())   # the Village is worth reading whenever any lift runs
     return out
 
 
@@ -276,7 +293,8 @@ def read(mode, now_utc, site="site"):
     out, usage = _ask(blocks, SCHEMA_LINES,
                       f"Local time {now_l:%a %H:%M}. Report each lift: Goat's Eye from image goats_eye; Strawberry "
                       "and Standish from image strawberry_standish; the Jackrabbit / Wolverine area from image "
-                      "jackrabbit_unload. A lift whose image wasn't provided: visible=false.")
+                      "jackrabbit_unload; the Village from image village_overview. A lift or area whose image "
+                      "wasn't provided: visible=false.")
     busy = out.get("busyness")
     lifts = {}
     for k in LIFT_IDS:
@@ -435,7 +453,7 @@ def summarise(readings, now_utc, status=None):
                 continue
             if lift in AREA_IDS:
                 if x.get("crowd") != "unknown":
-                    obs.append((r["at"][:10], slot, lift, x.get("skiers_in_view", 0)))
+                    obs.append((r["at"][:10], slot, lift, x.get("skiers_in_view", x.get("people_in_view", 0))))
             elif x.get("level") != "unknown":
                 obs.append((r["at"][:10], slot, lift, x.get("people_in_line", 0)))
     norm = {}

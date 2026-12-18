@@ -503,7 +503,7 @@ const SKY_TXT = { sunny: "Sunny", partly_cloudy: "Partly cloudy", overcast: "Ove
 const SNOWING_TXT = { light: "light snow", moderate: "snowing", heavy: "heavy snow" };
 const PEAKS_TXT = { clear: "distant peaks clear", partly_hidden: "distant peaks partly hidden", hidden: "distant peaks hidden" };
 const LEVEL_TXT = { none: "No line", short: "Short", moderate: "Moderate", long: "Long", very_long: "Very long", unknown: "Can't tell" };
-const LIFT_NAME = { goats_eye: "Goat's Eye", strawberry: "Strawberry", standish: "Standish", jackrabbit: "Jackrabbit / Wolverine area" };
+const LIFT_NAME = { goats_eye: "Goat's Eye", strawberry: "Strawberry", standish: "Standish", jackrabbit: "Jackrabbit / Wolverine area", village: "Village" };
 const CROWD_TXT = { quiet: "Quiet", moderate: "Moderate", busy: "Busy", very_busy: "Very busy" };
 const CROWD_N = { quiet: 0, moderate: 2, busy: 3, very_busy: 4 };
 const ageMin = (utc) => (utc ? (Date.now() - Date.parse(utc)) / 60000 : Infinity);
@@ -562,10 +562,11 @@ function renderNow() {
   }
   if (fresh(L && L.lines, 45)) {
     const lifts = L.lines.lifts || {};
-    const rows = ["goats_eye", "strawberry", "standish", "jackrabbit"].filter((k) => lifts[k]).map((k) => {
+    const rows = ["village", "goats_eye", "strawberry", "standish", "jackrabbit"].filter((k) => lifts[k]).map((k) => {
       const x = lifts[k];
       if (!x.running) return `<span class="ln off"><b>${LIFT_NAME[k]}</b> Not running</span>`;
       if (!x.visible || x.level === "unknown" || x.crowd === "unknown") return `<span class="ln off"><b>${LIFT_NAME[k]}</b> Can't see</span>`;
+      if (k === "village") return `<span class="ln lv${CROWD_N[x.crowd] ?? 0}"><b>${LIFT_NAME[k]}</b> ${CROWD_TXT[x.crowd] || ""}${x.people_in_view ? ` · ~${x.people_in_view} people` : ""}</span>`;
       if (k === "jackrabbit") return `<span class="ln lv${CROWD_N[x.crowd] ?? 0}"><b>${LIFT_NAME[k]}</b> ${CROWD_TXT[x.crowd] || ""}${x.skiers_in_view ? ` · ~${x.skiers_in_view} skiers` : ""}</span>`;
       return `<span class="ln lv${LEVEL_N[x.level] ?? 0}"><b>${LIFT_NAME[k]}</b> ${LEVEL_TXT[x.level] || ""}</span>`;
     }).join("");
@@ -608,7 +609,7 @@ function renderCrowds() {
     const pairs = [...byHour.entries()].sort((a, b) => a[0] - b[0])
       .map(([hr, vs]) => [hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`, Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)]);
     const top = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
-    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day <small>${lift === "jackrabbit" ? "skiers in view" : "people in line"}${top ? ` · busiest around ${fmtHour(+top[0].slice(0, 2))}` : ""}</small></div>${bars(pairs)}`;
+    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day <small>${lift === "jackrabbit" ? "skiers in view" : lift === "village" ? "people in view" : "people in line"}${top ? ` · busiest around ${fmtHour(+top[0].slice(0, 2))}` : ""}</small></div>${bars(pairs)}`;
   }
   const d = (x) => `${x.dow} ${dateShort(x.date)}${x.type === "holiday" ? " (holiday)" : ""}`;
   if ((C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, 3).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, 3).map(d).join(", ")}</p>`;
