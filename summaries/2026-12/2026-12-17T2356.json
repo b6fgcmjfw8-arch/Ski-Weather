@@ -1,0 +1,74 @@
+{
+ "headline": "Snow returns Friday; about 30 cm likely through Monday.",
+ "conditions": "Only a few cm have fallen since last week's storm, which left 43 cm up top over seven days. Friday brings about 9 cm (7\u201317 cm) by early afternoon. Expect flat light, summit wind near 72 km/h and a feels-like of \u221212\u00b0C. More snow comes daily through Monday, then a clear, bitter cold spell.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-20",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "About 23 cm total, windy Friday; medium confidence."
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "More snow",
+   "detail": "About 9 cm, light wind; medium confidence."
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221225\u00b0C, wind chill \u221236 up top."
+  }
+ ],
+ "best_day": "Tuesday: deep fresh snow, sun and light wind, but very cold",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Saturday and Sunday"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-18T05:56:17Z",
+ "generated_local": "2026-12-17T23:56",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10258,
+  "output": 1722
+ }
+}
