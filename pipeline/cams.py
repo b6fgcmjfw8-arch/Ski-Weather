@@ -102,12 +102,13 @@ LIFT_CAM = {"goats_eye": "goats_eye", "strawberry": "strawberry_standish", "stan
             "jackrabbit": "jackrabbit_unload"}
 _LINE = {
     "type": "object", "additionalProperties": False,
-    "required": ["visible", "people_in_line", "level", "confidence"],
+    "required": ["visible", "people_in_line", "level", "maze_fill_pct", "confidence"],
     "properties": {
         "visible": {"type": "boolean", "description": "Is this lift's load area and maze visible and readable? False if its image wasn't provided."},
         "people_in_line": {"type": "integer", "description": "Rough number of people waiting in the line (not on chairs). 0 if none."},
         "level": {"type": "string", "enum": ["none", "short", "moderate", "long", "very_long", "unknown"],
                   "description": "none = no one waiting; short = walk on or a few rows; moderate = maze partly full; long = maze full; very_long = spilling out of the maze."},
+        "maze_fill_pct": {"type": "integer", "description": "Roughly how much of the lift-line maze is occupied, 0-100 (over 100 if the line spills out)."},
         "confidence": CONF,
     },
 }
@@ -124,8 +125,13 @@ _AREA = {
         "confidence": CONF,
     },
 }
-SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS,
-                "properties": {**{k: _LINE for k in LINE_IDS}, **{k: _AREA for k in AREA_IDS}}}
+BUSY_SCALE = ("1 = empty, walk-on everywhere; 2 = very quiet; 3 = a quiet weekday; 4 = some short lines; "
+              "5 = a typical weekend morning, moderate lines at the main lifts; 6 = busy; 7 = long lines at the "
+              "main lifts; 8 = very busy, mazes full; 9 = holiday peak, lines spilling out; 10 = packed everywhere.")
+SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS + ["busyness", "busyness_reason"],
+                "properties": {**{k: _LINE for k in LINE_IDS}, **{k: _AREA for k in AREA_IDS},
+                               "busyness": {"type": "integer", "description": "Overall, how busy the resort looks across the images provided, 1-10: " + BUSY_SCALE},
+                               "busyness_reason": {"type": "string", "description": "Max 12 words: what drove the rating."}}}
 
 
 def _get(url):
@@ -271,11 +277,13 @@ def read(mode, now_utc, site="site"):
                       f"Local time {now_l:%a %H:%M}. Report each lift: Goat's Eye from image goats_eye; Strawberry "
                       "and Standish from image strawberry_standish; the Jackrabbit / Wolverine area from image "
                       "jackrabbit_unload. A lift whose image wasn't provided: visible=false.")
+    busy = out.get("busyness")
     lifts = {}
     for k in LIFT_IDS:
         x = out.get(k, {}) if LIFT_CAM[k] in shown else {}
         lifts[k] = {"running": bool(running.get(k)), **({k2: v for k2, v in x.items()} if running.get(k) else {})}
-    return {**base, "images": shown, "lifts": lifts, "usage": usage}
+    return {**base, "images": shown, "lifts": lifts, "busyness": max(1, min(10, busy)) if isinstance(busy, int) else None,
+            "busyness_reason": out.get("busyness_reason"), "usage": usage}
 
 
 # ------------------------------------------------------------------ storage & summary
@@ -471,6 +479,38 @@ def summarise(readings, now_utc, status=None):
                      "usd_per_month_est": round(usd / span_days * 30, 1)}}
 
 
+def daily_records(readings, score_log=None):
+    """One record per day: busyness 1-10 (mean of readings 10:00-15:00), peak and when, day of
+    week / type, readings count, and the day's conditions (snow, temperature, wind, score, sky)."""
+    days = {}
+    for r in readings:
+        if r.get("mode") == "lines" and r.get("busyness"):
+            days.setdefault(r["at"][:10], []).append((r["at"][11:16], r["busyness"]))
+    sky = {}
+    for r in readings:
+        v = r.get("village") or {}
+        if r.get("mode") == "hourly" and v.get("shown") and "10:00" <= r["at"][11:16] <= "15:00":
+            sky.setdefault(r["at"][:10], []).append(v.get("sky"))
+    out = {}
+    for d, rs in sorted(days.items()):
+        core = [b for t, b in rs if "10:00" <= t <= "15:00"]
+        pk = max(rs, key=lambda x: x[1])
+        e = (score_log or {}).get(d, {})
+        sc = e.get("final") or e.get("day_of") or {}
+        wx = sc.get("wx") or {}
+        skies = [x for x in sky.get(d, []) if x]
+        out[d] = {
+            "dow": DOW[dt.date.fromisoformat(d).weekday()], "type": day_type(d),
+            "busyness": round(st.mean(core), 1) if core else None, "peak": pk[1], "peak_at": pk[0],
+            "n_readings": len(rs), "n_core": len(core),
+            "fresh_snow_24h_cm": wx.get("snow_24h"), "overnight_cm": wx.get("overnight_cm"),
+            "temp_c": wx.get("t_lift"), "feels_c": wx.get("feels_like"), "wind_up_top_kmh": wx.get("wind_felt"),
+            "day_score": sc.get("score"),
+            "sky": max(set(skies), key=skies.count) if skies else None,
+        }
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["hourly", "lines"], required=True)
@@ -505,6 +545,11 @@ def main():
     else:
         print("cams: ANTHROPIC_API_KEY not set; no new reading", file=sys.stderr)
     readings = all_readings(args.history)
+    try:   # the daily busyness record, for analysis
+        score_log = _load(os.path.join(args.history, "scores", "log.json"), {})
+        _save(os.path.join(args.history, "obs", "crowds", "daily.json"), daily_records(readings, score_log))
+    except Exception as e:  # noqa: BLE001
+        print(f"cams: daily record failed ({type(e).__name__}: {e})", file=sys.stderr)
     if readings:
         try:
             _save(os.path.join(args.site, "data", "cams.json"), summarise(readings, now, status), compact=True)
