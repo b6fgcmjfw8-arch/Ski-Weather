@@ -67,7 +67,7 @@ jobs:
           git config user.email "forecast-bot@users.noreply.github.com"
           git add -A
           git commit -qm "lifts: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
-          for i in 1 2 3; do git push -q origin data && break; sleep 5; git pull -q --rebase origin data || true; done
+          for i in 1 2 3 4 5 6; do git push -q origin data && break; sleep $((i*10)); git pull -q --rebase origin data || true; done
 
       - name: Stamp asset versions
         run: |
@@ -84,7 +84,14 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.first_try.outputs.page_url }}
     steps:
+      - id: first_try
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying
+        if: steps.first_try.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.first_try.outcome == 'failure'
         uses: actions/deploy-pages@v4
