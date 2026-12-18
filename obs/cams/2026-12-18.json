@@ -572,5 +572,51 @@
    "usd": 0.0239,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T10:35",
+  "at_utc": "2026-12-18T16:35:24Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 15,
+    "level": "short",
+    "maze_fill_pct": 15,
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 4,
+    "level": "short",
+    "maze_fill_pct": 5,
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "few_riders",
+    "skiers_in_view": 14,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "busyness": 3,
+  "busyness_reason": "Short lines at Strawberry and Standish; light traffic at Jackrabbit top",
+  "usage": {
+   "in": 4947,
+   "out": 255,
+   "usd": 0.0249,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
