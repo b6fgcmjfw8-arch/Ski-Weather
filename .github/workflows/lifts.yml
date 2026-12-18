@@ -57,7 +57,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic; fi
+          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic pillow; fi
           python -m pipeline.cams --mode lines --history history --site site
 
       - name: Commit lift history

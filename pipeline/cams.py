@@ -33,6 +33,12 @@ TZ = ZoneInfo("America/Edmonton")
 MODEL = "claude-opus-5-5"
 PRICE_IN, PRICE_OUT = 4.0, 20.0          # USD per million tokens (Claude Opus 5.5)
 CAM = "https://cameras.skibanff.com/dynamic/{id}m"   # 1280x720
+CAM_L = "https://cameras.skibanff.com/dynamic/{id}l"  # 1920x1080
+# Cameras sent as zoomed-in crops of the 1920x1080 image: (left, top, right, bottom) fractions.
+# The Village view: drop the top third (sky and trees, never people) and split the rest in two,
+# so small people far away are ~1.5x larger for about the same cost.
+CROPS = {"village_overview": [("left half: the runs and chairlift", (0.0, 0.34, 0.5, 0.8)),
+                              ("right half: the lodge and plaza", (0.5, 0.34, 1.0, 0.8))]}
 VILLAGE_LATLON = (51.0793, -115.7818)
 
 CAMS_HOURLY = [("135", "storm_board", "The Storm Board: two blue measuring sticks (left in cm, right in "
@@ -132,9 +138,11 @@ BUSY_SCALE = ("1 = empty, walk-on everywhere; 2 = very quiet; 3 = a quiet weekda
               "main lifts; 8 = very busy, mazes full; 9 = holiday peak, lines spilling out; 10 = packed everywhere.")
 _VILLAGE = {
     "type": "object", "additionalProperties": False,
-    "required": ["visible", "people_in_view", "crowd", "confidence"],
+    "required": ["visible", "visibility", "people_in_view", "crowd", "confidence"],
     "properties": {
         "visible": {"type": "boolean", "description": "Is the Village view visible and readable? False if its image wasn't provided."},
+        "visibility": {"type": "string", "enum": ["clear", "reduced", "poor"],
+                       "description": "How well people can be seen: reduced = light snow / haze, some far people hard to make out; poor = fog or heavy snow, the count is likely low."},
         "people_in_view": {"type": "integer", "description": "Rough number of people visible in the whole image (skiing, standing, walking)."},
         "crowd": {"type": "string", "enum": ["quiet", "moderate", "busy", "very_busy", "unknown"],
                   "description": "quiet = a few people scattered; moderate = steady flow; busy = groups everywhere, runs busy; very_busy = crowded throughout."},
@@ -173,11 +181,38 @@ def _image_blocks(cams):
             print(f"cams: {key} is showing Sunshine's 'webcam unavailable' picture", file=sys.stderr)
             DOWN.append(key)
             continue
-        blocks.append({"type": "text", "text": f"Image `{key}`: {desc}"})
-        blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
-                                                   "data": base64.standard_b64encode(data).decode()}})
+        crops = _crops(cid, key, stamp) if key in CROPS else None
+        if crops:
+            blocks.append({"type": "text", "text": f"Image `{key}` (sent as {len(crops)} zoomed-in parts of one view; "
+                                                    f"count each person once): {desc}"})
+            for label, jpg in crops:
+                blocks.append({"type": "text", "text": f"`{key}`, {label}:"})
+                blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                                           "data": base64.standard_b64encode(jpg).decode()}})
+        else:
+            blocks.append({"type": "text", "text": f"Image `{key}`: {desc}"})
+            blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                                       "data": base64.standard_b64encode(data).decode()}})
         shown.append(key)
     return blocks, shown
+
+
+def _crops(cid, key, stamp):
+    """The camera's 1920x1080 image cut into CROPS[key] parts, as JPEGs; None if that fails."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(_get(f"{CAM_L.format(id=cid)}?t={stamp}"))).convert("RGB")
+        W, H = im.size
+        out = []
+        for label, (l, t, r, b) in CROPS[key]:
+            buf = io.BytesIO()
+            im.crop((int(l * W), int(t * H), int(r * W), int(b * H))).save(buf, "JPEG", quality=85)
+            out.append((label, buf.getvalue()))
+        return out
+    except Exception as e:  # noqa: BLE001  fall back to the whole 1280x720 image
+        print(f"cams: {key}: zoomed crops unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        return None
 
 
 def _ask(blocks, schema, instruction):
