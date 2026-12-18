@@ -19,6 +19,7 @@ import argparse
 import base64
 import datetime as dt
 import glob
+import hashlib
 import json
 import os
 import statistics as st
@@ -113,8 +114,14 @@ def _get(url):
         return r.read()
 
 
+# Sunshine's "Sorry current webcam image unavailable" picture (sha256 of the 1280x720 file):
+# a camera showing it is down, and isn't sent to Claude
+PLACEHOLDER_SHA256 = {"a7d689262c6eb7ab"}
+DOWN = []   # keys of cameras found down on this run
+
+
 def _image_blocks(cams):
-    """[label text, image] pairs for the request, skipping cams that fail to load."""
+    """[label text, image] pairs for the request, skipping cams that fail to load or are down."""
     blocks, shown = [], []
     stamp = int(dt.datetime.now(dt.timezone.utc).timestamp() // 60)
     for cid, key, desc in cams:
@@ -122,6 +129,10 @@ def _image_blocks(cams):
             data = _get(f"{CAM.format(id=cid)}?t={stamp}")
         except Exception as e:  # noqa: BLE001
             print(f"cams: {key} unavailable ({e})", file=sys.stderr)
+            continue
+        if hashlib.sha256(data).hexdigest()[:16] in PLACEHOLDER_SHA256:
+            print(f"cams: {key} is showing Sunshine's 'webcam unavailable' picture", file=sys.stderr)
+            DOWN.append(key)
             continue
         blocks.append({"type": "text", "text": f"Image `{key}`: {desc}"})
         blocks.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
@@ -204,11 +215,18 @@ def read(mode, now_utc, site="site"):
         if (now_l.hour >= 20 or now_l.hour < 5) and now_l.hour not in NIGHT_BOARD_HOURS:
             return None
         blocks, shown = _image_blocks(CAMS_HOURLY + (CAMS_SKY if day else []))
-        if "storm_board" not in shown:
+        board_down = {"readable": False, "cm": None, "obstruction": "camera_down", "confidence": "high",
+                      "note": "Sunshine's camera is showing 'image unavailable'"}
+        if not shown:
+            if "storm_board" in DOWN:   # nothing to read, but record that the camera is down (no cost)
+                return {**base, "images": [], "storm_board": board_down, "usage": {"usd": 0}}
             return None
         out, usage = _ask(blocks, SCHEMA_HOURLY,
                           f"Local time {now_l:%a %H:%M}. Read each image provided. Read both sticks of the Storm "
-                          "Board independently. For images not provided, set shown=false and use unknown.")
+                          "Board independently. For images not provided, set shown=false and use unknown (for the "
+                          "Storm Board: readable=false).")
+        if "storm_board" not in shown:
+            out["storm_board"] = dict(board_down) if "storm_board" in DOWN else {"readable": False, "cm": None, "obstruction": "other", "confidence": "low", "note": "image not loaded"}
         b = out.get("storm_board", {})
         if not b.get("readable"):
             b["cm"] = None

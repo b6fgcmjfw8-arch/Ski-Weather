@@ -532,8 +532,8 @@ function renderNow() {
     const hr = c.time ? +c.time.slice(0, 2) : 15;
     const clearTxt = (seen ? `cleared by ${dayShort(cdate)} ${fmtHour(hr)} · seen on camera` : `cleared ${dayShort(cdate)} 3 pm · daily schedule`)
       + ((c.skipped || []).length ? ` (not cleared ${[...c.skipped].sort().map(dayShort).join(", ")})` : "");
-    const OBS = { frost: "frost on the lens", snow_on_lens: "snow on the lens", glare: "glare", dark: "too dark" };
-    const val = b.readable && b.cm != null ? `~${Math.round(b.cm)} cm` : "Can't read";
+    const OBS = { frost: "frost on the lens", snow_on_lens: "snow on the lens", glare: "glare", dark: "too dark", camera_down: "Sunshine's camera is down" };
+    const val = b.readable && b.cm != null ? `~${Math.round(b.cm)} cm` : b.obstruction === "camera_down" ? "Camera down" : "Can't read";
     const sub = [b.readable && b.cm != null && (b.sticks_agree === false || b.confidence === "low") ? "uncertain" : "",
       !b.readable && OBS[b.obstruction] ? OBS[b.obstruction] : "", stampFor(b.at)].filter(Boolean).join(" · ");
     items.push(`<div class="now-item"><small>Storm Board</small><b>${val}</b><span>since ${clearTxt}<br>read ${esc(sub)}</span></div>`);
