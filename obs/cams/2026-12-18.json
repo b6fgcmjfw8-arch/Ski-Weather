@@ -1105,5 +1105,97 @@
    "usd": 0.0332,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T14:23",
+  "at_utc": "2026-12-18T20:23:32Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 18,
+   "inches": 8,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Snow just below 20 cm and 10 in marks",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "light",
+   "confidence": "low"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "hidden",
+   "confidence": "high"
+  },
+  "usage": {
+   "in": 5186,
+   "out": 522,
+   "usd": 0.0312,
+   "model": "claude-opus-5-5"
+  }
+ },
+ {
+  "at": "2026-12-18T14:23",
+  "at_utc": "2026-12-18T20:23:42Z",
+  "mode": "lines",
+  "images": [
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 30,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "reduced",
+    "people_in_view": 45,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -6.0,
+   "temp_village_at": "2026-12-18T13:21",
+   "temp_top_c": -10.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -6.4,
+   "fc_feels_c": -11.2,
+   "fc_wind_up_top_kmh": 57,
+   "fc_cloud_pct": 83,
+   "fc_snow_cm_h": 0.7
+  },
+  "busyness": 5,
+  "busyness_reason": "Steady traffic at Jackrabbit unload and Village plaza; lift lines not visible",
+  "usage": {
+   "in": 5559,
+   "out": 305,
+   "usd": 0.0283,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
