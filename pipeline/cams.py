@@ -283,6 +283,37 @@ def lift_running(site, now_l):
     return out
 
 
+def weather_now(site, now_l):
+    """Weather at the time of a reading, saved with it for later analysis: Sunshine's measured
+    temperatures (Village and up top, from the webcam page) and the forecast hour's feels-like,
+    wind up top, cloud and snowfall."""
+    wx = {}
+    try:
+        with open(os.path.join(site, "data", "obs.json")) as f:
+            T = json.load(f).get("cam_temps") or []
+        vil = [x for x in T if x.get("elev_m", 9999) <= 2150]
+        top = sorted((x for x in T if 2300 <= x.get("elev_m", 0) < 3000), key=lambda x: -x["elev_m"])
+        if vil:
+            wx["temp_village_c"], wx["temp_village_at"] = vil[0]["temp_c"], vil[0]["time"]
+        if top:
+            wx["temp_top_c"], wx["temp_top_elev_m"] = top[0]["temp_c"], top[0]["elev_m"]
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        with open(os.path.join(site, "data", "forecast.json")) as f:
+            F = json.load(f)
+        i = F["times"].index(now_l.strftime("%Y-%m-%dT%H:00"))
+        H, S = F["hourly"]["mid"], F["hourly"]["summit"]
+        g = lambda arr: arr[i] if arr and i < len(arr) else None  # noqa: E731
+        felt = None if g(S.get("gust")) is None and g(S.get("w700")) is None else max(g(S.get("gust")) or 0, 0.8 * (g(S.get("w700")) or 0))
+        wx.update({"fc_temp_c": g(H.get("temp")), "fc_feels_c": g(H.get("feels")),
+                   "fc_wind_up_top_kmh": None if felt is None else round(felt),
+                   "fc_cloud_pct": g(H.get("cloud")), "fc_snow_cm_h": g(H.get("snow"))})
+    except (OSError, ValueError, KeyError):
+        pass
+    return wx
+
+
 def read(mode, now_utc, site="site"):
     now_l = now_utc.astimezone(TZ)
     if not in_season(now_l):
@@ -335,7 +366,8 @@ def read(mode, now_utc, site="site"):
     for k in LIFT_IDS:
         x = out.get(k, {}) if LIFT_CAM[k] in shown else {}
         lifts[k] = {"running": bool(running.get(k)), **({k2: v for k2, v in x.items()} if running.get(k) else {})}
-    return {**base, "images": shown, "lifts": lifts, "busyness": max(1, min(10, busy)) if isinstance(busy, int) else None,
+    return {**base, "images": shown, "lifts": lifts, "wx": weather_now(site, now_l),
+            "busyness": max(1, min(10, busy)) if isinstance(busy, int) else None,
             "busyness_reason": out.get("busyness_reason"), "usage": usage}
 
 
@@ -535,10 +567,14 @@ def summarise(readings, now_utc, status=None):
 def daily_records(readings, score_log=None):
     """One record per day: busyness 1-10 (mean of readings 10:00-15:00), peak and when, day of
     week / type, readings count, and the day's conditions (snow, temperature, wind, score, sky)."""
-    days = {}
+    days, temps = {}, {}
     for r in readings:
         if r.get("mode") == "lines" and r.get("busyness"):
             days.setdefault(r["at"][:10], []).append((r["at"][11:16], r["busyness"]))
+        w = r.get("wx") or {}
+        for k in ("temp_village_c", "temp_top_c"):
+            if w.get(k) is not None:
+                temps.setdefault(r["at"][:10], {}).setdefault(k, []).append(w[k])
     sky = {}
     for r in readings:
         v = r.get("village") or {}
@@ -560,6 +596,8 @@ def daily_records(readings, score_log=None):
             "temp_c": wx.get("t_lift"), "feels_c": wx.get("feels_like"), "wind_up_top_kmh": wx.get("wind_felt"),
             "day_score": sc.get("score"),
             "sky": max(set(skies), key=skies.count) if skies else None,
+            "measured_village_mean_c": round(st.mean(temps[d]["temp_village_c"]), 1) if temps.get(d, {}).get("temp_village_c") else None,
+            "measured_coldest_c": min(temps[d].get("temp_village_c", []) + temps[d].get("temp_top_c", [])) if temps.get(d) else None,
         }
     return out
 
