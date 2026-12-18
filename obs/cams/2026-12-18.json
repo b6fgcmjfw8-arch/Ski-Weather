@@ -767,5 +767,71 @@
    "usd": 0.0332,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-18T12:05",
+  "at_utc": "2026-12-18T18:05:28Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 4,
+    "level": "short",
+    "maze_fill_pct": 10,
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 30,
+    "level": "moderate",
+    "maze_fill_pct": 45,
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "few_riders",
+    "skiers_in_view": 10,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "poor",
+    "people_in_view": 55,
+    "crowd": "moderate",
+    "confidence": "low"
+   }
+  },
+  "wx": {
+   "temp_village_c": -4.0,
+   "temp_village_at": "2026-12-18T10:32",
+   "temp_top_c": -8.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -6.6,
+   "fc_feels_c": -11.0,
+   "fc_wind_up_top_kmh": 54,
+   "fc_cloud_pct": 91,
+   "fc_snow_cm_h": 0.3
+  },
+  "busyness": 5,
+  "busyness_reason": "Standish maze partly full; Strawberry short; steady village traffic in snow",
+  "usage": {
+   "in": 6812,
+   "out": 299,
+   "usd": 0.0332,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
