@@ -1,0 +1,74 @@
+{
+ "headline": "17 cm at mid-mountain; Sunday looks best, more snow Monday",
+ "conditions": "Fresh snow today: 17 cm in 24 h at mid-mountain, 6 cm up top. Early flurries give way to sunny periods, around \u221210\u00b0C. Sunday stays light-winded before flurries return in the evening. Monday brings about 14 cm but flat light, then it turns clear and cold midweek.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-20",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "Snow Sunday night",
+   "detail": "About 14 cm by Monday, high confidence"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221224\u00b0C, summit wind chill \u221234"
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-24",
+   "kind": "wind",
+   "title": "Windy, flat light",
+   "detail": "Summit gusts near 53 km/h, medium confidence"
+  }
+ ],
+ "best_day": "Sunday: settled fresh snow, light wind, feels around \u221213\u00b0C",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Saturday and Sunday"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-19T12:23:45Z",
+ "generated_local": "2026-12-19T06:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10282,
+  "output": 1258
+ }
+}
