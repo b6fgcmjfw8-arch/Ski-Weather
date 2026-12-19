@@ -1,0 +1,81 @@
+{
+ "headline": "10 cm fresh with more tonight; Saturday and Tuesday look best",
+ "conditions": "The resort reports 10 cm in 24 h up top and 32 cm this week, with flurries continuing tonight. Saturday should ski soft and fresh, with sunny periods developing, light wind and highs near \u221210\u00b0C. Sunday stays cloudy and cooler. More snow is likely Sunday night into Monday, then a colder, brighter spell midweek.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-18",
+   "end_date": "2026-12-19",
+   "kind": "snow",
+   "title": "Snow continues",
+   "detail": "Storm total near 20 cm, likely"
+  },
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "More snow Monday",
+   "detail": "Model ~9 cm; resort forecaster less snowy"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-22",
+   "kind": "clear",
+   "title": "Sunny breaks",
+   "detail": "Partly sunny, light wind, high confidence"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221225\u00b0C; wind chill \u221236 up top"
+  }
+ ],
+ "best_day": "Tuesday: fresh snow, sunny breaks, light wind, but very cold",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Saturday and Sunday"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Year's Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-19T00:23:48Z",
+ "generated_local": "2026-12-18T18:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10335,
+  "output": 1942
+ }
+}
