@@ -701,12 +701,14 @@ function renderSummary() {
     $("#ai-headline").textContent = "Summary not available yet.";
     for (const id of fields) $(id).innerHTML = "";
     $("#ai-conditions").textContent = "It's written automatically a few times a day.";
+    $("#ai-time").textContent = "";
     $("#ai-wx").innerHTML = "";
     $("#ai-wx-card").hidden = true;
     $("#ai-events-card").hidden = true;
     return;
   }
   $("#ai-headline").textContent = SUM.headline || "";
+  $("#ai-time").textContent = SUM.generated_local ? `Updated ${stampFor(SUM.generated_local)}` : "";
   // Bullets (current format) or a paragraph (older summaries); "Mon: …" leads are bolded
   const bullets = (v) => Array.isArray(v)
     ? `<ul class="ai-list">${v.map((b) => { const m = /^([A-Z][a-z]{2,8}(?: \d{1,2})?):\s*(.*)$/.exec(b);
