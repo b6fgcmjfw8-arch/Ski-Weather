@@ -556,5 +556,71 @@
    "usd": 0.0332,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-19T11:05",
+  "at_utc": "2026-12-19T17:05:23Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 25,
+    "level": "moderate",
+    "maze_fill_pct": 40,
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 25,
+    "level": "moderate",
+    "maze_fill_pct": 55,
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "empty",
+    "skiers_in_view": 25,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "reduced",
+    "people_in_view": 100,
+    "crowd": "busy",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -9.0,
+   "temp_village_at": "2026-12-19T09:20",
+   "temp_top_c": -13.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -11.1,
+   "fc_feels_c": -13.7,
+   "fc_wind_up_top_kmh": 22,
+   "fc_cloud_pct": 90,
+   "fc_snow_cm_h": 0.8
+  },
+  "busyness": 6,
+  "busyness_reason": "Saturday; moderate mazes at Standish/Strawberry, busy Village plaza",
+  "usage": {
+   "in": 6812,
+   "out": 304,
+   "usd": 0.0333,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
