@@ -51,13 +51,14 @@
    "12:35": 5,
    "13:05": 5,
    "13:35": 6,
-   "14:05": 5
+   "14:05": 5,
+   "14:35": 5
   },
-  "busyness": 5.6,
+  "busyness": 5.5,
   "peak": 7,
   "peak_at": "10:35",
-  "n_readings": 10,
-  "n_core": 9,
+  "n_readings": 11,
+  "n_core": 10,
   "fresh_snow_24h_cm": 19.0,
   "overnight_cm": 12.2,
   "temp_c": -10.5,
