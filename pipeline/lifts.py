@@ -18,6 +18,29 @@ from . import obs
 TZ = ZoneInfo("America/Edmonton")
 
 
+def grooming_seen(hist, data):
+    """When the groomed-runs list last changed. Sunshine's page carries no timestamp for the
+    grooming report, so we note the first check that saw a new list: the report went up
+    between the previous check and that one (checks run at least hourly, day and night).
+    Only the current list and that time are kept, not a history of grooming."""
+    groomed = sorted(t["name"] for a in data["areas"] for t in a["trails"] if t["groomed"])
+    path = os.path.join(hist, "obs", "groomed_state.json")
+    try:
+        with open(path) as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = None
+    if not st or st.get("groomed") != groomed:
+        st = {"groomed": groomed, "seen_local": data["checked_local"],
+              "prev_check_local": st.get("last_check_local") if st else None}
+    st["last_check_local"] = data["checked_local"]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(st, f, separators=(",", ":"))
+    # with no earlier check we only know the list was already there
+    return {"at": st["seen_local"], "after": st.get("prev_check_local")}
+
+
 def update(hist, site):
     now = dt.datetime.now(dt.timezone.utc)
     try:
@@ -30,6 +53,8 @@ def update(hist, site):
         return False
     data["checked_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     data["checked_local"] = now.astimezone(TZ).strftime("%Y-%m-%dT%H:%M")
+    if hist:
+        data["groomed_seen"] = grooming_seen(hist, data)
     os.makedirs(os.path.join(site, "data"), exist_ok=True)
     with open(os.path.join(site, "data", "lifts.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"))

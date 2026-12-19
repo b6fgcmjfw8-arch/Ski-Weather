@@ -631,13 +631,21 @@ function renderCrowds() {
   $("#crowds").innerHTML = h;
 }
 
+// When the grooming report changed: Sunshine gives no time, so it's the window between the
+// last check that had the old list and the first that had the new one.
+function groomedWhen(g) {
+  if (!g || !g.at) return "";
+  const title = g.after ? `New grooming list first seen ${stampFor(g.at)} (not there at ${stampFor(g.after)})` : "";
+  return `<div class="rng" style="white-space:nowrap" title="${title}">${g.after ? "Posted" : "Same since"} ${stampFor(g.at)}</div>`;
+}
+
 function renderOpen() {
   const L = LIFTS;
   if (!L) { $("#open-tiles").innerHTML = `<p class="note">Lift status not available yet.</p>`; return; }
   const S = L.summary;
   $("#lifts-time").textContent = `Sunshine · checked ${stampFor(L.checked_local)}`;
   const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div>${b ? `<span class="tbar" aria-hidden="true"><i style="width:${Math.round((a / b) * 100)}%"></i></span>` : ""}</div>`;
-  $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null);
+  $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null).replace(/<\/div>$/, `${groomedWhen(L.groomed_seen)}</div>`);
 
   const lifts = [...L.lifts].sort((a, b) => (a.status === "Open" ? 0 : 1) - (b.status === "Open" ? 0 : 1) || a.name.localeCompare(b.name));
   $("#lift-list").innerHTML = lifts.map((x) => `<div class="orow ${(x.status || "").toLowerCase()}">
