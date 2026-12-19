@@ -3,7 +3,7 @@ import { columns, lines, hideTip } from "./charts.js?v=__V__";
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS, LIFTS, SUM, CAMOBS;
+let F, OBS, LIFTS, SUM, CAMOBS, ALERTS;
 
 // ---------------------------------------------------------------- icons (inline SVG, themed by CSS)
 const CLOUD = (dy = 0, cls = "cl") => `<g transform="translate(0 ${dy})"><circle class="${cls}" cx="8" cy="14.6" r="4.4"/><circle class="${cls}" cx="13.2" cy="11.4" r="5.6"/><circle class="${cls}" cx="18" cy="15" r="3.9"/><rect class="${cls}" x="8" y="14" width="10" height="5" rx="1"/></g>`;
@@ -695,6 +695,30 @@ function dateSpan(a, b) {
   if (!ok(b) || b === a) return `${dayShort(a)} ${dateShort(a)}`;
   return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
 }
+// Environment Canada alerts for Sunshine / Banff, at the top of the Summary page.
+// Warnings get their risk colour (yellow/orange/red); watches, advisories and statements are amber.
+function renderAlerts() {
+  const box = $("#wx-alerts");
+  const list = (ALERTS && ALERTS.alerts) || [];
+  box.hidden = !list.length;
+  if (!list.length) { box.innerHTML = ""; return; }
+  const boiler = /^(Please continue to monitor|To report severe weather|###)/i;
+  box.innerHTML = list.map((a) => {
+    const paras = (a.text || "").split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !boiler.test(p));
+    const lead = paras.shift() || "";
+    const tone = a.type === "warning" ? (a.colour === "red" ? "red" : a.colour === "orange" ? "orange" : "warn") : "watch";
+    const when = [a.issued_local && `Issued ${stampFor(a.issued_local)}`, a.ends_local && `until ${stampFor(a.ends_local)}`].filter(Boolean).join(" · ");
+    return `<details class="wx-alert ${tone}"><summary>
+        <svg class="hi" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div><div class="t">${esc(a.name)}${a.type === "warning" && a.colour ? ` <small>${esc(a.colour)}</small>` : ""}</div>
+        <div class="l">${esc(lead)}</div>
+        <div class="m">Environment Canada · ${esc(when)} <span class="more">Details</span></div></div></summary>
+      ${paras.map((p) => `<p>${esc(p)}</p>`).join("")}
+      <p class="m">${esc(a.zone || "")} · <a href="${ALERTS.source}" target="_blank" rel="noopener">Environment Canada forecast for Banff</a></p>
+    </details>`;
+  }).join("");
+}
+
 function renderSummary() {
   const fields = ["#ai-conditions", "#ai-ahead", "#ai-best"];
   if (!SUM) {
@@ -897,6 +921,8 @@ async function main() {
     showTab(b.dataset.tab);
   }));
   SUM = await getJSON("data/summary.json").catch(() => null);
+  ALERTS = await getJSON("data/alerts.json").catch(() => null);
+  try { renderAlerts(); } catch (e) { console.error("renderAlerts failed", e); }
   try { renderSummary(); } catch (e) { console.error("renderSummary failed", e); }
   showTab(location.hash.slice(1));
   LIFTS = await getJSON("data/lifts.json").catch(() => null);

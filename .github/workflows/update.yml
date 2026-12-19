@@ -59,6 +59,14 @@ jobs:
       - name: Archive, observations, verification
         run: python -m pipeline.history --history history --site site
 
+      - name: Environment Canada weather alerts for Sunshine and Banff
+        continue-on-error: true
+        run: |
+          # start from the live file so a failed check keeps an alert that's still in effect
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsSL --retry 2 --retry-delay 5 "$BASE/data/alerts.json?t=$(date +%s)" -o site/data/alerts.json || rm -f site/data/alerts.json
+          python -m pipeline.alerts --site site
+
       - name: AI summary (Claude; skipped without the ANTHROPIC_API_KEY secret)
         if: github.ref == 'refs/heads/main'   # branch test runs don't spend on Claude
         env:
