@@ -1401,5 +1401,71 @@
    "usd": 0.0331,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-19T16:05",
+  "at_utc": "2026-12-19T22:05:22Z",
+  "mode": "lines",
+  "images": [
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 0,
+    "level": "none",
+    "maze_fill_pct": 0,
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 0,
+    "level": "none",
+    "maze_fill_pct": 0,
+    "confidence": "high"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "empty",
+    "skiers_in_view": 8,
+    "crowd": "quiet",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "clear",
+    "people_in_view": 80,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -10.0,
+   "temp_village_at": "2026-12-19T14:20",
+   "temp_top_c": -13.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -10.2,
+   "fc_feels_c": -10.3,
+   "fc_wind_up_top_kmh": 27,
+   "fc_cloud_pct": 33,
+   "fc_snow_cm_h": 0.0
+  },
+  "busyness": 3,
+  "busyness_reason": "Late afternoon, empty mazes, quiet unload; plaza moderately populated.",
+  "usage": {
+   "in": 6812,
+   "out": 297,
+   "usd": 0.0332,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
