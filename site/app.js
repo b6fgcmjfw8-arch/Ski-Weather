@@ -635,8 +635,7 @@ function renderCrowds() {
 // last check that had the old list and the first that had the new one.
 function groomedWhen(g) {
   if (!g || !g.at) return "";
-  const title = g.after ? `New grooming list first seen ${stampFor(g.at)} (not there at ${stampFor(g.after)})` : "";
-  return `<div class="rng" style="white-space:nowrap" title="${title}">${g.after ? "Posted" : "Same since"} ${stampFor(g.at)}</div>`;
+  return g.after ? `Grooming report posted ${stampFor(g.at)}` : `Grooming list unchanged since ${stampFor(g.at)}`;
 }
 
 function renderOpen() {
@@ -645,7 +644,9 @@ function renderOpen() {
   const S = L.summary;
   $("#lifts-time").textContent = `Sunshine · checked ${stampFor(L.checked_local)}`;
   const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div>${b ? `<span class="tbar" aria-hidden="true"><i style="width:${Math.round((a / b) * 100)}%"></i></span>` : ""}</div>`;
-  $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null).replace(/<\/div>$/, `${groomedWhen(L.groomed_seen)}</div>`);
+  $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null);
+  const gt = $("#groom-time");
+  if (gt) { gt.textContent = groomedWhen(L.groomed_seen); gt.hidden = !gt.textContent; }
 
   const lifts = [...L.lifts].sort((a, b) => (a.status === "Open" ? 0 : 1) - (b.status === "Open" ? 0 : 1) || a.name.localeCompare(b.name));
   $("#lift-list").innerHTML = lifts.map((x) => `<div class="orow ${(x.status || "").toLowerCase()}">
