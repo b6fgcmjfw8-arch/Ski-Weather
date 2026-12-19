@@ -34,5 +34,29 @@
   "sky": "flat_light",
   "measured_village_mean_c": -5.0,
   "measured_coldest_c": -11.0
+ },
+ "2026-12-19": {
+  "dow": "Sat",
+  "type": "weekend",
+  "busy_from": "09:35",
+  "busy_until": "09:35",
+  "quiet_again_at": null,
+  "busyness_by_time": {
+   "09:35": 4
+  },
+  "busyness": null,
+  "peak": 4,
+  "peak_at": "09:35",
+  "n_readings": 1,
+  "n_core": 0,
+  "fresh_snow_24h_cm": 19.0,
+  "overnight_cm": 12.0,
+  "temp_c": -10.5,
+  "feels_c": -11,
+  "wind_up_top_kmh": 28,
+  "day_score": 90,
+  "sky": null,
+  "measured_village_mean_c": -9.0,
+  "measured_coldest_c": -13.0
  }
 }
