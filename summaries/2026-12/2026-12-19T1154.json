@@ -1,0 +1,81 @@
+{
+ "headline": "19 cm in 24 hours; Sunday looks like the pick",
+ "conditions": "Soft, deep snow today after 19 cm in 24 hours (39 cm this week up top). Early flurries give way to sunny periods, feels around \u221212\u00b0C. Sunday stays mostly dry with light wind before Monday's next ~13 cm in flat light. Colder from Tuesday, with lows near \u221224\u00b0C midweek.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-21",
+   "kind": "snow",
+   "title": "Fresh snow",
+   "detail": "About 13 cm, flat light; high confidence."
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows \u221222 to \u221224\u00b0C; wind chill \u221235 up top."
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-24",
+   "kind": "wind",
+   "title": "Breezy up top",
+   "detail": "Summit gusts near 52 km/h, flat light."
+  },
+  {
+   "start_date": "2026-12-25",
+   "end_date": "2027-01-02",
+   "kind": "flat_light",
+   "title": "Grey, mostly dry",
+   "detail": "Overcast, light flurries only; low confidence."
+  }
+ ],
+ "best_day": "Sunday: deep fresh snow, light wind, sun before afternoon cloud",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Through Sunday"
+  },
+  {
+   "date": "2026-12-19",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-19T17:54:24Z",
+ "generated_local": "2026-12-19T11:54",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10239,
+  "output": 1419
+ }
+}
