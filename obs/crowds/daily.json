@@ -38,18 +38,19 @@
  "2026-12-19": {
   "dow": "Sat",
   "type": "weekend",
-  "busy_from": "09:35",
-  "busy_until": "10:05",
+  "busy_from": "10:35",
+  "busy_until": "10:35",
   "quiet_again_at": null,
   "busyness_by_time": {
    "09:35": 4,
-   "10:05": 5
+   "10:05": 5,
+   "10:35": 7
   },
-  "busyness": 5,
-  "peak": 5,
-  "peak_at": "10:05",
-  "n_readings": 2,
-  "n_core": 1,
+  "busyness": 6,
+  "peak": 7,
+  "peak_at": "10:35",
+  "n_readings": 3,
+  "n_core": 2,
   "fresh_snow_24h_cm": 19.0,
   "overnight_cm": 12.1,
   "temp_c": -10.6,
