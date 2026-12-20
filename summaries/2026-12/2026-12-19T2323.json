@@ -1,0 +1,74 @@
+{
+ "headline": "Good powder Sunday, then 15\u201325 cm storm Sunday night\u2013Monday",
+ "conditions": "Tomorrow should ski well: 19 cm fell in the 24 h to Saturday morning (39 cm in 7 days), with light wind, a high near \u221213\u00b0C, and sun early before cloud thickens. An Environment Canada special weather statement calls for 15\u201325 cm from Sunday evening through Monday, with gusty wind and blowing snow. Tuesday brings sun and colder temperatures.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-20",
+   "end_date": "2026-12-21",
+   "kind": "storm",
+   "title": "Storm likely",
+   "detail": "15\u201325 cm by Tuesday morning, high confidence"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold snap",
+   "detail": "Lows near \u221224\u00b0C, wind chill \u221235 up top"
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-25",
+   "kind": "flat_light",
+   "title": "Overcast, flat light",
+   "detail": "Grey skies, breezy up top, medium confidence"
+  }
+ ],
+ "best_day": "Sunday: 19 cm recent snow, light wind, sun before afternoon cloud",
+ "events": [
+  {
+   "date": "2026-12-19",
+   "title": "Santa On The Mountain",
+   "time": "all day",
+   "note": "Runs through Sunday"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s DJ set"
+  },
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "2000s club anthems apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-20T05:23:49Z",
+ "generated_local": "2026-12-19T23:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 10299,
+  "output": 1662
+ }
+}
