@@ -100,11 +100,11 @@
   "n_readings": 14,
   "n_core": 10,
   "fresh_snow_24h_cm": 5.5,
-  "overnight_cm": 1.7,
+  "overnight_cm": 2.1,
   "temp_c": -16.1,
   "feels_c": -14,
   "wind_up_top_kmh": 14,
-  "day_score": 95,
+  "day_score": 96,
   "sky": "overcast",
   "measured_village_mean_c": -13.9,
   "measured_coldest_c": -18.0
