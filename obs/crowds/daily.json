@@ -113,7 +113,7 @@
   "dow": "Mon",
   "type": "holiday",
   "busy_from": "10:05",
-  "busy_until": "13:05",
+  "busy_until": "13:35",
   "quiet_again_at": null,
   "busyness_by_time": {
    "09:35": 2,
@@ -123,13 +123,14 @@
    "11:35": 5,
    "12:05": 5,
    "12:35": 5,
-   "13:05": 5
+   "13:05": 5,
+   "13:35": 5
   },
-  "busyness": 4.7,
+  "busyness": 4.8,
   "peak": 5,
   "peak_at": "11:05",
-  "n_readings": 8,
-  "n_core": 7,
+  "n_readings": 9,
+  "n_core": 8,
   "fresh_snow_24h_cm": 10.0,
   "overnight_cm": 10.0,
   "temp_c": -15.1,
