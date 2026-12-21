@@ -294,6 +294,8 @@ def check(plan, cands, terr, today, now_l):
             pick(where + ".backup", level, bk.get("lift"), bk.get("runs") or [], a, b, backup=True)
         if lunch is not None and steps and any(_h(s["from"]) and _h(s["to"]) and _h(s["from"]) + 0.01 < lunch < _h(s["to"]) - 0.01 for s in steps):
             add(f"{level}.lunch", "lunch falls in the middle of a step")
+        if DAY_TEXT_BAN.search((p.get("lunch") or {}).get("why") or ""):
+            add(f"{level}.lunch", "wording: don't promise safety or mention gated zones")
         if DAY_TEXT_BAN.search(p.get("bail_out") or ""):
             add(f"{level}.bail_out", "wording: don't promise safety or mention gated zones")
     kinds = [r.get("for") for r in plan.get("runs_of_day") or []]
@@ -321,9 +323,13 @@ def check(plan, cands, terr, today, now_l):
     return bad
 
 
-def prune(plan, bad):
+def prune(plan, bad, today):
     """Drop whatever still fails; keep the rest."""
     hit = lambda k: k in bad  # noqa: E731
+    if hit("headline"):
+        plan["headline"] = today["snow"]["head"]
+    for k in set(bad) & set(plan.get("writeup") or {}):      # drop only the sentence at fault
+        plan["writeup"][k] = " ".join(x for x in re.split(r"(?<=[.!?])\s+", plan["writeup"][k]) if not DAY_TEXT_BAN.search(x))
     for level in LEVELS:
         p = plan["levels"][level]
         steps = []

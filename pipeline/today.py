@@ -331,7 +331,7 @@ def build(site, now_utc):
     if before >= 2 and snow["state"] == "dry":
         snow["head"], snow["text"] = f"About {before} cm overnight, then dry", "Done before the lifts open."
     elif before >= 1:
-        snow["text"] = f"About {before} cm overnight before lifts open. {snow['text']}".strip()
+        snow["text"] = f"About {before} cm {'overnight' if roll else 'more'} before lifts open. {snow['text']}".strip()
     # Measured overnight snow first, once this morning's report is in
     rep = (load(site, "obs.json") or {}).get("resort") or {}
     got = (rep.get("upper") or {}).get("overnight")

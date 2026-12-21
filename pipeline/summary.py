@@ -345,7 +345,7 @@ def generate(site, hist=None, prev=None, now=None):
     now_l = now.astimezone(TZ)
     data, cands, terr, D = condense(site, hist, now, prev)
     if not cands:      # don't pay for a page without a plan; the next hourly run tries again
-        raise RuntimeError("no lift report or outlook to plan from")
+        raise LookupError("no lift report or outlook to plan from")
     try:
         events = fetch_events_text()
     except Exception as e:  # noqa: BLE001
@@ -392,7 +392,7 @@ def generate(site, hist=None, prev=None, now=None):
                     out, problems = fixed, left
             except Exception as e:  # noqa: BLE001  the first answer minus its bad parts is still useful
                 print(f"summary: fix failed ({e}); dropping the bad parts", file=sys.stderr)
-        out = planner.decorate(planner.prune(out, problems), cands)
+        out = planner.decorate(planner.prune(out, problems, D), cands)
         if problems:
             print(f"summary: dropped {sorted(problems)}", file=sys.stderr)
         out["plan"] = {"date": D["date"], "levels": out.pop("levels"), "runs_of_day": out.pop("runs_of_day")}
@@ -486,6 +486,9 @@ def main():
     print(f"summary: writing ({why})", file=sys.stderr)
     try:
         out = generate(args.site, args.history, prev, now)
+    except LookupError as e:      # nothing was spent
+        print(f"summary: {e}; keeping previous", file=sys.stderr)
+        return
     except Exception as e:  # noqa: BLE001  keep the previous summary on any failure
         print(f"summary: generation failed ({type(e).__name__}: {e}); keeping previous", file=sys.stderr)
         today = now.astimezone(TZ).date().isoformat()
