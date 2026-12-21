@@ -1,9 +1,10 @@
 import { columns, lines, hideTip } from "./charts.js?v=__V__";
+import { renderToday } from "./today.js?v=__V__";
 
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS, LIFTS, SUM, CAMOBS, ALERTS;
+let F, OBS, LIFTS, SUM, CAMOBS, ALERTS, TODAY;
 
 // ---------------------------------------------------------------- icons (inline SVG, themed by CSS)
 const CLOUD = (dy = 0, cls = "cl") => `<g transform="translate(0 ${dy})"><circle class="${cls}" cx="8" cy="14.6" r="4.4"/><circle class="${cls}" cx="13.2" cy="11.4" r="5.6"/><circle class="${cls}" cx="18" cy="15" r="3.9"/><rect class="${cls}" x="8" y="14" width="10" height="5" rx="1"/></g>`;
@@ -740,7 +741,9 @@ function renderSummary() {
     : v ? `<p>${esc(v)}</p>` : "";
   // One short paragraph (current format); older summaries fall back to their "today" text
   const old = [].concat(SUM.today || SUM.now || []).join(" ");
-  $("#ai-conditions").textContent = SUM.conditions || old;
+  // Write-up: short paragraphs [{lead, text}], or one plain paragraph (older summaries)
+  $("#ai-conditions").innerHTML = Array.isArray(SUM.writeup) && SUM.writeup.length
+    ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`).join("") : `<p>${esc(SUM.conditions || old)}</p>`;
   $("#ai-ahead").innerHTML = bullets(SUM.ahead);
   $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day</b> ${esc(SUM.best_day)}` : "";
   $("#ai-wx-card").hidden = !(SUM.ahead || (SUM.weather_events || []).length);
@@ -754,6 +757,11 @@ function renderSummary() {
     return `<div class="ev"><div class="d">${ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
       <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
+}
+
+// Today card and ski plan (today.js)
+function drawToday() {
+  try { renderToday(TODAY, SUM, LIFTS, { skyIcon, shortLift, LEVEL }); } catch (e) { console.error("renderToday failed", e); }
 }
 
 // ---------------------------------------------------------------- tabs
@@ -899,14 +907,15 @@ async function main() {
   setupTW();
   setupScoreInfo();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") ensureLatest(); });
-  const theme = localStorage.getItem("theme");
+  let theme = null;
+  try { theme = localStorage.getItem("theme"); } catch {}
   if (theme) document.documentElement.dataset.theme = theme;
   $("#theme-btn").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme
       ? document.documentElement.dataset.theme === "dark"
       : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = dark ? "light" : "dark";
-    localStorage.setItem("theme", document.documentElement.dataset.theme);
+    try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch {}
   });
   try {
     F = await getJSON("data/forecast.json");
@@ -924,9 +933,25 @@ async function main() {
   ALERTS = await getJSON("data/alerts.json").catch(() => null);
   try { renderAlerts(); } catch (e) { console.error("renderAlerts failed", e); }
   try { renderSummary(); } catch (e) { console.error("renderSummary failed", e); }
+  TODAY = await getJSON("data/today.json").catch(() => null);
+  drawToday();
+  // Keep "now", past hours and today / tomorrow right while the page stays open
+  setInterval(drawToday, 300000);
+  // Back to an app left open: fetch what changes during the day (closures, plan, outlook)
+  let fetched = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible") return;
+    drawToday();
+    if (Date.now() - fetched < 600000) return;
+    fetched = Date.now();
+    const get = async (name, old) => (await getJSON(`data/${name}.json`).catch(() => null)) || old;
+    [TODAY, SUM, LIFTS, ALERTS] = await Promise.all([get("today", TODAY), get("summary", SUM), get("lifts", LIFTS), get("alerts", ALERTS)]);
+    for (const f of [renderAlerts, renderSummary, drawToday, renderOpen]) try { f(); } catch (e) { console.error("refresh failed", e); }
+  });
   showTab(location.hash.slice(1));
   LIFTS = await getJSON("data/lifts.json").catch(() => null);
   try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
+  drawToday();   // now with live open / closed
   CAMOBS = await getJSON("data/cams.json").catch(() => null);
   try { renderNow(); renderCrowds(); } catch (e) { console.error("webcam readings failed", e); }
   let w = window.innerWidth;

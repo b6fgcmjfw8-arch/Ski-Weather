@@ -632,3 +632,119 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .wx-alert > p { font-size: 14px; line-height: 1.45; margin: 10px 0 0 32px; }
 .wx-alert > p.m { font-size: 12px; }
 .wx-alert a { color: var(--accent); font-weight: 600; text-decoration: none; }
+/* ---------------------------------------------------------------- today: outlook, runs of the day, plan
+   Append to style.css. Uses existing tokens only, plus --vis-* below.
+   Visibility: blue = you can see, grey = you can't (yellow stays for "best"). Always labelled. */
+:root { --vis-flat: #e2e2e4; --vis-white: #c3c5ca; --vis-ink: #33415a; --shut-ink: #a62c2d; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --vis-flat: #3a3f4a; --vis-white: #60656f; --vis-ink: #dfe7f2; --shut-ink: #ff9c9a; } }
+:root[data-theme="dark"] { --vis-flat: #3a3f4a; --vis-white: #60656f; --vis-ink: #dfe7f2; --shut-ink: #ff9c9a; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#today-card[hidden], #plan-card[hidden], #day-note[hidden] { display: none; }
+
+.day-note { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; padding: 9px 13px; border-radius: 14px; background: var(--sun-soft); font-size: 14px; line-height: 1.35; }
+.day-note svg.hi { color: var(--sun-ink); }
+.has-today .ai-headline { margin-bottom: 14px; }
+
+/* The answer: when does it stop snowing */
+.answer { display: flex; align-items: flex-start; gap: 10px; margin: 0; }
+.answer .ans { width: 26px; height: 26px; flex: none; color: var(--snow); }
+.answer .ans.dry { color: var(--sun); }
+.answer b { display: block; font-size: 20px; line-height: 1.25; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+.answer small { display: block; font-size: 13.5px; color: var(--text-secondary); margin-top: 1px; }
+.outlook { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+
+/* Hourly strip */
+.strip { table-layout: fixed; border-collapse: separate; border-spacing: 2px 0; margin: 12px -2px 0; width: calc(100% + 4px); font-variant-numeric: tabular-nums; text-align: center; }
+.strip th, .strip td { padding: 0; font-weight: 500; }
+.strip thead th { font-size: 12px; line-height: 22px; color: var(--text-secondary); white-space: nowrap; }
+.strip thead th.now { background: var(--tab-on); color: #fff; font-weight: 700; border-radius: 999px; }
+.strip .lb th { text-align: left; font-size: 12px; line-height: 1.3; color: var(--text-secondary); padding: 8px 2px 3px; }
+.strip .s-best td { padding-top: 4px; }
+.strip .best span { display: block; font-size: 11.5px; font-weight: 700; line-height: 18px; margin-bottom: 1px; border-radius: 999px; background: var(--sun); color: #3d2a00; white-space: nowrap; }
+.strip .best.over span { background: var(--grid); color: var(--text-secondary); }
+.strip .s-sky .wxi { width: 26px; height: 26px; margin: 2px auto 0; }
+.strip .s-snow td { vertical-align: bottom; }
+.strip .s-snow b { display: block; font-size: 12.5px; line-height: 1.25; font-weight: 650; color: var(--snow-ink); }
+.strip .s-snow b.z { font-weight: 500; color: var(--text-secondary); }
+.strip .s-snow i { display: block; margin: 1px auto 0; width: 62%; max-width: 30px; background: var(--snow); border-radius: 4px 4px 0 0; }
+.strip .s-vis td { height: 30px; border-radius: 9px; font-size: 12.5px; font-weight: 650; line-height: 1.1; color: var(--vis-ink); overflow: hidden; }
+.strip .s-vis .one { font-size: 11px; letter-spacing: -0.01em; }
+.strip .v-good { background: color-mix(in srgb, var(--snow) 36%, var(--surface-1)); }
+.strip .v-fair { background: color-mix(in srgb, var(--snow) 15%, var(--surface-1)); }
+.strip .v-flat { background: var(--vis-flat); }
+.strip .s-feels td { font-size: 13.5px; font-weight: 600; }
+.strip td.past > *, .strip td.past { color: var(--text-secondary); }
+.strip td.past .wxi, .strip td.past i { opacity: 0.4; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 13px; color: var(--text-secondary); }
+.facts span { display: inline-flex; align-items: center; gap: 5px; }
+.facts .cold { color: var(--text-primary); font-weight: 600; }
+.facts svg.hi { width: 15px; height: 15px; color: var(--text-secondary); }
+
+/* Runs of the day */
+.sub-h { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--grid); font-size: 15px; font-weight: 650; }
+.rotds, .rl, .steps { list-style: none; margin: 0; padding: 0; }
+.rotd { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; padding: 10px 0 0; }
+.rotd .lvl { margin-top: 4px; }
+.rotd .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.rotd .nm b { font-size: 16px; font-weight: 650; line-height: 1.3; }
+.rotd .meta { font-size: 13px; color: var(--text-secondary); }
+.rotd p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.shut-tag { font-size: 12px; font-weight: 700; color: var(--shut-ink); background: color-mix(in srgb, var(--critical) 13%, transparent); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.shut .nm b, .rl .shut > span:not(.lvl):not(.shut-tag) { text-decoration: line-through; color: var(--text-secondary); }
+.shut > .lvl { opacity: 0.45; }
+
+/* Level switch: radio buttons drawn as the site's toggle */
+.levels { display: flex; width: 100%; border: 0; margin: 0 0 4px; min-width: 0; }
+.levels label { flex: 1 1 auto; position: relative; cursor: pointer; }
+.levels input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.levels label > span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+.levels .lvl { width: 11px; height: 11px; }
+.levels input:checked + span { background: var(--tab-on); color: #fff; box-shadow: inset 0 -2px 0 var(--sun); }
+.levels input:checked + span .lvl { background: #fff; }
+.levels input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Plan steps */
+.step { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--grid); }
+.step:first-child { border-top: 0; }
+.step .at { font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.step .at em { display: table; font-style: normal; font-size: 11.5px; font-weight: 700; line-height: 18px; padding: 0 8px; border-radius: 999px; background: var(--tab-on); color: #fff; }
+.step .lf { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 16px; font-weight: 650; line-height: 1.35; }
+.rl { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0; }
+.rl li { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 550; line-height: 1.45; min-width: 0; }
+.rl .lvl { width: 11px; height: 11px; flex: none; }
+.step p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.step p b { font-weight: 650; color: var(--text-primary); }
+.plan-foot { margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+.step.now .at { color: var(--text-primary); }
+.step.past .lf, .step.past .rl { color: var(--text-secondary); font-weight: 500; }
+.step.past p { display: none; }
+#plan-card .note.warn { margin: 10px 0 0; }
+.ai-best.alt { margin-top: 6px; background: var(--inset); box-shadow: inset 3px 0 0 var(--axis); }
+.ai-best.alt b { color: var(--text-secondary); }
+
+/* Write-up: short paragraphs with a bold lead */
+.ai-text p + p { margin-top: 9px; }
+.ai-text p > b { font-weight: 650; }
+.ai-text p > b i { font-style: normal; }
+
+@media (min-width: 900px) {
+  #wx-alerts { grid-column: 1 / -1; }
+  .day-note { grid-column: 1 / -1; justify-self: start; }
+  .has-today > .fill { align-self: stretch; display: flex; }
+  .has-today > .fill > .card { flex: 1; min-width: 0; }
+  /* Lower cards run full width with their items in columns, so they stay balanced however many there are */
+  #ai-conditions { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 32px; }
+  #ai-conditions p { margin: 0; }
+  #ai-conditions p > b { display: block; }
+  #ai-conditions p > b i { display: none; }
+  #ai-wx { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 28px; }
+  #ai-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; }
+  #ai-events .ev:nth-child(2) { border-top: 0; }
+}
+@media (max-width: 350px) {   /* smallest phones, or text zoomed up */
+  .levels .lvl { display: none; }
+  .strip .s-feels td { font-size: 12px; letter-spacing: -0.02em; }
+}
+
+.rotd .unless { color: var(--text-secondary); }
+.levels[hidden] { display: none; }

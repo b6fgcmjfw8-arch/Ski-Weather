@@ -66,20 +66,34 @@
 
 <main id="tab-summary" role="tabpanel" aria-labelledby="tab-btn-summary" hidden>
   <div id="wx-alerts" hidden></div>
+  <p class="day-note" id="day-note" hidden></p>
   <p class="ai-headline" id="ai-headline"></p>
-  <div class="col">
+  <div class="col fill">
+    <section class="card" id="today-card" hidden></section>
+  </div>
+  <div class="col fill">
+    <section class="card" id="plan-card" hidden>
+      <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-list"/></svg><span id="plan-title">Your ski plan</span></h2><span class="stamp" id="plan-time"></span></div>
+      <fieldset class="tog levels" id="plan-level"></fieldset>
+      <div id="plan-body"></div>
+      <div class="sr" id="plan-said" role="status"></div>
+    </section>
+  </div>
+  <div class="col span">
     <section class="card ai-card">
       <div class="ai-top"><h3 class="ai-h"><svg class="hi" aria-hidden="true"><use href="#i-sun"/></svg>Conditions</h3><span class="stamp" id="ai-time"></span></div>
-      <p class="ai-text" id="ai-conditions"></p>
+      <div class="ai-text" id="ai-conditions"></div>
       <p class="ai-best" id="ai-best"></p>
     </section>
+  </div>
+  <div class="col span">
     <section class="card" id="ai-wx-card">
       <h2><svg class="hi" aria-hidden="true"><use href="#i-mtn"/></svg>Weather ahead</h2>
       <div class="ai-text" id="ai-ahead"></div>
       <div class="olist" id="ai-wx"></div>
     </section>
   </div>
-  <div class="col">
+  <div class="col span">
     <section class="card" id="ai-events-card">
       <h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Events at Sunshine</h2>
       <div class="olist" id="ai-events"></div>

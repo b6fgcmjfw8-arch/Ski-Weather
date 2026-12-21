@@ -77,17 +77,10 @@ def _s(d):
     return {"type": "string", "description": d}
 
 
+# One flat list of steps tagged by level: nesting the same shape three times makes the
+# output grammar too big for the API. unpack() groups them again.
+_LEVEL = {"type": "string", "enum": list(planner.LEVELS)}
 _RUNS = {"type": "array", "items": _STR, "description": "1-2 exact run names from allowed_runs for this level, all off this lift."}
-_LEVEL = _obj({
-    "steps": {"type": "array", "items": _obj({
-        "from": _s("24 h HH:MM"), "to": _s("24 h HH:MM"),
-        "lift": _s("Exact lift name."), "runs": _RUNS,
-        "why": _s("Max 16 words: why this lift and these runs at this hour."),
-        "backup": _obj({"lift": _s("Exact name of a different lift."), "runs": _RUNS}),
-    })},
-    "lunch": _obj({"at": _s("HH:MM, or '' if lunch has passed"), "why": _s("Max 10 words, or ''.")}),
-    "bail_out": _s("One sentence, max 20 words."),
-})
 
 SCHEMA = _obj({
     "headline": _s("The single most useful takeaway, max 9 words and 45 characters."),
@@ -103,7 +96,17 @@ SCHEMA = _obj({
         "why": _s("Max 24 words, including roughly when."),
         "unless": _s("Max 12 words: what would change your mind, e.g. 'Skip it if cloud sits on the top.'"),
     })},
-    "levels": _obj({k: _LEVEL for k in planner.LEVELS}),
+    "plan_steps": {"type": "array", "description": "All three plans, in order of time within each level.", "items": _obj({
+        "level": _LEVEL, "from": _s("24 h HH:MM"), "to": _s("24 h HH:MM"),
+        "lift": _s("Exact lift name."), "runs": _RUNS,
+        "why": _s("Max 16 words: why this lift and these runs at this hour."),
+        "backup_lift": _s("Exact name of a different lift."), "backup_runs": _RUNS,
+    })},
+    "plan_notes": {"type": "array", "description": "One per level.", "items": _obj({
+        "level": _LEVEL,
+        "lunch_at": _s("HH:MM, or '' if lunch has passed"), "lunch_why": _s("Max 10 words, or ''."),
+        "bail_out": _s("One sentence, max 20 words."),
+    })},
     "weather_events": {
         "type": "array",
         "description": "Notable weather after the ski day, in the next 14 days, soonest first, at most 4: storms, cold snaps, wind, warm-ups/rain risk, clear spells. Empty if nothing notable.",
@@ -289,6 +292,23 @@ def condense(site, hist=None, now=None, prev=None):
     return out, cands, terr, D
 
 
+def unpack(out):
+    """The flat plan lists, grouped by level."""
+    notes = {n["level"]: n for n in out.pop("plan_notes", [])}
+    steps = out.pop("plan_steps", [])
+    out["levels"] = {}
+    for lvl in planner.LEVELS:
+        n = notes.get(lvl) or {}
+        out["levels"][lvl] = {
+            "steps": sorted(({k: s[k] for k in ("from", "to", "lift", "runs", "why")}
+                             | {"backup": {"lift": s["backup_lift"], "runs": s["backup_runs"]}}
+                             for s in steps if s["level"] == lvl), key=lambda s: s["from"].zfill(5)),
+            "lunch": {"at": n.get("lunch_at", ""), "why": n.get("lunch_why", "")},
+            "bail_out": n.get("bail_out", ""),
+        }
+    return out
+
+
 def generate(site, hist=None, prev=None, now=None):
     import anthropic  # only needed when a summary is actually generated
 
@@ -322,19 +342,20 @@ def generate(site, hist=None, prev=None, now=None):
         usage["calls"] += 1
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"model declined: {getattr(resp, 'stop_details', None)}")
-        return resp, json.loads(next(b.text for b in resp.content if b.type == "text"))
+        raw = next(b.text for b in resp.content if b.type == "text")
+        return resp, unpack(json.loads(raw)), raw
 
-    resp, out = ask()
+    resp, out, raw = ask()
     problems = {}
     if cands and D:
         problems = planner.check(out, cands, terr, D, now_l)
         if problems:
             print(f"summary: plan problems, asking for a fix: {json.dumps(problems)}", file=sys.stderr)
-            msgs += [{"role": "assistant", "content": json.dumps(out)},
+            msgs += [{"role": "assistant", "content": raw},
                      {"role": "user", "content": "The plan was checked against the resort's report and the forecast. Fix these and "
                                                  f"return the whole page again, changing nothing else:\n{json.dumps(problems, indent=1)}"}]
             try:
-                resp, fixed = ask()
+                resp, fixed, _ = ask()
                 left = planner.check(fixed, cands, terr, D, now_l)
                 if len(left) <= len(problems):
                     out, problems = fixed, left
