@@ -3,7 +3,7 @@
 Worked out in code from the hourly forecast every time the site updates (no AI), then
 corrected by the latest webcam reading. After the lifts close it covers tomorrow.
 
-Writes site/data/today.json. The AI guide (pipeline/guide.py) builds on the same facts.
+Writes site/data/today.json. The AI writer (pipeline/summary.py) builds on the same facts.
 
 Usage: python -m pipeline.today --site site
 """
@@ -135,10 +135,10 @@ def snow_answer(F, i0, day_end, cam):
 
 
 def snow_text(s, day, now_l, roll):
-    """Short answer (bold line) and one supporting line."""
+    """Short answer (bold line) and one supporting line. No "today" or "tomorrow": the page says
+    which day it is, and an evening text is still on the page after midnight."""
     cam_on = s["now"] in ("light", "moderate", "heavy")
     cam_off = s["now"] == "none"
-    day_name = "tomorrow" if roll else "today"
 
     def when(ts):
         t = dt.datetime.fromisoformat(ts)
@@ -152,13 +152,13 @@ def snow_text(s, day, now_l, roll):
         return f"around {clock(t.hour)} {t.strftime('%A')}"
 
     if s["state"] == "dry":
-        return (f"No {'more ' if s.get('fell_cm', 0) >= 0.5 else ''}snow expected {day_name}", "")
+        return (f"No {'more ' if s.get('fell_cm', 0) >= 0.5 else ''}snow expected", "")
     if s["state"] == "snowing_dry_models":
         return ("Snowing on the webcam now", "The models have it dry from here, so it should stop soon.")
     cm = s["day_cm"]
     amount = "under 1 cm" if cm < 1 else f"about {round(cm)} cm"
     if s["state"] in ("flurries", "flurries_later"):
-        return ("Only flurries left today" if s.get("fell_cm", 0) >= 1 else "Just flurries " + day_name, f"Little to add: {amount} during the ski day." if cm >= 0.2 else "")
+        return ("Only flurries left" if s.get("fell_cm", 0) >= 1 else "Just flurries", f"Little to add: {amount} during the ski day." if cm >= 0.2 else "")
     stop_t = dt.datetime.fromisoformat(s["stop_local"])
     past_close = stop_t.date().isoformat() > day or stop_t.hour >= 17
     if s["tapers"]:
@@ -173,13 +173,13 @@ def snow_text(s, day, now_l, roll):
         rng = f"Models range from {clock(a.hour)} to {clock(b.hour)}" + (" the next day" if b.date() > a.date() else "") + "."
     if s["state"] == "starts":
         st = dt.datetime.fromisoformat(s["start_local"])
-        head = f"Snow starts around {clock(st.hour)}" if st.date().isoformat() == day else f"Snowing by the time lifts open {day_name}"
+        head = f"Snow starts around {clock(st.hour)}" if st.date().isoformat() == day else "Snowing by the time lifts open"
         tail = f"Stops {when(s['stop_local'])}, {amount} during the ski day."
         return (head, f"{tail} {rng}".strip())
     if cam_off and not roll and s["peak_cm_h"] < 0.5:
         return ("It has stopped for now", f"The models still have light snow until {when(s['stop_local']).replace('around ', 'about ')}, {amount}.")
     if past_close:
-        head = "Snow all day tomorrow" if roll else "Snow through the rest of the day" if now_l.hour >= 11 else "Snow all day"
+        head = "Snow through the rest of the day" if not roll and now_l.hour >= 11 else "Snow all day"
         ease = s.get("eases_local")
         tail = f"Stops {when(s['stop_local'])}."
         if ease and ease[:10] == day and 10 <= int(ease[11:13]) <= 16:

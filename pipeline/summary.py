@@ -35,7 +35,7 @@ MODEL = "claude-opus-5-5"
 # Early plan; after the morning snow and grooming reports; midday; tomorrow. The site updates
 # at :23, so these run at 6:23, 9:23, 12:23 and 16:23.
 WRITE_AT = ("06:10", "09:10", "12:10", "16:15")
-MIN_GAP_H, MAX_PER_DAY = 1.8, 7      # for rewrites between those times
+MIN_GAP_H, MAX_PER_DAY = 1.8, 6      # for rewrites between those times
 FORMAT = 4                           # bump when the schema changes: an older summary is replaced at once
 EVENTS_URL = "https://www.skibanff.com/events/events/events-calendar"
 
@@ -50,7 +50,7 @@ FACTS
 - "still_to_come" is snow not yet fallen; don't add it to what is already on the ground, and don't call old snow fresh.
 - An Environment Canada alert covers a large region. Say it is in effect and until when; never quote its snow amounts as Sunshine's.
 - Quote wind chill on the chair when it is -28 or colder.
-- Mention something that opened recently only while it is news.
+- Mention something that opened recently only while it is news. Say it "opened", never "reopened".
 - Say nothing about lift lines except at Strawberry, Standish and Goat's Eye, and say it as "so far this season". No line or people counts.
 - Flag low confidence briefly for days more than about 5 out.
 
@@ -59,6 +59,7 @@ RUNS AND PLANS
 - Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the way a run faces (east in the morning, south and west in the afternoon); short laps low down in deep cold. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Prefer a sheltered lift.
+- Lunch is in the Village unless the day is spent elsewhere; name no restaurant and claim nothing about one.
 - "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
 - Runs of the day: one for most skiers (a blue from the intermediate list) and one for experts (a black from the expert list). Each needs a reason that is true only on this day. If the sentence would work any other day, write a better one. Don't repeat "recent_picks" unless nothing else fits.
 - For an expert glade, mention skiing it with a partner. Never call terrain safe. Never mention Delirium Dive or Wild West.
@@ -279,7 +280,7 @@ def condense(site, hist=None, now=None, prev=None):
         # Each run's facts once, on the easiest level that may ski it; harder levels may use those too
         facts, shown = {}, set()
         for lvl in planner.LEVELS:
-            facts[lvl] = {n: {k: v for k, v in f.items() if v not in (None, [], False)} for n, f in cands[lvl].items()
+            facts[lvl] = {n: {k: v for k, v in f.items() if k != "via" and v not in (None, [], False)} for n, f in cands[lvl].items()
                           if n not in shown and not (lvl == "expert" and planner.RANK[f["level"]] < 3)}
             shown |= set(facts[lvl])
         out["allowed_runs"] = {"_note": "intermediate may also use the beginner list, experts may use all three. "
@@ -290,6 +291,15 @@ def condense(site, hist=None, now=None, prev=None):
                                 "writeup": w or prev.get("conditions")}
         out["recent_picks"] = prev.get("recent_picks") or []
     return out, cands, terr, D
+
+
+def tidy(x):
+    """Real minus signs, as on the rest of the page (7-8 pm and Dec 24-26 stay as they are)."""
+    if isinstance(x, dict):
+        return {k: tidy(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [tidy(v) for v in x]
+    return re.sub(r"(?<![\w-])-(?=\d)", "\u2212", x) if isinstance(x, str) else x
 
 
 def unpack(out):
@@ -333,7 +343,7 @@ def generate(site, hist=None, prev=None, now=None):
             max_tokens=16000,
             system=SYSTEM,
             messages=msgs,
-            output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",   # if the model declines, the API retries on a fallback model
         )
@@ -370,6 +380,7 @@ def generate(site, hist=None, prev=None, now=None):
         out["recent_picks"] = (old + picks)[-8:]
     else:
         out.pop("levels", None), out.pop("runs_of_day", None)
+    out = tidy(out)
     W = out["writeup"]
     out["writeup"] = [{"lead": "The snow", "text": W["snow"]}, {"lead": "On the mountain", "text": W["mountain"]},
                       {"lead": "Next few days", "text": W["ahead"]}]
