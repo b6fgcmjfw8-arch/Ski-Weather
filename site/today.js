@@ -32,9 +32,9 @@ function merge(day, sum) {
   if (!day || !day.hours) return null;
   const P = sum && sum.plan && sum.plan.date === day.date ? sum.plan : null;
   const steps = (L) => {
-    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why,
+    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go,
       instead: s.backup && s.backup.runs.length ? `${helpers.shortLift(s.backup.lift)} lift, ${s.backup.runs.map((r) => r.name).join(" or ")}.` : "", alt: s.backup }));
-    if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: "Lunch", why: L.lunch.why });
+    if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: L.lunch.place === "Goat's Eye" ? "Lunch at Goat’s Eye base" : "Lunch in the Village", why: L.lunch.why, go: L.lunch.go });
     return S.sort((a, b) => a.at.localeCompare(b.at));
   };
   return {
@@ -84,10 +84,10 @@ function strip(c) {
   const H = T.hours, n = H.length, cell = (x) => (c.m == null ? "" : c.closed || c.m >= (x.h + 1) * 60 ? "past" : c.m >= x.h * 60 ? "now" : "");
   const span = (cls, k, body) => `<td colspan="${k}"${cls ? ` class="${cls}"` : ""}>${body}</td>`;
   const label = (t) => `<tr class="lb"><th colspan="${n}" scope="rowgroup">${t}</th></tr>`;
-  // Best time: a pill over the hours it covers
+  // Best light: a pill over the hours it covers
   let best = "", i = 0;
   const wins = (T.best || []).map((b) => [H.findIndex((x) => x.h >= b.from), H.filter((x) => x.h < b.to).length]).filter(([a, b]) => a >= 0 && b > a);
-  for (const [a, b] of wins) { if (a > i) best += span("", a - i, ""); best += span(`best${cell(H[b - 1]) === "past" ? " over" : ""}`, b - a, `<span>${b - a > 1 ? "Best time" : "Best"}</span>`); i = b; }
+  for (const [a, b] of wins) { if (a > i) best += span("", a - i, ""); best += span(`best${cell(H[b - 1]) === "past" ? " over" : ""}`, b - a, `<span>${b - a > 1 ? "Best light" : "Best"}</span>`); i = b; }
   if (i < n) best += span("", n - i, "");
   // Visibility: neighbouring hours with the same grade share one labelled bar
   let vis = "";
@@ -110,22 +110,33 @@ function facts(c) {
   const wind = w >= 40 ? `${w >= 70 ? "Strong wind" : w >= 55 ? "Windy" : "Breezy"} up top, to ${Math.round(w)} km/h` : "Light wind up top";
   // An upper chair in deep cold: worth a warning even when "feels like" at the Village is mild
   const ch = Math.min(...H.map((x) => x.chair_top ?? 99));
-  return `<div class="facts"><span>${icon("i-therm")}Village ${hi - lo < 2 ? "" : `${deg(lo)} to `}${deg(hi)}C</span>
+  return `<div class="facts"><span>${icon("i-therm")}Air at the Village ${hi - lo < 2 ? "" : `${deg(lo)} to `}${deg(hi)}C</span>
     <span>${icon("i-wind")}${wind}</span>
     ${ch <= -28 ? `<span class="cold">${icon("i-lift")}Upper chairs feel like ${deg(ch)}C, cover all skin</span>` : ""}</div>`;
+}
+
+// Lifts the resort has on hold right now: the forecast's "may go on hold" is then old news
+function holds(c) {
+  const up = LIFTS ? LIFTS.lifts.filter((l) => liftDown(l.name, c) === "on hold").map((l) => helpers.shortLift(l.name)) : [];
+  return up.length ? `<p class="note warn">On hold now: ${esc(up.join(", "))}.</p>` : "";
 }
 
 // ---------------------------------------------------------------- cards
 function renderOutlook(c) {
   // Open runs first; a run that has closed keeps its name but loses its sales pitch
-  const runs = (T.runs || []).map((r) => [r, runInfo(r, c)]).sort((a, b) => a[1].closed - b[1].closed).map(([r, x]) => {
-    return `<li class="rotd${x.closed ? " shut" : ""}">${marker(x.level)}<div><div class="nm"><b>${esc(x.name)}</b>${x.closed ? `<span class="shut-tag">Closed now</span>` : ""}</div>
-      <div class="meta">${esc(helpers.shortLift(r.lift))} lift · ${groomTxt(x, c)}</div>${x.closed ? "" : `<p>${esc(r.why)}${r.unless ? ` <span class="unless">${esc(r.unless)}</span>` : ""}</p>`}</div></li>`;
+  const over = (r) => c.m != null && r.to && c.m >= mins(r.to);
+  const rank = ([r, x]) => (x.closed ? 2 : over(r) ? 1 : 0);
+  const runs = (T.runs || []).map((r) => {
+    const x = runInfo(r, c), down = x.closed ? "" : liftDown(r.lift, c);
+    return [r, { ...x, closed: x.closed || !!down, tag: down ? `Lift ${down} now` : "Closed now" }];
+  }).sort((a, b) => rank(a) - rank(b)).map(([r, x]) => {
+    return `<li class="rotd${x.closed ? " shut" : over(r) ? " over" : ""}">${marker(x.level)}<div><div class="nm"><b>${esc(x.name)}</b>${x.closed ? `<span class="shut-tag">${x.tag}</span>` : ""}</div>
+      <div class="meta">${esc(helpers.shortLift(r.lift))} lift · ${groomTxt(x, c)}</div>${x.closed || over(r) ? "" : `<p>${esc(r.why)}${r.unless ? ` <span class="unless">${esc(r.unless)}</span>` : ""}</p>`}</div></li>`;
   }).join("");
   $("#today-card").innerHTML = `<div class="card-head"><h2>${icon("i-clock")}${c.dayWord}, ${dayDate(T.for_date)}</h2><span class="stamp">Updated ${c.stamp(T.written_local)}</span></div>
     <p class="answer">${icon(T.snow.state === "none" ? "i-sun" : "i-flake", `ans${T.snow.state === "none" ? " dry" : ""}`)}<span><b>${esc(T.snow.text)}</b>${T.snow.detail ? `<small>${esc(T.snow.detail)}</small>` : ""}</span></p>
-    ${T.outlook ? `<p class="outlook">${esc(T.outlook)}</p>` : ""}
-    ${strip(c)}${facts(c)}
+    ${T.outlook ? `<p class="outlook">${esc(holds(c) ? T.outlook.replace("Upper lifts may go on wind hold.", "") : T.outlook)}</p>` : ""}
+    ${strip(c)}${facts(c)}${holds(c)}
     ${runs ? `<h3 class="sub-h">${(T.runs.length > 1 ? "Runs" : "Run") + (c.isToday ? " of the day" : " for tomorrow")}</h3><ul class="rotds">${runs}</ul>` : ""}`;
 }
 
@@ -142,18 +153,21 @@ function renderPlan(c) {
   $("#plan-level").hidden = !T.plan;
   if (!T.plan) { $("#plan-body").innerHTML = `<p class="note">The plan for ${dayDate(T.for_date)} isn’t written yet.</p>`; return; }
   const P = (T.plan || {})[level], label = LEVELS.find(([k]) => k === level)[1];
-  if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">No ${label.toLowerCase()} plan for this day.</p>`; return; }
+  if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">${c.closed ? "Lifts have closed for the day." : `No ${label.toLowerCase()} plan: too few lifts or runs suited when this was written. The Mountain tab shows what’s open now.`}</p>`; return; }
   const gone = [];
   const cur = c.m == null ? -1 : P.steps.reduce((a, s, i) => (mins(s.at) <= c.m ? i : a), -1);
   const steps = P.steps.map((s, i) => {
     const down = s.lift ? liftDown(s.lift, c) : "", runs = (s.runs || []).map((r) => runInfo(r, c));
     const skip = down || (runs.length && runs.every((x) => x.closed));
     if (i >= cur) gone.push(...(down ? [`${helpers.shortLift(s.lift)} lift is ${down}`] : runs.filter((x) => x.closed).map((x) => `${x.name} is closed`)));
+    // The backup is only worth giving if it is running itself
+    const alt = s.instead && s.alt && !liftDown(s.alt.lift, c) && s.alt.runs.some((r) => !runInfo(r, c).closed);
     const st = c.closed || i < cur ? "past" : i === cur ? "now" : "";
     return `<li class="step ${st}"${st === "now" ? ' aria-current="step"' : ""}><div class="at">${clock(s.at)}${st === "now" ? "<em>Now</em>" : ""}</div>
       <div class="bd"><div class="lf">${esc(s.lift ? helpers.shortLift(s.lift) : s.title)}${down ? `<span class="shut-tag">Lift ${down} now</span>` : ""}</div>
+      ${s.go && !skip && st !== "past" ? `<div class="go">${esc(s.go)}</div>` : ""}
       ${runs.length ? `<ul class="rl">${runs.map((x) => `<li class="${x.closed || down ? "shut" : ""}">${marker(x.level)}<span>${esc(x.name)}</span>${x.closed && !down ? `<span class="shut-tag">Closed now</span>` : ""}</li>`).join("")}</ul>` : ""}
-      <p>${!skip ? esc(s.why) : s.instead ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p></div></li>`;
+      <p>${!skip ? esc(s.why) : alt ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p></div></li>`;
   }).join("");
   const names = [...new Set(gone)];
   $("#plan-body").innerHTML = `${names.length ? `<p class="note warn">Changed since this was written: ${esc(names.join(", "))}.</p>` : ""}
@@ -184,10 +198,8 @@ export function renderToday(day, sum, lifts, h) {
   $("#today-card").hidden = $("#plan-card").hidden = !ok;
   $("#tab-summary").classList.toggle("has-today", ok);
   const k = $("#day-note");
-  k.hidden = !ok || (c.isToday && !c.closed);
+  k.hidden = !ok || !c.closed;     // the card titles already say Tomorrow
   if (!ok) return;
-  k.innerHTML = `${icon("i-moon")}<span>${c.isToday ? "Lifts have closed for the day. The plan for tomorrow isn’t written yet."
-    : c.today === T.written_local.slice(0, 10) && mins(c.now.slice(11)) >= mins(T.lifts_close || "16:30") ? "Lifts have closed. This is all for <b>tomorrow</b>."
-    : "This is all for <b>tomorrow</b>."}</span>`;
+  k.innerHTML = `${icon("i-moon")}<span>Lifts have closed for the day. The plan for tomorrow isn’t written yet.</span>`;
   renderOutlook(c); buildLevels(); renderPlan(c);
 }

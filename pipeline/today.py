@@ -166,7 +166,7 @@ def snow_text(s, day, now_l, roll):
     else:
         stop_word, linger = "Snow stops", ""
     rng = ""
-    if (s.get("models_dry") or 0) >= 0.3:
+    if (s.get("models_dry") or 0) >= 0.3 and s["state"] == "starts":
         rng = "Not certain: some models keep it dry."
     elif s.get("spread_h", 0) >= 3:
         a, b = dt.datetime.fromisoformat(s["stop_early"]), dt.datetime.fromisoformat(s["stop_late"])
@@ -228,7 +228,7 @@ def outlook_text(light, left):
     kinds = [s["see"] for s in left]
     head, good = light["head"], kinds.count("good")
     worst = "poor" if kinds.count("poor") >= 2 else "flat" if kinds.count("flat") >= 2 else None
-    if head.startswith("Good") and 0 < good < len(kinds):
+    if head.startswith("Good") and 2 <= good < len(kinds):
         line = f"{head}: the time to go high."
         if worst:
             line += " Until then, stay near trees." if kinds[0] != "good" else " After that, stay near trees."
@@ -240,8 +240,10 @@ def outlook_text(light, left):
         line = head + "."
     cl = sum(s["cloud"] for s in left) / len(left)
     sky = "Clear skies." if cl < 25 else "A mix of sun and cloud." if cl < 60 else "Mostly cloudy." if cl < 80 else ""
+    if sum(s["snow"] >= FLURRY for s in left) * 2 >= len(left):
+        sky = ""       # snow icons all along the strip: "sun and cloud" would contradict them
     dim = [s["h"] for s in left if s.get("dim") and s["h"] < 12]
-    bits = [line, sky, f"Dim until about {clock(max(dim) + 1)}, before the sun is up." if dim and not worst else ""]
+    bits = [line, sky, f"Dim until about {clock(max(dim) + 1)}, while the sun is still low." if dim and not worst else ""]
     if max(s["wind_top"] for s in left) >= 50:
         bits.append("Upper lifts may go on wind hold.")
     return " ".join(b for b in bits if b)
@@ -317,15 +319,25 @@ def build(site, now_utc):
                 s["see"] = "fair"
     left = [s for s in slots if not s["past"]] or slots[-1:]
 
-    i0 = ix[f"{day}T09:00"] + 1 if roll else max(now_i + 1, ix[f"{day}T06:00"])
+    night = roll or now_l.hour < 6      # lifts are hours away: what falls before 9 is its own line
+    i0 = ix[f"{day}T09:00"] + 1 if night else now_i + 1
     snow = snow_answer(F, i0, ix[f"{day}T17:00"], (cam or {}).get("snowing"))
-    if roll:      # what lands before the lifts open
+    if night:      # what lands before the lifts open
         snow["before_cm"] = round(sum(x or 0 for x in M["snow"][now_i + 1:ix[f"{day}T09:00"] + 1]), 1)
     else:
         snow["fell_cm"] = round(sum(x or 0 for x in M["snow"][ix[f"{day}T06:00"]:now_i + 1]), 1)
-    snow["head"], snow["text"] = snow_text(snow, day, now_l, roll)
-    if snow.get("before_cm", 0) >= 1:
-        snow["text"] = f"About {round(snow['before_cm'])} cm overnight before lifts open. {snow['text']}".strip()
+    snow["head"], snow["text"] = snow_text(snow, day, now_l, night)
+    before = round(snow.get("before_cm", 0))
+    if before >= 2 and snow["state"] == "dry":
+        snow["head"], snow["text"] = f"About {before} cm overnight, then dry", "Done before the lifts open."
+    elif before >= 1:
+        snow["text"] = f"About {before} cm overnight before lifts open. {snow['text']}".strip()
+    # Measured overnight snow first, once this morning's report is in
+    rep = (load(site, "obs.json") or {}).get("resort") or {}
+    got = (rep.get("upper") or {}).get("overnight")
+    if not night and got and got >= 1 and (rep.get("updated_iso") or "")[:10] == day:
+        snow["overnight_cm"] = got
+        snow["text"] = f"{round(got)} cm overnight. {snow['text']}".strip()
     light = dict(zip(("head", "text"), light_text(left, rest=left[0]["h"] >= 11)))
     wind = max(s["wind_top"] for s in left)
     cold = min(left, key=lambda s: s["feels"])

@@ -15,13 +15,59 @@ RANK = {"Easiest": 1, "More Difficult": 2, "Most Difficult": 3, "Experts Only": 
 REACH = {"green": 1, "blue": 2, "black": 3, "double": 4}
 CAP = {"beginner": 1, "intermediate": 2, "expert": 3}
 LEVELS = tuple(CAP)
+OPENNESS = ["trees", "mixed", "open", "alpine"]
+SKIP = {"beginner": {"Springhill"}}     # green but narrow with fast traffic
 # Never in an itinerary: gated freeride zones (transceiver, shovel, probe and partner needed)
 GATED = {"Delirium Dive", "Wild West"}
 NO_GREEN_OFF = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # no easy way down
 GONDOLA = "Gondola"
 OPEN_AT, CLOSE_AT = "09:30", "16:30"
+DEPENDABLE = {"Wolverine Express Quad", "Jackrabbit Fixed Grip Quad", "Wawa Fixed Grip Quad"}   # low and tucked away
+UNHEATED_HIGH = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # long, open, no bubble or seat heat
+DEEP_COLD = -32                         # wind chill on those chairs: not first thing in the morning
+LUNCH_MIN = 40
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
 DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee", re.I)
+
+
+# Area each lift starts from, for travel time and directions
+AREA = {"Goat's Eye Express Quad": "goat", "Wolverine Express Quad": "lower", "Jackrabbit Fixed Grip Quad": "lower",
+        "Teepee Town Luxury Express Quad": "teepee", "Great Divide Express Quad": "divide"}   # the rest: "village"
+PLACE = {"village": "the Village", "goat": "Goat's Eye base", "lower": "Wolverine / Jackrabbit", "teepee": "Teepee Town chair",
+         "divide": "Great Divide chair"}
+# Minutes from one area to the next lift line, and the way there (from config/terrain.json "connections").
+# Our estimates, on the generous side. Greens unless the area itself needs a blue.
+TRAVEL = {
+    ("village", "lower"): (10, "Ski Banff Ave down to the Jackrabbit chair."),
+    ("village", "goat"): (25, "Banff Ave to the Jackrabbit chair, ride it, then Banff Ave to Goat's Eye base."),
+    ("village", "teepee"): (20, "Banff Ave to the Jackrabbit chair, ride it, then Miss Gratz."),
+    ("village", "divide"): (15, "Ride Strawberry, then Rock Isle Road and left to the Great Divide chair."),
+    ("lower", "village"): (20, "Ski to Goat's Eye base and ride the gondola up."),
+    ("lower", "goat"): (10, "Banff Ave or Forget Me Not to Goat's Eye base."),
+    ("lower", "teepee"): (10, "Miss Gratz from the top of Wolverine or Jackrabbit."),
+    ("lower", "divide"): (30, "Miss Gratz, ride Teepee Town, then Green Run and across to the Great Divide chair."),
+    ("goat", "village"): (20, "Ride the gondola up from Goat's Eye base."),
+    ("goat", "lower"): (10, "Short green from Goat's Eye base to the Wolverine chair."),
+    ("goat", "teepee"): (20, "Ride Wolverine, then ski Miss Gratz."),
+    ("goat", "divide"): (35, "Ride the gondola up, then Strawberry and Rock Isle Road."),
+    ("teepee", "village"): (10, "Green Run and Slush Cup to the Village."),
+    ("teepee", "lower"): (10, "Cottontail to the Jackrabbit chair."),
+    ("teepee", "goat"): (20, "Cottontail, ride Jackrabbit, then Banff Ave."),
+    ("teepee", "divide"): (15, "Green Run, then across to the Great Divide chair."),
+    ("divide", "village"): (15, "South Divide, Green Run and Slush Cup to the Village."),
+    ("divide", "lower"): (25, "Ski to the Village, then Banff Ave to the Jackrabbit chair."),
+    ("divide", "goat"): (35, "Ski to the Village, Banff Ave to Jackrabbit, ride it, then Banff Ave."),
+    ("divide", "teepee"): (25, "Highway One or Green Run toward the Village, then Barners."),
+}
+FIRST = {"goat": "Get off the gondola at Goat's Eye mid-station.", "lower": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below."}
+
+
+def area(lift):
+    return AREA.get(lift, "village")
+
+
+def travel(a, b):
+    return 0 if a == b else TRAVEL[(a, b)][0]
 
 
 def _load(path):
@@ -44,7 +90,7 @@ def lift_up(lifts, now_l, for_tomorrow):
     """Lifts that can go in a plan. Status is only live during lift hours: outside them the page
     keeps the last word of the day (a wind hold stays 'Standby' until morning), so then only
     'Closed' rules a lift out."""
-    live = not for_tomorrow and "09:35" <= now_l.strftime("%H:%M") <= CLOSE_AT
+    live = not for_tomorrow and "07:45" <= now_l.strftime("%H:%M") <= CLOSE_AT
     return {x["name"] for x in lifts.get("lifts", [])
             if x.get("status") == "Open" or (not live and x.get("status") == "Standby")}
 
@@ -72,32 +118,57 @@ def news(hist, day):
     return {"lifts": new(lifts), "runs": new(runs)}
 
 
+def sun_hours(share):
+    """[from, to] while at least half the run is in direct sun (9 = first value), or []."""
+    on = [9 + i for i, v in enumerate(share) if v >= 50]
+    return [on[0], on[-1] + 1] if on else []
+
+
 def candidates(lifts, terr, today, now_l, new_runs=()):
     """{level: {run: facts}} of runs that may be suggested."""
     st, up = run_status(lifts), lift_up(lifts, now_l, today["for"] == "tomorrow")
+    sun = (_load(os.path.join(os.path.dirname(__file__), "..", "config", "sun.json")) or {}).get("runs", {})
+    month = str(int(today["date"][5:7]))
     opened = lambda n: st.get(n, {}).get("status") == "Open"  # noqa: E731
     out = {k: {} for k in LEVELS}
+
+    def reachable(n, seen=()):
+        """The run and everything skied to get to it are open and well enough known."""
+        r = terr["runs"].get(n) or {}
+        if n in seen or not opened(n) or r.get("via") is None or r.get("confidence") == "low":
+            return False
+        return all(reachable(x, (*seen, n)) for x in r["via"])
+
+    def worst_terrain(n):
+        """The most open ground on the run or on the way to it."""
+        seen, todo = set(), [n]
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                todo += (terr["runs"].get(x) or {}).get("via") or []
+        return max(((terr["runs"].get(x) or {}).get("terrain") or "mixed" for x in seen), key=OPENNESS.index)
+
     for n, r in terr["runs"].items():
         t = st.get(n)
         if not t or not opened(n) or n in GATED or r.get("confidence") == "low":
             continue
-        if r.get("character") in ("terrain park", "connector") or r.get("via") is None or r.get("exit_via") is None:
+        if r.get("character") in ("terrain park", "connector", "learning area") or r.get("exit_via") is None or not reachable(n):
             continue
-        if not all(opened(x) for x in r["via"] + r["exit_via"]):
+        if not all(opened(x) for x in r["exit_via"]):
             continue
         need = max(RANK.get(t["level"], 9), REACH.get(r.get("reach_level"), 9), REACH.get(r.get("exit_level"), 9))
         for lvl in LEVELS:
             on = [x for x in r["lifts"] if x in up and not (lvl == "beginner" and x in NO_GREEN_OFF)]
-            if need > CAP[lvl] or not on:
+            if need > CAP[lvl] or not on or n in SKIP.get(lvl, ()):
                 continue
             if lvl == "beginner" and not t.get("groomed"):
                 continue                       # ungroomed snow is hard work on greens
-            if lvl != "beginner" and r.get("character") == "learning area":
-                continue
             out[lvl][n] = {"lifts": on, "level": t["level"], "groomed": bool(t.get("groomed")),
-                           "terrain": r.get("terrain"), "faces": r.get("aspect"), "kind": r.get("character"),
+                           "terrain": worst_terrain(n), "faces": r.get("aspect"), "kind": r.get("character"),
                            "length": r.get("long"), "ends_at": r.get("ends_at"), "good_in": r.get("good_in") or [],
                            "avoid_in": r.get("avoid_in") or [], "note": r.get("note"),
+                           **({"sun": sun_hours(sun[n][month])} if n in sun and month in sun[n] else {}),
                            **({"via": r["via"]} if r["via"] else {}),
                            **({"new": True} if n in new_runs else {})}
     return out
@@ -109,35 +180,61 @@ def _h(hhmm):
 
 
 def light_at(today, a, b):
-    """Worst light in the hours a-b, and the strongest wind up top."""
+    """The worst light, strongest wind up top and coldest upper chair in the hours a-b."""
     order = ["poor", "flat", "fair", "good"]
     hs = [s for s in today["hours"] if s["h"] < b and s["h"] + 1 > a] or today["hours"][-1:]
-    usual = sorted((order.index(s["see"]) for s in hs))
-    return order[usual[len(usual) // 2]], max(s["wind_top"] for s in hs)
+    return (order[min(order.index(s["see"]) for s in hs)], max(s["wind_top"] for s in hs),
+            min((s["chair_top"] for s in hs if s.get("chair_top") is not None), default=0))
 
 
-def unfit(name, f, level, lift, see, wind, terr, today):
+def unfit(name, f, level, lift, wx, a, terr, backup=False):
     """Why this run doesn't suit those hours, or None."""
+    see, wind, chair = wx
     exposed = (terr["lifts"].get(lift) or {}).get("exposure") == "exposed"
-    if wind >= HOLD_LIKELY and exposed:
-        return f"{lift} is exposed and {wind} km/h up top means a wind hold is likely"
-    if see == "poor" and f["terrain"] in ("alpine", "open"):
-        return f"{name} is {f['terrain']} terrain and visibility is very poor then"
-    if see == "flat" and f["terrain"] in ("alpine", "open") and not (f["groomed"] and level != "beginner"):
-        return f"{name} is {f['terrain']} terrain in flat light"
-    if level == "beginner" and f["terrain"] == "alpine" and wind >= HOLD_POSSIBLE:
-        return f"{name} is open alpine and it is windy ({wind} km/h) for beginners"
+    if wind >= HOLD_LIKELY and lift not in DEPENDABLE:
+        return f"{wind} km/h up top: {lift} may well be on wind hold; only {sorted(DEPENDABLE)} are dependable"
+    if backup and wind >= HOLD_POSSIBLE and lift not in DEPENDABLE:
+        return f"with {wind} km/h up top a backup must be on one of {sorted(DEPENDABLE)}"
+    if see == "poor" and exposed:
+        return f"{lift} tops out above treeline and visibility is very poor then"
+    if see == "flat" and exposed and level == "beginner":
+        return f"{lift} tops out above treeline: not for beginners in flat light"
+    if see == "poor" and (f["terrain"] in ("alpine", "open") or {"flat light", "storm"} & set(f["avoid_in"])):
+        return f"{name} is a poor choice in very poor visibility"
+    if see == "flat" and not (f["groomed"] and level != "beginner") and (
+            f["terrain"] in ("alpine", "open") or "flat light" in f["avoid_in"]):
+        return f"{name} is a poor choice in flat light"
+    if "wind" in f["avoid_in"] and wind >= (HOLD_POSSIBLE if level == "beginner" else HOLD_LIKELY):
+        return f"{name} is no fun in {wind} km/h wind"
+    if chair <= DEEP_COLD and lift in UNHEATED_HIGH and a < 11:
+        return f"the {lift} feels like {chair} C then: start lower and go up after 11:00"
     return None
+
+
+def start_hour(today, now_l):
+    """Earliest a plan may start: opening, or now when the day is under way."""
+    if today["for"] != "today":
+        return _h(OPEN_AT)
+    return max(_h(OPEN_AT), now_l.hour + now_l.minute / 60 - 0.25)
+
+
+def steps_wanted(today, now_l):
+    left = _h("15:45") - start_hour(today, now_l)
+    return 3 if left >= 4 else 2 if left >= 2 else 1 if left >= 0.75 else 0
+
+
+SUN = re.compile(r"\b(sun|sunny|sunlit|sunshine|sunniest)\b", re.I)
 
 
 def check(plan, cands, terr, today, now_l):
     """Problems with an AI plan, as {where: [problems]}. Empty means it can be published."""
     bad = {}
     add = lambda k, m: bad.setdefault(k, []).append(m)  # noqa: E731
-    start = max(_h(OPEN_AT), now_l.hour + now_l.minute / 60 - 0.75) if today["for"] == "today" else _h(OPEN_AT)
+    start, want = start_hour(today, now_l), steps_wanted(today, now_l)
+    t = lambda h: f"{int(h)}:{round(h % 1 * 60):02d}"  # noqa: E731
 
-    def pick(where, level, lift, runs, a, b):
-        see, wind = light_at(today, a, b)
+    def pick(where, level, lift, runs, a, b, why="", backup=False):
+        wx = light_at(today, a, b)
         if not runs:
             add(where, "no runs")
         for n in runs:
@@ -147,44 +244,80 @@ def check(plan, cands, terr, today, now_l):
             elif lift not in f["lifts"]:
                 add(where, f"{n} is not off {lift}; use {f['lifts']}")
             else:
-                why = unfit(n, f, level, lift, see, wind, terr, today)
-                if why:
-                    add(where, why)
+                no = unfit(n, f, level, lift, wx, a, terr, backup)
+                if no:
+                    add(where, no)
+        words = why
+        for n in terr["runs"]:
+            words = words.replace(n, "")
+        if SUN.search(words.replace("Sunshine Village", "")):
+            on = [f["sun"] for n in runs if (f := cands[level].get(n)) and f.get("sun")]
+            if not any(x and min(b, x[1]) - max(a, x[0]) >= (b - a) / 2 for x in on):
+                add(where, f"mentions sun, but these runs are in direct sun only at {on or 'unknown hours'}: move it or drop the claim")
 
     for level in LEVELS:
         p = (plan.get("levels") or {}).get(level) or {}
-        last = 0.0
-        for k, s in enumerate(p.get("steps") or []):
+        steps = p.get("steps") or []
+        if want and not steps and any(
+                unfit(n, f, level, x, light_at(today, max(start, 11), 15), 11, terr) is None
+                for n, f in cands[level].items() for x in f["lifts"]):
+            add(f"{level}.plan", f"write about {want} steps from {t(start)}")
+        prev, lunch = None, _h((p.get("lunch") or {}).get("at"))
+        if lunch is not None and not 10.9 <= lunch <= 14.1:
+            add(f"{level}.lunch", "lunch should be between 11:00 and 14:00, or ''")
+            lunch = None
+        for k, s in enumerate(steps):
             where = f"{level}.{k}"
             a, b = _h(s.get("from")), _h(s.get("to"))
-            if a is None or b is None or b <= a or a < start - 0.01 or b > _h(CLOSE_AT) + 0.01 or a < last - 0.01:
-                add(where, f"times {s.get('from')}-{s.get('to')} must be in order, after {int(start)}:{int(start % 1 * 60):02d} and before {CLOSE_AT}")
-                a, b = a or 9.5, b or 16.5
-            last = b
-            pick(where, level, s["lift"], s["runs"], a, b)
+            if a is None or b is None or not 0.4 <= b - a <= 3 or a < start - 0.01 or b > _h(CLOSE_AT) + 0.01:
+                add(where, f"times {s.get('from')}-{s.get('to')} must be 30 min to 3 h long, after {t(start)} and before {CLOSE_AT}")
+                a, b = a if a is not None else 9.5, b if b is not None else 16.5
+            if prev:
+                if prev["lift"] == s["lift"]:
+                    add(where, "same lift as the step before; change lifts or merge the steps")
+                need, eat = travel(area(prev["lift"]), area(s["lift"])) / 60, 0
+                if lunch is not None and prev["b"] - 0.3 <= lunch <= a:
+                    eat = LUNCH_MIN / 60
+                    spot = "goat" if "goat" in (p["lunch"].get("place") or "").lower() else "village"
+                    need = (travel(area(prev["lift"]), spot) + travel(spot, area(s["lift"]))) / 60
+                if a - prev["b"] < need + eat - 0.09:
+                    add(where, f"needs to start about {round((need + eat) * 60)} min after the step before ends at {t(prev['b'])}"
+                               f" ({round(need * 60)} min to get there{', plus lunch' if eat else ''})")
+            if where not in bad:
+                prev = {"lift": s["lift"], "b": b}
+            pick(where, level, s["lift"], s["runs"], a, b, s["why"])
             if DAY_TEXT_BAN.search(s["why"]):
                 add(where, "wording: don't promise safety or mention gated zones")
             bk = s.get("backup") or {}
             if bk.get("lift") == s["lift"]:
                 add(where + ".backup", "the backup must use a different lift")
-            pick(where + ".backup", level, bk.get("lift"), bk.get("runs") or [], a, b)
+            pick(where + ".backup", level, bk.get("lift"), bk.get("runs") or [], a, b, backup=True)
+        if lunch is not None and steps and any(_h(s["from"]) and _h(s["to"]) and _h(s["from"]) + 0.01 < lunch < _h(s["to"]) - 0.01 for s in steps):
+            add(f"{level}.lunch", "lunch falls in the middle of a step")
         if DAY_TEXT_BAN.search(p.get("bail_out") or ""):
             add(f"{level}.bail_out", "wording: don't promise safety or mention gated zones")
+    kinds = [r.get("for") for r in plan.get("runs_of_day") or []]
     for k, r in enumerate(plan.get("runs_of_day") or []):
         where = f"run.{k}"
+        if r.get("for") in kinds[:k]:
+            add(where, "one run for most and one for experts, not two of a kind")
+            continue
         level = "expert" if r.get("for") == "experts" else "intermediate"
         a, b = _h(r.get("from")), _h(r.get("to"))
         if a is None or b is None or b <= a or a < start - 0.01:
             add(where, "needs a time window still ahead, e.g. 13:00-15:00")
             continue
-        pick(where, level, r["lift"], [r["run"]], a, b)
+        pick(where, level, r["lift"], [r["run"]], a, b, r["why"])
         f = cands[level].get(r["run"]) or {}
-        if f and RANK[f["level"]] < 2:
-            add(where, f"{r['run']} is a green; pick a blue for most skiers")
-        if f and r.get("for") == "experts" and RANK[f["level"]] < 3:
+        if f and level == "intermediate" and RANK[f["level"]] != 2:
+            add(where, f"{r['run']} is not a blue; pick a blue for most skiers")
+        if f and level == "expert" and RANK[f["level"]] < 3:
             add(where, f"{r['run']} is not an expert run")
         if DAY_TEXT_BAN.search(r["why"] + r["unless"]):
             add(where, "wording: don't promise safety or mention gated zones")
+    for where, text in [("headline", plan.get("headline"))] + list((plan.get("writeup") or {}).items()):
+        if DAY_TEXT_BAN.search(text or ""):
+            add(where, "wording: don't call anything safe or guaranteed, or mention gated zones")
     return bad
 
 
@@ -203,6 +336,8 @@ def prune(plan, bad):
         p["steps"] = steps
         if hit(f"{level}.bail_out"):
             p["bail_out"] = ""
+        if hit(f"{level}.lunch") or not steps:
+            p["lunch"] = {"at": "", "place": "", "why": ""}
     plan["runs_of_day"] = [r for k, r in enumerate(plan["runs_of_day"]) if not hit(f"run.{k}")]
     return plan
 
@@ -211,7 +346,19 @@ def decorate(plan, cands):
     """Difficulty and grooming come from the resort's report, never from the AI."""
     tag = lambda lvl, n: {"name": n, "level": cands[lvl][n]["level"], "groomed": cands[lvl][n]["groomed"]}  # noqa: E731
     for level in LEVELS:
-        for s in plan["levels"][level]["steps"]:
+        P, at, lunch = plan["levels"][level], None, plan["levels"][level]["lunch"]
+        for s in P["steps"]:
+            here = area(s["lift"])
+            if at and lunch.get("at") and lunch["at"].zfill(5) <= s["from"].zfill(5) and not lunch.get("_done"):
+                spot = "goat" if "goat" in (lunch.get("place") or "").lower() else "village"
+                lunch["go"] = TRAVEL[(at, spot)][1] if at != spot else ""
+                at, lunch["_done"] = spot, True
+            # How to get there: only when it isn't obvious (the gondola ends in the Village)
+            s["go"] = (FIRST.get(here, "") if at is None and s["from"].zfill(5) < "10:45" else
+                       TRAVEL[(at, here)][1] if at and at != here else "")
+            at = here
+        lunch.pop("_done", None)
+        for s in P["steps"]:
             s["runs"] = [tag(level, n) for n in s["runs"]]
             if s.get("backup"):
                 s["backup"]["runs"] = [tag(level, n) for n in s["backup"]["runs"]]

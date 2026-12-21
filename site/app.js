@@ -708,14 +708,14 @@ function renderAlerts() {
     const paras = (a.text || "").split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !boiler.test(p));
     const lead = paras.shift() || "";
     const tone = a.type === "warning" ? (a.colour === "red" ? "red" : a.colour === "orange" ? "orange" : "warn") : "watch";
-    const when = [a.issued_local && `Issued ${stampFor(a.issued_local)}`, a.ends_local && `until ${stampFor(a.ends_local)}`].filter(Boolean).join(" · ");
+    const when = a.ends_local ? `until ${stampFor(a.ends_local)}` : a.issued_local ? `issued ${stampFor(a.issued_local)}` : "";
     return `<details class="wx-alert ${tone}"><summary>
         <svg class="hi" aria-hidden="true"><use href="#i-alert"/></svg>
         <div><div class="t">${esc(a.name)}${a.type === "warning" && a.colour ? ` <small>${esc(a.colour)}</small>` : ""}</div>
         <div class="l">${esc(lead)}</div>
-        <div class="m">Environment Canada · ${esc(when)} <span class="more">Details</span></div></div></summary>
+        <div class="m">Environment Canada${when ? ` · <span class="nb">${esc(when)}</span>` : ""} <span class="more">Details</span></div></div></summary>
       ${paras.map((p) => `<p>${esc(p)}</p>`).join("")}
-      <p class="m">${esc(a.zone || "")} · <a href="${ALERTS.source}" target="_blank" rel="noopener">Environment Canada forecast for Banff</a></p>
+      <p class="m">${a.issued_local ? `Issued ${esc(stampFor(a.issued_local))} · ` : ""}${esc(a.zone || "")} · <a href="${ALERTS.source}" target="_blank" rel="noopener">Environment Canada forecast for Banff</a></p>
     </details>`;
   }).join("");
 }

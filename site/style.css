@@ -748,3 +748,9 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 
 .rotd .unless { color: var(--text-secondary); }
 .levels[hidden] { display: none; }
+.strip .v-poor { background: var(--vis-white); }
+.wx-alert .nb { white-space: nowrap; }
+.rotd.over { opacity: .55; }
+.step .go { font-size: 13px; color: var(--text-secondary); margin: 1px 0 3px; }
+.step .go::before { content: "→ "; }
+#today-card .note.warn { margin: 8px 0 0; }

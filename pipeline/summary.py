@@ -35,6 +35,7 @@ MODEL = "claude-opus-5-5"
 # Early plan; after the morning snow and grooming reports; midday; tomorrow. The site updates
 # at :23, so these run at 6:23, 9:23, 12:23 and 16:23.
 WRITE_AT = ("06:10", "09:10", "12:10", "16:15")
+MAX_FAILS = 5                        # a failed call can still cost money: give up for the day
 MIN_GAP_H, MAX_PER_DAY = 1.8, 6      # for rewrites between those times
 FORMAT = 4                           # bump when the schema changes: an older summary is replaced at once
 EVENTS_URL = "https://www.skibanff.com/events/events/events-calendar"
@@ -56,16 +57,19 @@ FACTS
 
 RUNS AND PLANS
 - Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back. Difficulty and grooming are shown next to your text, so don't repeat them.
-- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the way a run faces (east in the morning, south and west in the afternoon); short laps low down in deep cold. With new snow: soft edges and trees for experts, groomed runs for beginners.
+- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until after 11. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
-- Each step has a backup on a different lift for when that lift stops, suited to the same hours. Prefer a sheltered lift.
-- Lunch is in the Village unless the day is spent elsewhere; name no restaurant and claim nothing about one.
+- Leave time to get between lifts ("travel") and 40 minutes for lunch between 11:00 and 14:00. The page adds the way there itself, so don't describe it.
+- Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
+- Lunch is in the Village, or at Goat's Eye base when the skiing around it is there. Name no restaurant.
+- Runs that opened in the last few days may still have thin cover, above all in trees.
+- Banff Ave carries on past Goat's Eye base as the ski-out: for beginners say to stop there.
 - "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
 - Runs of the day: one for most skiers (a blue from the intermediate list) and one for experts (a black from the expert list). Each needs a reason that is true only on this day. If the sentence would work any other day, write a better one. Don't repeat "recent_picks" unless nothing else fits.
 - For an expert glade, mention skiing it with a partner. Never call terrain safe. Never mention Delirium Dive or Wild West.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
-STYLE. Short, plain sentences. Concrete numbers where they help. No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
+STYLE. Short, plain sentences. Concrete numbers where they help. No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places. Give each number (a wind chill, a snow total) and each piece of news (a lift that opened) once on the whole page, where it matters most. Also: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
 
 _STR = {"type": "string"}
 
@@ -84,18 +88,18 @@ _LEVEL = {"type": "string", "enum": list(planner.LEVELS)}
 _RUNS = {"type": "array", "items": _STR, "description": "1-2 exact run names from allowed_runs for this level, all off this lift."}
 
 SCHEMA = _obj({
-    "headline": _s("The single most useful takeaway, max 9 words and 45 characters."),
+    "headline": _s("The single most useful takeaway, max 9 words and 45 characters. It stays up for hours: no clock times and no snow amounts still to come."),
     "writeup": _obj({
         "snow": _s("20-35 words. What is underfoot and why: new and recent snow, base, what it will feel like to ski."),
         "mountain": _s("20-35 words. What the ski day is like and the catch: light, wind, cold, crowds, an alert, anything newly opened."),
-        "ahead": _s("20-35 words. The next few days in general, and when the next real snow might come."),
+        "ahead": _s("15-28 words. The pattern after the ski day and when the next real snow might come. Single days go in weather_events, not here."),
     }),
     "runs_of_day": {"type": "array", "description": "Two: one for most, one for experts.", "items": _obj({
         "for": {"type": "string", "enum": ["most", "experts"]},
         "run": _s("Exact run name."), "lift": _s("Exact lift name."),
         "from": _s("24 h HH:MM, start of the best time"), "to": _s("24 h HH:MM"),
-        "why": _s("Max 24 words, including roughly when."),
-        "unless": _s("Max 12 words: what would change your mind, e.g. 'Skip it if cloud sits on the top.'"),
+        "why": _s("Max 17 words, including roughly when."),
+        "unless": _s("Max 9 words: what would change your mind, e.g. 'Skip it if cloud sits on top.'"),
     })},
     "plan_steps": {"type": "array", "description": "All three plans, in order of time within each level.", "items": _obj({
         "level": _LEVEL, "from": _s("24 h HH:MM"), "to": _s("24 h HH:MM"),
@@ -105,7 +109,8 @@ SCHEMA = _obj({
     })},
     "plan_notes": {"type": "array", "description": "One per level.", "items": _obj({
         "level": _LEVEL,
-        "lunch_at": _s("HH:MM, or '' if lunch has passed"), "lunch_why": _s("Max 10 words, or ''."),
+        "lunch_at": _s("24 h HH:MM, or '' if lunch has passed"), "lunch_place": {"type": "string", "enum": ["Village", "Goat's Eye", ""]},
+        "lunch_why": _s("Max 8 words, or ''."),
         "bail_out": _s("One sentence, max 20 words."),
     })},
     "weather_events": {
@@ -197,7 +202,7 @@ def condense(site, hist=None, now=None, prev=None):
         rep = O.get("resort") or {}
         keep = lambda z: {k: (rep.get(z) or {}).get(k) for k in ("overnight", "h24", "d7", "base")}  # noqa: E731
         out["resort_snow_report_cm"] = {"updated": rep.get("updated"), "upper_mountain": keep("upper"), "village": keep("mid"),
-                                        "_note": "h24 = last 24 h, d7 = last 7 days, base = settled depth"}
+                                        "_note": "d7 (last 7 days) already includes h24, and h24 includes overnight: never add them. base = settled depth"}
         fc = rep.get("forecast") or {}
         out["resort_forecaster"] = {"updated": fc.get("updated"), "summary": fc.get("summary"),
                                     "periods": [{"name": p.get("name"), "text": p.get("text")} for p in fc.get("periods") or []]}
@@ -277,6 +282,9 @@ def condense(site, hist=None, now=None, prev=None):
         out["lifts"] = {n: {k: x.get(k) for k in ("from", "to", "top_m", "ride_min", "exposure", "notes")}
                         for n, x in terr["lifts"].items() if n in planner.lift_up(L, now_l, tomorrow)}
         out["getting_around"] = terr["connections"]
+        out["travel"] = {"_note": "minutes from finishing a run in one area to the next lift line; leave this gap between steps, plus 40 for lunch",
+                         "lift_areas": {n: planner.area(n) for n in out["lifts"]},
+                         "minutes": {f"{a} to {b}": m for (a, b), (m, _) in planner.TRAVEL.items()}}
         # Each run's facts once, on the easiest level that may ski it; harder levels may use those too
         facts, shown = {}, set()
         for lvl in planner.LEVELS:
@@ -284,12 +292,14 @@ def condense(site, hist=None, now=None, prev=None):
                           if n not in shown and not (lvl == "expert" and planner.RANK[f["level"]] < 3)}
             shown |= set(facts[lvl])
         out["allowed_runs"] = {"_note": "intermediate may also use the beginner list, experts may use all three. "
-                                        "lifts/faces/terrain/length describe the run; good_in/avoid_in are conditions.", **facts}
+                                        "lifts/faces/length describe the run; terrain is the most open ground on it or the way to it; "
+                                        "sun = [from, to] hours when most of it is in direct sun this month if the sky is clear, [] = shaded all day; "
+                                        "good_in/avoid_in are conditions.", **facts}
     if prev:
         w = prev.get("writeup") or {}
         out["previous_text"] = {"written": prev.get("generated_local"), "headline": prev.get("headline"),
                                 "writeup": w or prev.get("conditions")}
-        out["recent_picks"] = prev.get("recent_picks") or []
+        out["recent_picks"] = [p for p in prev.get("recent_picks") or [] if not D or p["date"] != D["date"]]
     return out, cands, terr, D
 
 
@@ -302,6 +312,12 @@ def tidy(x):
     return re.sub(r"(?<![\w-])-(?=\d)", "\u2212", x) if isinstance(x, str) else x
 
 
+def hhmm(t):
+    """'9:30' -> '09:30'; '' for anything that isn't a 24-hour time (the page sorts and splits these)."""
+    m = re.fullmatch(r"\s*(\d{1,2}):(\d{2})\s*", t or "")
+    return f"{int(m[1]):02d}:{m[2]}" if m and int(m[1]) < 24 and int(m[2]) < 60 else ""
+
+
 def unpack(out):
     """The flat plan lists, grouped by level."""
     notes = {n["level"]: n for n in out.pop("plan_notes", [])}
@@ -310,12 +326,15 @@ def unpack(out):
     for lvl in planner.LEVELS:
         n = notes.get(lvl) or {}
         out["levels"][lvl] = {
-            "steps": sorted(({k: s[k] for k in ("from", "to", "lift", "runs", "why")}
+            "steps": sorted(({k: s[k] for k in ("lift", "runs", "why")}
+                             | {"from": hhmm(s["from"]) or s["from"], "to": hhmm(s["to"]) or s["to"]}
                              | {"backup": {"lift": s["backup_lift"], "runs": s["backup_runs"]}}
-                             for s in steps if s["level"] == lvl), key=lambda s: s["from"].zfill(5)),
-            "lunch": {"at": n.get("lunch_at", ""), "why": n.get("lunch_why", "")},
+                             for s in steps if s["level"] == lvl), key=lambda s: s["from"]),
+            "lunch": {"at": hhmm(n.get("lunch_at")), "place": n.get("lunch_place") or "Village", "why": n.get("lunch_why", "")},
             "bail_out": n.get("bail_out", ""),
         }
+    for r in out.get("runs_of_day") or []:
+        r["from"], r["to"] = hhmm(r["from"]) or r["from"], hhmm(r["to"]) or r["to"]
     return out
 
 
@@ -325,6 +344,8 @@ def generate(site, hist=None, prev=None, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     now_l = now.astimezone(TZ)
     data, cands, terr, D = condense(site, hist, now, prev)
+    if not cands:      # don't pay for a page without a plan; the next hourly run tries again
+        raise RuntimeError("no lift report or outlook to plan from")
     try:
         events = fetch_events_text()
     except Exception as e:  # noqa: BLE001
@@ -406,6 +427,9 @@ def basis(site):
 def due(prev, site, now):
     """Reason to write now, or None."""
     now_l = now.astimezone(TZ)
+    bad = (prev or {}).get("failed") or {}
+    if bad.get("date") == now_l.date().isoformat() and bad.get("n", 0) >= MAX_FAILS:
+        return None
     if not prev or prev.get("format") != FORMAT:
         return "no current-format summary"
     then = dt.datetime.fromisoformat(prev["generated_utc"].replace("Z", "+00:00"))
@@ -417,6 +441,9 @@ def due(prev, site, now):
         return f"the {last:%H:%M} write"
     if (now - then).total_seconds() < MIN_GAP_H * 3600 or prev.get("n_today", 1) >= MAX_PER_DAY:
         return None
+    D = load(site, "today.json")
+    if D and (prev.get("plan") or {}).get("date") != D["date"]:
+        return "no plan for this ski day yet"
     was, is_ = prev.get("basis") or {}, basis(site)
     if was.get("alerts", is_["alerts"]) != is_["alerts"]:
         return "weather alerts changed"
@@ -461,6 +488,12 @@ def main():
         out = generate(args.site, args.history, prev, now)
     except Exception as e:  # noqa: BLE001  keep the previous summary on any failure
         print(f"summary: generation failed ({type(e).__name__}: {e}); keeping previous", file=sys.stderr)
+        today = now.astimezone(TZ).date().isoformat()
+        was = (prev or {}).get("failed") or {}
+        if prev:
+            prev["failed"] = {"date": today, "n": (was.get("n", 0) if was.get("date") == today else 0) + 1}
+            with open(path, "w") as f:
+                json.dump(prev, f, separators=(",", ":"))
         return
     same_day = prev and (prev.get("generated_local") or "")[:10] == out["generated_local"][:10]
     out["n_today"] = (prev.get("n_today", 0) if same_day else 0) + 1

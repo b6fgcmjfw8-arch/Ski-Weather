@@ -87,6 +87,8 @@ jobs:
         continue-on-error: true
         run: |
           BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          # a missed fetch this run must not cost the day its plan: fall back to the live copy
+          [ -s site/data/lifts.json ] || curl -fsSL --retry 2 "$BASE/data/lifts.json?t=$(date +%s)" -o site/data/lifts.json || rm -f site/data/lifts.json
           [ -f site/data/cams.json ] || curl -fsSL --retry 2 "$BASE/data/cams.json?t=$(date +%s)" -o site/data/cams.json || rm -f site/data/cams.json
           python -m pipeline.today --site site
 
