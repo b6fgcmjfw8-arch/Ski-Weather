@@ -47,6 +47,7 @@ Work only from the data in the user message. Never invent numbers, runs, lifts, 
 THE DAY. "ski_day" says which day the outlook, runs of the day and plans are for. If it is a later date than now, the text will be read the next morning: name days by weekday ("Tuesday", "Monday's snow"), never "today", "tonight" or "tomorrow".
 
 FACTS
+- d7 is a total that includes the latest snowfall: write "49 cm in the past week, 10 of it on Monday", never "10 cm on top of 49".
 - Measured beats modelled. For new snow use the resort's report; webcam and storm board only add to it.
 - "still_to_come" is snow not yet fallen; don't add it to what is already on the ground, and don't call old snow fresh.
 - An Environment Canada alert covers a large region. Say it is in effect and until when; never quote its snow amounts as Sunshine's.
@@ -59,7 +60,7 @@ RUNS AND PLANS
 - Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back. Difficulty and grooming are shown next to your text, so don't repeat them.
 - Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until after 11. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
-- Leave time to get between lifts ("travel") and 40 minutes for lunch between 11:00 and 14:00. The page adds the way there itself, so don't describe it.
+- Steps are 30 minutes to 2.5 hours long and never run through lunch. Leave time to get between lifts ("travel") and 40 minutes for lunch between 11:00 and 14:00. The page adds the way there itself, so don't describe it.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
 - Lunch is in the Village, or at Goat's Eye base when the skiing around it is there. Name no restaurant.
 - Runs that opened in the last few days may still have thin cover, above all in trees.
@@ -279,22 +280,25 @@ def condense(site, hist=None, now=None, prev=None):
                                     and (hours or x.get("status") == "Closed")}
         if new["lifts"] or new["runs"]:
             out["opened_in_the_last_2_days"] = {"lifts": new["lifts"], "runs": sorted(new["runs"])}
-        out["lifts"] = {n: {k: x.get(k) for k in ("from", "to", "top_m", "ride_min", "exposure", "notes")}
+        out["lifts"] = {n: {k: x[k] for k in ("top_m", "ride_min", "exposure", "notes") if x.get(k) is not None}
                         for n, x in terr["lifts"].items() if n in planner.lift_up(L, now_l, tomorrow)}
         out["getting_around"] = terr["connections"]
+        if D["wind"]["top_kmh"] >= planner.HOLD_POSSIBLE:
+            out["wind_rule"] = f"Backups only on {sorted(planner.DEPENDABLE)}: anything else may be on hold too."
         out["travel"] = {"_note": "minutes from finishing a run in one area to the next lift line; leave this gap between steps, plus 40 for lunch",
                          "lift_areas": {n: planner.area(n) for n in out["lifts"]},
                          "minutes": {f"{a} to {b}": m for (a, b), (m, _) in planner.TRAVEL.items()}}
         # Each run's facts once, on the easiest level that may ski it; harder levels may use those too
         facts, shown = {}, set()
+        fits = planner.suited(cands, D, terr, now_l)
         for lvl in planner.LEVELS:
-            facts[lvl] = {n: {k: v for k, v in f.items() if k != "via" and v not in (None, [], False)} for n, f in cands[lvl].items()
+            facts[lvl] = {n: {k: v for k, v in f.items() if k not in ("via", "faces", "ends_at") and v not in (None, [], False)} for n, f in fits[lvl].items()
                           if n not in shown and not (lvl == "expert" and planner.RANK[f["level"]] < 3)}
             shown |= set(facts[lvl])
         out["allowed_runs"] = {"_note": "intermediate may also use the beginner list, experts may use all three. "
                                         "lifts/faces/length describe the run; terrain is the most open ground on it or the way to it; "
                                         "sun = [from, to] hours when most of it is in direct sun this month if the sky is clear, [] = shaded all day; "
-                                        "good_in/avoid_in are conditions.", **facts}
+                                        "good_in/avoid_in are conditions; hours = the only hours that suit the weather.", **facts}
     if prev:
         w = prev.get("writeup") or {}
         out["previous_text"] = {"written": prev.get("generated_local"), "headline": prev.get("headline"),
@@ -310,6 +314,10 @@ def tidy(x):
     if isinstance(x, list):
         return [tidy(v) for v in x]
     return re.sub(r"(?<![\w-])-(?=\d)", "\u2212", x) if isinstance(x, str) else x
+
+
+class NothingToPlan(Exception):
+    """A file is missing: skip this run without calling Claude."""
 
 
 def hhmm(t):
@@ -345,7 +353,7 @@ def generate(site, hist=None, prev=None, now=None):
     now_l = now.astimezone(TZ)
     data, cands, terr, D = condense(site, hist, now, prev)
     if not cands:      # don't pay for a page without a plan; the next hourly run tries again
-        raise LookupError("no lift report or outlook to plan from")
+        raise NothingToPlan("no lift report or outlook to plan from")
     try:
         events = fetch_events_text()
     except Exception as e:  # noqa: BLE001
@@ -379,7 +387,9 @@ def generate(site, hist=None, prev=None, now=None):
     resp, out, raw = ask()
     problems = {}
     if cands and D:
-        problems = planner.check(out, cands, terr, D, now_l)
+        lv = {n: t["level"] for n, t in planner.run_status(load(site, "lifts.json") or {}).items()}
+        out = planner.fit_times(out, D, now_l)
+        problems = planner.check(out, cands, terr, D, now_l, lv)
         if problems:
             print(f"summary: plan problems, asking for a fix: {json.dumps(problems)}", file=sys.stderr)
             msgs += [{"role": "assistant", "content": raw},
@@ -387,7 +397,8 @@ def generate(site, hist=None, prev=None, now=None):
                                                  f"return the whole page again, changing nothing else:\n{json.dumps(problems, indent=1)}"}]
             try:
                 resp, fixed, _ = ask()
-                left = planner.check(fixed, cands, terr, D, now_l)
+                fixed = planner.fit_times(fixed, D, now_l)
+                left = planner.check(fixed, cands, terr, D, now_l, lv)
                 if len(left) <= len(problems):
                     out, problems = fixed, left
             except Exception as e:  # noqa: BLE001  the first answer minus its bad parts is still useful
@@ -486,7 +497,7 @@ def main():
     print(f"summary: writing ({why})", file=sys.stderr)
     try:
         out = generate(args.site, args.history, prev, now)
-    except LookupError as e:      # nothing was spent
+    except NothingToPlan as e:      # nothing was spent
         print(f"summary: {e}; keeping previous", file=sys.stderr)
         return
     except Exception as e:  # noqa: BLE001  keep the previous summary on any failure
