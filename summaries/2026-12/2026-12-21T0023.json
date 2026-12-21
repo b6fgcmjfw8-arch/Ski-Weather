@@ -1,0 +1,74 @@
+{
+ "headline": "Snowfall warning today; Tuesday brings sun on fresh powder",
+ "conditions": "A snowfall warning is in effect, with 15\u201325 cm expected by Tuesday morning. This adds to 41 cm up top over the past week. Today should be deep and soft, but heavy snow means flat light and feels around \u221219\u00b0C. Tuesday clears with light wind. After that it stays cold and mostly dry, with mixed sun through Christmas.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-21",
+   "end_date": "2026-12-22",
+   "kind": "storm",
+   "title": "Snowfall warning",
+   "detail": "15\u201325 cm by Tuesday morning, high confidence"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold, clearer spell",
+   "detail": "Lows near \u221224\u00b0C; summit wind chill \u221236 Wednesday"
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-28",
+   "kind": "flat_light",
+   "title": "Cloudy, flat light",
+   "detail": "Mostly overcast, only light flurries; medium confidence"
+  }
+ ],
+ "best_day": "Tuesday: fresh snow, sun and light wind, but cold",
+ "events": [
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull and music"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-21T06:23:39Z",
+ "generated_local": "2026-12-21T00:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9803,
+  "output": 1325
+ }
+}
