@@ -1,0 +1,4582 @@
+{
+ "lifts": {
+  "Gondola": {
+   "mountain": "All (access)",
+   "from": "Gondola base / parking lot",
+   "to": "Goat's Eye mid-station, then Sunshine Village",
+   "bottom_m": 1660,
+   "top_m": 2160,
+   "ride_min": 18,
+   "easiest_way_down": "Banff Ave",
+   "exposure": "partial",
+   "notes": "About 10 min to Goat's Eye, 18 to the Village. The only way up from the parking lot. Ride it up from Goat's Eye station to get back to the Village without skiing. Banff Ave is green the whole way down but needs the Jackrabbit chair partway.",
+   "confidence": "high"
+  },
+  "Goat's Eye Express Quad": {
+   "mountain": "Goat's Eye Mountain",
+   "from": "Goat's Eye base (gondola mid-station)",
+   "to": "Upper Goat's Eye, above treeline",
+   "bottom_m": 2020,
+   "top_m": 2580,
+   "ride_min": 7.5,
+   "easiest_way_down": null,
+   "exposure": "exposed",
+   "notes": "NO GREEN RUN. Easiest way down is Sunshine Coast (blue, about 3.8 km). Sunshine files 11 green runs under Goat's Eye Mountain, but none of them are off this chair. Top is open alpine; lower half is treed. If Sunshine Coast is closed, assume no easy way down.",
+   "confidence": "high"
+  },
+  "Wolverine Express Quad": {
+   "mountain": "Goat's Eye Mountain (lower)",
+   "from": "Just below Goat's Eye base",
+   "to": "Ridge between Goat's Eye and Teepee Town, beside Jackrabbit top",
+   "bottom_m": 2015,
+   "top_m": 2190,
+   "ride_min": 3.6,
+   "easiest_way_down": "Banff Ave, Forget Me Not or Miss Gratz",
+   "exposure": "sheltered",
+   "notes": "Most sheltered area; below treeline. Greens lead to Goat's Eye base, Jackrabbit chair or Teepee Town chair. No green run leads directly back to the Village.",
+   "confidence": "high"
+  },
+  "Jackrabbit Fixed Grip Quad": {
+   "mountain": "Goat's Eye Mountain (lower)",
+   "from": "Bottom of upper Banff Ave, below the Village",
+   "to": "Beside the top of Wolverine",
+   "bottom_m": 2120,
+   "top_m": 2195,
+   "ride_min": 2.5,
+   "easiest_way_down": "Larch Glade (via Miss Gratz) or Banff Ave",
+   "exposure": "sheltered",
+   "notes": "The green link out of the Village toward Goat's Eye and the ski-out. Without it, the ways on from here are Upper Canyon (blue) or going back. Ride time is estimated from lift length, not published.",
+   "confidence": "high"
+  },
+  "Super Angel Luxury Express Six Pack": {
+   "mountain": "Lookout Mountain",
+   "from": "Sunshine Village",
+   "to": "Upper Lookout, above treeline",
+   "bottom_m": 2165,
+   "top_m": 2540,
+   "ride_min": 5.2,
+   "easiest_way_down": "Green Run",
+   "exposure": "exposed",
+   "notes": "Heated bubble chair. Green Run is the only easy way down. Often closed by wind. Packers and Pilgrims are green but need a blue or black to reach.",
+   "confidence": "high"
+  },
+  "Teepee Town Luxury Express Quad": {
+   "mountain": "Lookout Mountain",
+   "from": "Teepee Town base, between Jackrabbit and the Village",
+   "to": "Upper Lookout, beside Super Angel top",
+   "bottom_m": 2160,
+   "top_m": 2550,
+   "ride_min": 4.4,
+   "easiest_way_down": "Green Run",
+   "exposure": "exposed",
+   "notes": "Heated bubble chair. Reached on green by Miss Gratz. The runs under the chair are all black; green skiers must turn left to Green Run, which ends in the Village, not back at this chair. Can close for wind.",
+   "confidence": "high"
+  },
+  "Great Divide Express Quad": {
+   "mountain": "Lookout Mountain",
+   "from": "Mid-Lookout bowl, reached by Green Run branches or Rock Isle Road",
+   "to": "Top of Lookout, on the Continental Divide",
+   "bottom_m": 2255,
+   "top_m": 2700,
+   "ride_min": 5.8,
+   "easiest_way_down": null,
+   "exposure": "exposed",
+   "notes": "NO GREEN RUN FROM THE TOP. Easiest is South Divide (blue) to Green Run. Three greens (Assiniboine Trail, Grizzly, The Yellowhead) end at the bottom of this chair; a beginner there should take Angel Gully, not the chair. Most exposed lift. Ride time estimated from length.",
+   "confidence": "high"
+  },
+  "Standish Express Quad": {
+   "mountain": "Mount Standish",
+   "from": "Sunshine Village",
+   "to": "Mount Standish top",
+   "bottom_m": 2175,
+   "top_m": 2390,
+   "ride_min": 2.8,
+   "easiest_way_down": "Creek Run, then Prune Pickers Pass",
+   "exposure": "partial",
+   "notes": "Top is open and windswept. Short, steep black drops sit beside the green route.",
+   "confidence": "high"
+  },
+  "Strawberry Express Quad": {
+   "mountain": "Mount Standish",
+   "from": "Sunshine Village",
+   "to": "Strawberry hill, near Great Divide base",
+   "bottom_m": 2170,
+   "top_m": 2300,
+   "ride_min": 2.7,
+   "easiest_way_down": "The Dell Valley or Rock Isle Road",
+   "exposure": "partial",
+   "notes": "Main beginner chair; no black runs of its own, but black runs off Standish drop into the Dell Valley. Ride time estimated from length.",
+   "confidence": "high"
+  },
+  "Wawa Fixed Grip Quad": {
+   "mountain": "Mount Standish (Wawa)",
+   "from": "Lower end of the Village, below the gondola station",
+   "to": "Wawa ridge",
+   "bottom_m": 2160,
+   "top_m": 2325,
+   "ride_min": 5.4,
+   "easiest_way_down": "Meadow Park",
+   "exposure": "partial",
+   "notes": "Slow fixed chair with a loading carpet some beginners find hard. Trees either side. Finishes slightly below the Village centre.",
+   "confidence": "high"
+  },
+  "Mitey Mite Conveyor": {
+   "mountain": "Mount Standish",
+   "from": "Sunshine Village, beside Strawberry chair",
+   "to": "Short learning hill",
+   "bottom_m": 2170,
+   "top_m": null,
+   "ride_min": null,
+   "easiest_way_down": "Mitey Mite Learning Area",
+   "exposure": "partial",
+   "notes": "First-timer carpet, about 60 m long.",
+   "confidence": "high"
+  },
+  "Tiny Tigers Conveyor": {
+   "mountain": "Sunshine Village",
+   "from": "Village, by the gondola and Wawa chair",
+   "to": "Short learning hill",
+   "bottom_m": 2160,
+   "top_m": null,
+   "ride_min": null,
+   "easiest_way_down": "Tiny Tigers Learning Area",
+   "exposure": "partial",
+   "notes": "Small carpet, about 33 m long, marked on the Village map with the daycare symbol; may be for ski-school children. Check before sending adults.",
+   "confidence": "medium"
+  }
+ },
+ "runs": {
+  "Banff Ave": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station); continues as the ski-out to the gondola base",
+   "terrain": "trees",
+   "aspect": "N",
+   "character": "cat track",
+   "long": "long",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold",
+    "hard snow"
+   ],
+   "avoid_in": [
+    "busy day"
+   ],
+   "note": "Three parts: Village to Jackrabbit, Wolverine top to Goat's Eye base, then ski-out.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "opensnow.com trip report 2022-03",
+    "thebanffblog.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Cayuse Creek": {
+   "lifts": [
+    "Goat's Eye Express Quad",
+    "Wolverine Express Quad"
+   ],
+   "ends_at": "Banff Ave ski-out below Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "connector",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [],
+   "note": "Starts at Goat's Eye base; drops onto the ski-out, no lift back.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": null,
+   "exit_via": [
+    "Banff Ave"
+   ],
+   "reach_level": null,
+   "exit_level": "green"
+  },
+  "Corral Cut-off": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Banff Ave between Village and Jackrabbit",
+   "terrain": "trees",
+   "aspect": "SE",
+   "character": "connector",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [],
+   "note": "Short, somewhat steep green link from Meadow Park to Banff Ave.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Meadow Park"
+   ],
+   "exit_via": [
+    "Banff Ave"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Cottontail": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Jackrabbit Fixed Grip Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "Starts at Teepee Town chair base; ends at Jackrabbit chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [
+    "Miss Gratz"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Forget Me Not": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station)",
+   "terrain": "trees",
+   "aspect": "N",
+   "character": "cruiser",
+   "long": "long",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [
+    "busy day"
+   ],
+   "note": "Narrow in spots, one short uphill near start; faster skiers merge in.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Juniper": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "connector",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "Last left off Banff Ave before Goat's Eye; ends at Wolverine chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Kid's Play": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Service road below Wolverine; green road continues to Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "Wide green off Banff Ave; does not simply finish at Jackrabbit as mapped.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Kid's Play Terrain Park": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Lower Kid's Play",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "terrain park",
+   "long": "short",
+   "good_in": [
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [
+    "flat light"
+   ],
+   "note": "Beginner boxes, rails and jumps beside Kid's Play, under Wolverine chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com terrain parks page",
+    "snowbrains.com 2025-03 (reprint of Sunshine blog: 7 kids runs)"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Kid's Play"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Larch Glade": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Jackrabbit Fixed Grip Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "Turn right partway down Miss Gratz; slight uphill just before Jackrabbit chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Miss Gratz"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Miss Gratz": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "connector",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "The green link from Wolverine or Jackrabbit top to Teepee Town chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Powerline": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "connector",
+   "long": "long",
+   "good_in": [
+    "flat light",
+    "storm",
+    "busy day"
+   ],
+   "avoid_in": [
+    "powder"
+   ],
+   "note": "Starts flat off Corral Cut-off; long, quiet, hard to find.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Meadow Park",
+    "Corral Cut-off"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "B-Line": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad",
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Banff Ave ski-out",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "connector",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short steeper cut between bends of the ski-out.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Banff Ave"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Bluebell": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Forget Me Not, then Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold",
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Blue cut through trees from Banff Ave to Forget Me Not.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Forget Me Not"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Christmas Tree": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Forget Me Not, then Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "NE",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold"
+   ],
+   "avoid_in": [],
+   "note": "Short blue near Wolverine top joining Forget Me Not; exact start unclear.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "leavetown.com hidden runs"
+   ],
+   "confidence": "low",
+   "via": null,
+   "exit_via": [
+    "Forget Me Not"
+   ],
+   "reach_level": null,
+   "exit_level": "green"
+  },
+  "Lower Canyon": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad",
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Gondola base (parking lot)",
+   "terrain": "trees",
+   "aspect": "N",
+   "character": "connector",
+   "long": "long",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [
+    "hard snow",
+    "busy day"
+   ],
+   "note": "Blue ski-out variant beside Banff Ave; leads to the parking lot only.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Roller Coaster": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station)",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold",
+    "powder"
+   ],
+   "avoid_in": [
+    "busy day",
+    "hard snow"
+   ],
+   "note": "Narrow, twisty, bumpy corridor through trees; kids' favourite.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "snowbrains.com 2025-03 (reprint of Sunshine blog: 7 kids runs)",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Short and Sweet": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Jackrabbit Fixed Grip Quad",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold",
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Short blue from Wolverine and Jackrabbit top back to Jackrabbit chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Larch Glade"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Upper Canyon": {
+   "lifts": [
+    "Gondola",
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "NE",
+   "character": "cat track",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [
+    "powder",
+    "hard snow"
+   ],
+   "note": "Old ski-out from Jackrabbit base; joins Powerline to Wolverine chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Powerline"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Wolverine": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "cold",
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "The run, not the chair; crosses a service road, finishes on Powerline.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Powerline"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Fire Weed": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Jackrabbit Fixed Grip Quad",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "bumps",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short black beside the Jackrabbit chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Larch Glade"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Goat Chicken Gully": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "bumps",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short, easier black off Banff Ave; joins Powerline to Wolverine chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Powerline"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Jackrabbit": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Jackrabbit Fixed Grip Quad",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "bumps",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "The run, not the chair: a short black down to Jackrabbit chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Middle Canyon": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Lower Canyon and the ski-out",
+   "terrain": "trees",
+   "aspect": "N",
+   "character": "connector",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black creek canyon from Wolverine base; commits you to the ski-out.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Juniper"
+   ],
+   "exit_via": [
+    "Lower Canyon"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Tower 30": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Upper Canyon, then Wolverine chair",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Very short black dropping into Upper Canyon.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "low",
+   "via": null,
+   "exit_via": [
+    "Upper Canyon",
+    "Powerline"
+   ],
+   "reach_level": null,
+   "exit_level": "blue"
+  },
+  "Trapper's Trail": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Forget Me Not, then Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "NE",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short black from Banff Ave to Forget Me Not.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Forget Me Not"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Wolverine Liftline": {
+   "lifts": [
+    "Wolverine Express Quad",
+    "Jackrabbit Fixed Grip Quad"
+   ],
+   "ends_at": "Wolverine Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "bumps",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black directly under the Wolverine chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Banff Ave"
+   ],
+   "exit_via": [
+    "Powerline"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Sunshine Coast": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station)",
+   "terrain": "mixed",
+   "aspect": "SW",
+   "character": "groomer",
+   "long": "long",
+   "good_in": [
+    "sun",
+    "busy day"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind"
+   ],
+   "note": "Easiest way off Goat's Eye: open alpine first, trees lower; long.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "planetski.eu 2026-01",
+    "skibig3.com A Day at Banff Sunshine"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Chicken": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Scapegoat",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "connector",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Blue link, but only reached off Rolling Thunder, a black.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Sunshine Coast",
+    "Rolling Thunder"
+   ],
+   "exit_via": [
+    "Scapegoat"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Eagle": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "sun",
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open blue from Goat's Eye top to the Sunshine Coast traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Raptor": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "sun",
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open, fairly steep blue near the chair; joins Sunshine Coast.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Scapegoat": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station)",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steeper blue off Sunshine Coast to the base; top access is alpine.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Sergie's Shortcut": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Scapegoat",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "connector",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [
+    "powder"
+   ],
+   "note": "Nearly flat blue link, only reached off Rolling Thunder, a black.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Sunshine Coast",
+    "Rolling Thunder"
+   ],
+   "exit_via": [
+    "Scapegoat"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Stampeders Way": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Eagle, then Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "sun",
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short open blue cutting off the top of Sunshine Coast.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Eagle",
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Wildfire": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Steeper blue loop off Sunshine Coast that rejoins it; reached through alpine.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Afterburner": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Scapegoat",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black off the Sunshine Coast traverse; sometimes winch-groomed.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Scapegoat"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Cleavage": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Sustained steep black, first South Side line from the chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Eagle Creek": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Forget Me Not, then Goat's Eye base",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "long",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow",
+    "sun"
+   ],
+   "note": "Tight, winding creek bed off lower Sunshine Coast, past Wildfire.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "leavetown.com hidden runs",
+    "snowbrains.com 2025-03 (reprint of Sunshine blog: 7 kids runs)"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Forget Me Not"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Ewe First": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "South Side chute; steep, often bumped up top; needs a traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Fall Line": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Steep open black from the top to the Sunshine Coast traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Gladerunner": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Goat's Eye base (gondola mid-station)",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black trail through trees below the Sunshine Coast traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Goat Chicken Glade": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Gladerunner",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep trees below the Sunshine Coast traverse, into Gladerunner.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Gladerunner"
+   ],
+   "reach_level": "blue",
+   "exit_level": "black"
+  },
+  "Goat Sucker Glade": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Lower Freefall, then Scapegoat",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep trees; runs out onto lower Freefall, an Experts Only run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Freefall",
+    "Scapegoat"
+   ],
+   "reach_level": "blue",
+   "exit_level": "double"
+  },
+  "Goat's Head Soup": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "South Side chute, up to about 35 degrees; needs a traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Mother In Law": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "South Side chute between Ewe First and Goat's Head Soup.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Rolling Thunder": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black off the traverse; sometimes winch-groomed; rejoins lower Sunshine Coast.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Sasquatch": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Lower Sunshine Coast",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short black pitch between Scapegoat and Sunshine Coast; sometimes winch-groomed.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast",
+    "Scapegoat"
+   ],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Sky Dive": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Steep open black dropping off Eagle to the traverse.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Eagle"
+   ],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Supermodel": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Goat's Eye Express Quad",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black under the chair; likely entered off Freefall, an Experts Only run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Sunshine Coast",
+    "Freefall"
+   ],
+   "exit_via": [],
+   "reach_level": "double",
+   "exit_level": "green"
+  },
+  "The Big Woody": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Lower Sunshine Coast",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black trees between Scapegoat and lower Sunshine Coast.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast",
+    "Scapegoat"
+   ],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Eagle Glades": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast or Eagle Creek",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Expert trees beneath the South Side Chutes; reached through them.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "leavetown.com hidden runs"
+   ],
+   "confidence": "medium",
+   "via": null,
+   "exit_via": null,
+   "reach_level": "double",
+   "exit_level": "black"
+  },
+  "Farside": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Lower Wildside, then Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Double-black South Side chute; traverse in from Goat's Eye top.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Wildside",
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "double"
+  },
+  "Freefall": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Scapegoat",
+   "terrain": "mixed",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Double black below the traverse; sustained and steep.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Scapegoat"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Hell's Kitchen": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Supermodel",
+   "terrain": "trees",
+   "aspect": "SW",
+   "character": "glade",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Double-black trees off Sunshine Coast corner; exits onto Supermodel.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Supermodel"
+   ],
+   "reach_level": "blue",
+   "exit_level": "black"
+  },
+  "Renegade": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Eagle Glades, then Sunshine Coast or Eagle Creek",
+   "terrain": "alpine",
+   "aspect": "S",
+   "character": "chute",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Far South Side chute; long traverse or bootpack to enter.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com",
+    "powderpicker.com forum summary"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "double"
+  },
+  "Stampede": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Eagle Glades, then Sunshine Coast or Eagle Creek",
+   "terrain": "alpine",
+   "aspect": "S",
+   "character": "chute",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Farthest mapped South Side chute; long traverse or bootpack.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com",
+    "powderpicker.com forum summary"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "double"
+  },
+  "Think Again": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Eagle Glades, then Sunshine Coast or Eagle Creek",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Very narrow South Side chute; long traverse or bootpack.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "greatnorthamericanskiadventure.com",
+    "powderpicker.com forum summary"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "double"
+  },
+  "Wild West": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Banff Ave ski-out below Goat's Eye base",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Gated freeride zone: transceiver, shovel, probe and partner required. Exits to parking lot.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com freeride zones page",
+    "planetski.eu 2026-01"
+   ],
+   "confidence": "high",
+   "via": [
+    "Sunshine Coast"
+   ],
+   "exit_via": [
+    "Banff Ave"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Wildside": {
+   "lifts": [
+    "Goat's Eye Express Quad"
+   ],
+   "ends_at": "Sunshine Coast",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Double-black South Side chute; traverse in from Goat's Eye top.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024",
+    "greatnorthamericanskiadventure.com"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Sunshine Coast"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Assiniboine Trail": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Great Divide Express Quad",
+   "terrain": "open",
+   "aspect": "NW",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Green Run branch to Great Divide chair; beginners leave by Angel Gully.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Green Run": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "cat track",
+   "long": "long",
+   "good_in": [
+    "sun",
+    "hard snow"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "busy day"
+   ],
+   "note": "Only green from Angel or Teepee top; one slight uphill, flat finish.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Grizzly": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Great Divide Express Quad",
+   "terrain": "open",
+   "aspect": "NW",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Green Run branch to Great Divide chair; beginners leave by Angel Gully.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Packers": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "NE",
+   "character": "groomer",
+   "long": "short",
+   "good_in": [
+    "storm",
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Green, but only reachable by skiing a blue or black first.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill",
+    "Barners"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Pilgrims": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "N",
+   "character": "groomer",
+   "long": "short",
+   "good_in": [
+    "storm",
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Green, but only reachable by skiing a blue or black first.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill",
+    "Barners",
+    "Bronze Ecstasy"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Slush Cup": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "NW",
+   "character": "connector",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [
+    "busy day"
+   ],
+   "note": "Last stretch into the Village for Green Run and Rock Isle Road.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "The Yellowhead": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Great Divide Express Quad",
+   "terrain": "open",
+   "aspect": "W",
+   "character": "connector",
+   "long": "short",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Green Run branch to Great Divide chair; beginners leave by Angel Gully.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Barners": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "mixed",
+   "aspect": "NW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "storm",
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Main blue across from Lookout's lower slopes to Teepee Town chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Boutry's Bowl": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Rock Isle Road",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "bowl",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Off Strawberry chair, though Sunshine lists it under Lookout.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "Esri satellite imagery with OSM runs overlaid"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Rock Isle Road",
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Bronze Ecstasy": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Lower Ecstasy; top reached off black Ecstasy, no blue-only entry confirmed.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": null,
+   "exit_via": [
+    "Springhill"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Cherub": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Blue, but starts partway down Ecstasy, below a black section.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": null,
+   "exit_via": [
+    "World Cup Downhill",
+    "Springhill"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Highway One": {
+   "lifts": [
+    "Great Divide Express Quad",
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Great Divide Express Quad",
+   "terrain": "open",
+   "aspect": "W",
+   "character": "groomer",
+   "long": "short",
+   "good_in": [
+    "sun",
+    "hard snow"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind"
+   ],
+   "note": "Blue from World Cup Downhill and Green Run down to Great Divide chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Red 90": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "sun",
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Open blue pitch that leaves Green Run and rejoins it lower.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [
+    "Green Run"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "South Divide": {
+   "lifts": [
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "sun",
+    "hard snow"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Easiest way off Great Divide, still a blue; joins Green Run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibig3.com A Day at Banff Sunshine",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Green Run"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Springhill Terrain Park": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "terrain park",
+   "long": "short",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind"
+   ],
+   "note": "Park beside Green Run; ends at the slow zone above the Village.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com terrain parks page"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [
+    "Green Run",
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "World Cup Downhill": {
+   "lifts": [
+    "Great Divide Express Quad",
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Springhill or Great Divide chair",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "long",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Long blue from Great Divide, joinable from Angel top; ends near the Village.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibig3.com A Day at Banff Sunshine"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Springhill"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Yellowhead North": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Angel Gully",
+   "terrain": "open",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind"
+   ],
+   "note": "Blue off The Yellowhead into Angel Gully; not in OSM.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Green Run",
+    "The Yellowhead"
+   ],
+   "exit_via": [
+    "Angel Gully",
+    "Green Run",
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Angel Flight": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open black from Green Run's start, near the Great Divide chair line.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Big Angel": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Cherub",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Black off upper Ecstasy, crossing under Super Angel.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": null,
+   "exit_via": [
+    "Cherub",
+    "World Cup Downhill"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Boundary Bowl": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Divide Terrain Park, then Green Run",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "bowl",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open black bowl off the top of Green Run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Bushwackers": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "glade",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep black trees on Teepee Town, ending near the chair base.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Miss Gratz"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Bye Bye Bowl": {
+   "lifts": [
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "bowl",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Wide open black bowl from Great Divide top to Green Run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03",
+    "skibig3.com A Day at Banff Sunshine"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Green Run"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Divide Terrain Park": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "terrain park",
+   "long": "short",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Advanced park between upper and lower Green Run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "skibanff.com terrain parks page"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [
+    "Green Run"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Gold Ecstasy": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Bronze Ecstasy",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Part of upper Ecstasy; exact line versus Silver not verified.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "low",
+   "via": null,
+   "exit_via": null,
+   "reach_level": "black",
+   "exit_level": null
+  },
+  "Horto's Revenge": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep black trees off Bushwackers on Teepee Town.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "worldsnowboardguide.com"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Miss Gratz"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Little Angel": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Bronze Ecstasy",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Black off the Teepee Town ridge into lower Ecstasy.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "worldsnowboardguide.com"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Bronze Ecstasy"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "N. Pocket": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "bowl",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short black pocket; can be entered from World Cup Downhill.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill"
+   ],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "North Divide": {
+   "lifts": [
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Green Run",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "bumps",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Moguls beside the Great Divide chair, ending near Angel top.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Green Run"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "OS Pitch": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short black shortcut between bends of World Cup Downhill.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "World Cup Downhill"
+   ],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Piste Noir": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Divide Terrain Park, then Green Run",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short open black off Green Run above the Divide park.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Rock Ledges": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Barners",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep, rocky trees off TP Main Chutes; ends on Barners.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "TP Main Chutes"
+   ],
+   "exit_via": [
+    "Barners"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "S. Pocket": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "bowl",
+   "long": "short",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short open black off Angel Flight to World Cup Downhill.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [
+    "Angel Flight"
+   ],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Schoolmarm": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "NW",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black despite the gentle name; under Teepee Town chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Barners"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Silver Ecstasy": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Bronze Ecstasy",
+   "terrain": "alpine",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Part of upper Ecstasy; exact line versus Gold not verified.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "low",
+   "via": null,
+   "exit_via": null,
+   "reach_level": "black",
+   "exit_level": null
+  },
+  "South 205": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open black from Green Run's start to World Cup Downhill.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Teepee Town Liftline": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Teepee Town Luxury Express Quad",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Steep black directly under Teepee Town chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Barners"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "The Shoulder": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Miss Gratz, or green connector to Forget Me Not",
+   "terrain": "mixed",
+   "aspect": "NW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Far edge of Teepee Town, beside a mapped safety closure.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Miss Gratz"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "TP Main Chutes": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Barners",
+   "terrain": "trees",
+   "aspect": "W",
+   "character": "chute",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Tight, steep chutes; treed and rocky.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibig3.com: 9 best powder runs"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Barners"
+   ],
+   "reach_level": "black",
+   "exit_level": "blue"
+  },
+  "Viking Ridge": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "World Cup Downhill",
+   "terrain": "alpine",
+   "aspect": "SW",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Open black from Green Run's start to World Cup Downhill.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "opensnow.com trip report 2022-03"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "World Cup Downhill"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Delirium Dive": {
+   "lifts": [
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Eagle Creek or a hike out, to Goat's Eye",
+   "terrain": "alpine",
+   "aspect": "N",
+   "character": "steep face",
+   "long": "long",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Gated: transceiver, shovel, probe and partner required. Unmarked cliffs; hike in.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com freeride zones page",
+    "skibig3.com Delirium Dive guide",
+    "planetski.eu 2026-01"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": null,
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Grizzly Terrain Park": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Great Divide Express Quad",
+   "terrain": "open",
+   "aspect": "W",
+   "character": "terrain park",
+   "long": "short",
+   "good_in": [
+    "sun"
+   ],
+   "avoid_in": [
+    "flat light",
+    "storm",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Experts Only park with XL features, below Green Run.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com terrain parks page",
+    "thebanffblog.com"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Angel Gully": {
+   "lifts": [
+    "Strawberry Express Quad",
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad"
+   ],
+   "ends_at": "Green Run above the Village",
+   "terrain": "open",
+   "aspect": "N",
+   "character": "connector",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [
+    "flat light",
+    "powder"
+   ],
+   "note": "Gentle green from Great Divide base to Green Run; flat in places.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Rock Isle Road"
+   ],
+   "exit_via": [
+    "Green Run",
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Borderline": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "open",
+   "aspect": "N",
+   "character": "cat track",
+   "long": "medium",
+   "good_in": [],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "powder"
+   ],
+   "note": "Green with a long flat stretch; expect poling.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Creek Run": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "open",
+   "aspect": "NW",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind"
+   ],
+   "note": "Easiest way off Standish; keep left at the sharp right corner.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Meadow Park": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Wawa Fixed Grip Quad",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "cat track",
+   "long": "long",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [
+    "powder"
+   ],
+   "note": "Only marked green off Wawa top; flat near the top, some poling.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "snowbrains.com 2025-03 (reprint of Sunshine blog: 7 kids runs)"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Mitey Mite Learning Area": {
+   "lifts": [
+    "Mitey Mite Conveyor"
+   ],
+   "ends_at": "Mitey Mite Conveyor",
+   "terrain": "open",
+   "aspect": "N",
+   "character": "learning area",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [
+    "wind"
+   ],
+   "note": "First-timer hill served by the Mitey Mite carpet in the Village.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "Sunshine official Village & Base Area map PDF (skibanff.com, posted 2026-10)",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Prune Pickers Pass": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "The Dell Valley, then the Village",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "cat track",
+   "long": "short",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Continues Creek Run to the Village; slight uphill near the bottom.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Creek Run"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Rock Isle Road": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Slush Cup, then the Village",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "cat track",
+   "long": "medium",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [],
+   "note": "Wide, gentle green off Strawberry; slight uphill midway.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "skibanff.com ski school page"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Slush Cup"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Springhill": {
+   "lifts": [
+    "Super Angel Luxury Express Six Pack",
+    "Teepee Town Luxury Express Quad",
+    "Great Divide Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "W",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "hard snow"
+   ],
+   "avoid_in": [
+    "busy day"
+   ],
+   "note": "Green, but narrow with fast traffic; Green Run is easier.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Green Run"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "The Dell Valley": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "powder",
+    "hard snow"
+   ],
+   "avoid_in": [
+    "busy day"
+   ],
+   "note": "Popular beginner green off Strawberry; one short steeper drop.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide",
+    "skibig3.com: 9 best powder runs",
+    "skibanff.com ski school page"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Tiny Tigers Learning Area": {
+   "lifts": [
+    "Tiny Tigers Conveyor"
+   ],
+   "ends_at": "Tiny Tigers Conveyor",
+   "terrain": "open",
+   "aspect": null,
+   "character": "learning area",
+   "long": "short",
+   "good_in": [],
+   "avoid_in": [],
+   "note": "Small carpet area by the daycare, near the Wawa chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "Sunshine official Village & Base Area map PDF (skibanff.com, posted 2026-10)"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Bunkers": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Little Bunkers",
+   "terrain": "open",
+   "aspect": "N",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind"
+   ],
+   "note": "Open rolling blue from Standish top; continues as Little Bunkers.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Little Bunkers",
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Little Bunkers": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Lower half of Bunkers, down to Prune Pickers Pass.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Bunkers"
+   ],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Snowsnake": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "cruiser",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Blue beside the Strawberry chair, alongside the terrain park.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Strawberry Face": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "The Dell Valley",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Short, easier blue off Strawberry; good first blue.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "travelbanffcanada.com beginner run guide"
+   ],
+   "confidence": "high",
+   "via": [
+    "Snowsnake"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Strawberry Surprise": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Rock Isle Road",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Short blue off Snowsnake to Rock Isle Road.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Snowsnake"
+   ],
+   "exit_via": [
+    "Rock Isle Road",
+    "Slush Cup"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Strawberry Terrain Park": {
+   "lifts": [
+    "Strawberry Express Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "terrain park",
+   "long": "medium",
+   "good_in": [],
+   "avoid_in": [
+    "flat light"
+   ],
+   "note": "Jib park along the Strawberry chair line.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibanff.com terrain parks page"
+   ],
+   "confidence": "high",
+   "via": [
+    "Snowsnake"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Tilton Trail": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "cruiser",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm"
+   ],
+   "avoid_in": [],
+   "note": "Short blue link off lower Wawa Bowl to the Village.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Wawa Bowl"
+   ],
+   "exit_via": [],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Tin Can Alley": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Meadow Park, then Wawa chair",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder",
+    "hard snow",
+    "busy day"
+   ],
+   "avoid_in": [],
+   "note": "Steady tree-lined blue, no flat spots, usually quieter.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "skibig3.com: 9 best powder runs"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Meadow Park"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Wawa Bowl": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Wawa Fixed Grip Quad",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "bowl",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [],
+   "note": "Main blue under Wawa; open top, trees either side.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Big Bunkers": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "mixed",
+   "aspect": "N",
+   "character": "bumps",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Black off Bunkers, down to Prune Pickers Pass.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Bunkers"
+   ],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "blue",
+   "exit_level": "green"
+  },
+  "Birdcage": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "glade",
+   "long": "medium",
+   "good_in": [
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black beside Wawa, thinly treed, to the Village.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Dirty Little Corner": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "The Dell Valley",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Short black off Laryx into the Dell Valley.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Laryx"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Donkey's Tail": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Short, steep black below Big Bunkers, over a small band.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Bunkers",
+    "Big Bunkers"
+   ],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Garbage Chutes": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "The Dell Valley",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "chute",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Very short, steep chutes off Jerry's Run into the Dell Valley.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Jerry's Run"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Headwall": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "The Dell Valley",
+   "terrain": "open",
+   "aspect": "E",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Very short, steep drop off the Standish ridge toward Dell Valley.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "riseandalpine.com mountain guide 2024"
+   ],
+   "confidence": "high",
+   "via": [
+    "Jerry's Run"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Jerry's Run": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Dell Valley, then the Village",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "groomer",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Easier black off Standish ridge; sometimes groomed.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Laryx": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Strawberry Express Quad",
+   "terrain": "open",
+   "aspect": "E",
+   "character": "connector",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Black link from Standish top across to Strawberry top.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Old T-Bar": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Sunshine Village",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "bumps",
+   "long": "medium",
+   "good_in": [
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black along the old T-bar line beside Wawa chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Paris Basin": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "The Waterfall",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "bowl",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Black off the Wawa ridge with a cliff drop; drains toward The Waterfall.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "worldsnowboardguide.com"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": [
+    "The Waterfall"
+   ],
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Paris One": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "The Waterfall",
+   "terrain": "mixed",
+   "aspect": "SE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Short black off the Wawa ridge; drains toward The Waterfall.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": [
+    "The Waterfall"
+   ],
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Paris Two": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "The Waterfall",
+   "terrain": "mixed",
+   "aspect": "E",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Short black off the Wawa ridge; drains toward The Waterfall.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "medium",
+   "via": [],
+   "exit_via": [
+    "The Waterfall"
+   ],
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Shaken Not Stirred": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Tin Can Alley",
+   "terrain": "trees",
+   "aspect": "SE",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black trees between Meadow Park and Tin Can Alley.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Meadow Park"
+   ],
+   "exit_via": [
+    "Tin Can Alley",
+    "Meadow Park"
+   ],
+   "reach_level": "green",
+   "exit_level": "blue"
+  },
+  "Showboat": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Standish Express Quad",
+   "terrain": "trees",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Short black below Prune Pickers Pass to Standish chair; not in OSM.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)"
+   ],
+   "confidence": "medium",
+   "via": [
+    "Creek Run",
+    "Prune Pickers Pass"
+   ],
+   "exit_via": [],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Sidewall": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "The Dell Valley",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Very short black off Jerry's Run into the Dell Valley.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Jerry's Run"
+   ],
+   "exit_via": [
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Standish": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "medium",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Mellow blue-mapped top, then steep black splits below.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "green"
+  },
+  "Standish Face": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Jerry's Run",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "wind",
+    "hard snow"
+   ],
+   "note": "Several black lines under the Standish chair.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "mommygearest.com family guide"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Jerry's Run",
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "Star Trek": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Birdcage or The Waterfall",
+   "terrain": "trees",
+   "aspect": "SE",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Bumps and trees left off Wawa; finish on Birdcage, not Waterfall.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "snowbrains.com 2025-03 (reprint of Sunshine blog: 7 kids runs)"
+   ],
+   "confidence": "high",
+   "via": [],
+   "exit_via": [
+    "Birdcage"
+   ],
+   "reach_level": "green",
+   "exit_level": "black"
+  },
+  "The Waterfall": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Standish Express Quad",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "chute",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Frozen waterfall drop ending beside Sunshine Mountain Lodge.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "worldsnowboardguide.com"
+   ],
+   "confidence": "high",
+   "via": [
+    "Star Trek"
+   ],
+   "exit_via": [],
+   "reach_level": "black",
+   "exit_level": "green"
+  },
+  "Tin Can Trees": {
+   "lifts": [
+    "Wawa Fixed Grip Quad"
+   ],
+   "ends_at": "Tin Can Alley",
+   "terrain": "trees",
+   "aspect": "E",
+   "character": "glade",
+   "long": "short",
+   "good_in": [
+    "flat light",
+    "storm",
+    "powder"
+   ],
+   "avoid_in": [
+    "hard snow"
+   ],
+   "note": "Black trees between Tin Can Alley and Wawa Bowl.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": [
+    "Tin Can Alley"
+   ],
+   "exit_via": [
+    "Tin Can Alley",
+    "Meadow Park"
+   ],
+   "reach_level": "blue",
+   "exit_level": "blue"
+  },
+  "Virgins": {
+   "lifts": [
+    "Standish Express Quad"
+   ],
+   "ends_at": "Prune Pickers Pass",
+   "terrain": "mixed",
+   "aspect": "NE",
+   "character": "steep face",
+   "long": "short",
+   "good_in": [
+    "powder"
+   ],
+   "avoid_in": [
+    "flat light",
+    "hard snow"
+   ],
+   "note": "Short, steep black below Standish; over a small band.",
+   "sources": [
+    "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
+    "OpenStreetMap piste/lift geometry + SRTM elevation"
+   ],
+   "confidence": "high",
+   "via": null,
+   "exit_via": [
+    "Prune Pickers Pass",
+    "The Dell Valley"
+   ],
+   "reach_level": "black",
+   "exit_level": "green"
+  }
+ },
+ "connections": [
+  "GREEN, Village to Jackrabbit chair: Banff Ave from below the gondola station.",
+  "GREEN, Village to Goat's Eye base: Banff Ave to Jackrabbit chair, ride it, then Banff Ave or Forget Me Not down. Needs Jackrabbit running. Has flat sections.",
+  "GREEN, Wawa to Wolverine chair: Meadow Park, Corral Cut-off, then Powerline. Long and flat at the start; only works when all three are open.",
+  "BLUE, Jackrabbit base to Wolverine chair without riding Jackrabbit: Upper Canyon, then Powerline.",
+  "GREEN, Goat's Eye base to Wolverine chair: short unnamed green from the lodge, or Juniper off Banff Ave.",
+  "GREEN, Wolverine or Jackrabbit top to Teepee Town chair: Miss Gratz.",
+  "GREEN, Teepee Town chair base to Jackrabbit chair: Cottontail.",
+  "GREEN, Wolverine or Goat's Eye area back to the Village by ski: Miss Gratz, Teepee Town chair, Green Run, Slush Cup. Needs Teepee Town running, and crosses exposed alpine.",
+  "NO SKIING NEEDED, Goat's Eye base back to the Village: ride the gondola up. Best choice when Teepee Town is on wind hold, in poor visibility, or for tired beginners.",
+  "There is no green or blue run from Wolverine, Jackrabbit or Goat's Eye that ends in the Village without riding Teepee Town or the gondola.",
+  "GREEN, Super Angel or Teepee Town top to the Village: Green Run, then Slush Cup.",
+  "BLUE, Lookout to Teepee Town chair: World Cup Downhill or Green Run to Barners. Packers and Pilgrims (both green) also end there but only branch off blue or black runs.",
+  "GREEN, Super Angel to Great Divide chair: Green Run, then Assiniboine Trail, Grizzly or The Yellowhead. BLUE: Highway One.",
+  "GREEN, Strawberry top to Great Divide chair: Rock Isle Road, then a short unnamed green branch left.",
+  "GREEN, Great Divide chair base to the Village: Angel Gully, Green Run, Slush Cup.",
+  "BLUE, Great Divide top to the Village: South Divide, Green Run, Slush Cup. Nothing easier from the top.",
+  "GREEN, Strawberry top to the Village: The Dell Valley, or Rock Isle Road then Slush Cup.",
+  "GREEN, Standish top to the Village: Creek Run, Prune Pickers Pass, last part of The Dell Valley.",
+  "BLACK, Standish top to Strawberry top: Laryx. No green or blue link; ski to the Village and ride Strawberry instead.",
+  "GREEN, Wawa top to Wawa chair: Meadow Park. BLUE: Wawa Bowl, Tin Can Alley. BLUE to the Village: Tilton Trail off Wawa Bowl.",
+  "BLUE, Goat's Eye top to Goat's Eye base: Sunshine Coast. BLACK, Teepee Town to Goat's Eye area: The Shoulder.",
+  "GREEN, Goat's Eye base to the parking lot: Banff Ave ski-out, about 3.2 km. BLUE variants: B-Line, Lower Canyon. BLACK: Middle Canyon from Wolverine base.",
+  "One way only: once below Goat's Eye base (Banff Ave ski-out, Cayuse Creek, Middle Canyon, Lower Canyon, B-Line, Wild West) the only way back up is the gondola from the parking lot."
+ ],
+ "hazards": [
+  "Goat's Eye Express and Great Divide Express have no green way down. Never send a beginner up either one, however many greens Sunshine lists as open under 'Goat's Eye Mountain' or 'Lookout Mountain'.",
+  "Sunshine's area headings are not lifts. 'Goat's Eye Mountain' includes everything off Wolverine and Jackrabbit, plus Powerline and Corral Cut-off (reached from Wawa). 'Mount Standish' includes Angel Gully and Springhill (off Lookout chairs). 'Lookout Mountain' includes Boutry's Bowl (off Strawberry).",
+  "Packers and Pilgrims are green and often groomed, but you must ski a blue or black to reach them. Do not give them to a beginner.",
+  "Bronze Ecstasy and Cherub are blue, but on the official map they start partway down Ecstasy, below a black section. No blue-only entry to the top was confirmed. Chicken and Sergie's Shortcut are blue links reached only off Rolling Thunder (black).",
+  "Assiniboine Trail, Grizzly and The Yellowhead are green but finish at the Great Divide chair, which has no green from the top. Beginners should continue on Angel Gully. If Angel Gully is closed, keep them on Green Run.",
+  "Springhill is green but narrow with fast traffic; a local beginner guide says to stay on Green Run.",
+  "Same name, different thing: Jackrabbit chair (easy, serves greens) and Jackrabbit run (black); Wolverine chair (easy, serves greens) and Wolverine run (blue); Grizzly run (green) and Grizzly Terrain Park (Experts Only); Standish chair (has a green) and Standish run (black); Eagle (blue), Eagle Creek (black) and Eagle Glades (Experts Only); Angel Gully (green), Angel Flight, Big Angel and Little Angel (all black); Springhill run (green) and Springhill Terrain Park (blue); South Divide (blue) and North Divide (black); Schoolmarm (black).",
+  "Goat Sucker Glade (black) runs out onto lower Freefall (Experts Only), and Supermodel (black) appears to be entered off Freefall. Do not suggest either to someone limited to single blacks, or when Freefall is closed.",
+  "Paris Basin, Paris One and Paris Two drain toward The Waterfall. If The Waterfall is closed the way out was not verified; do not feature them that day. Star Trek can finish on Birdcage instead.",
+  "Every run off Goat's Eye Express starts above treeline, even the treed ones lower down. In flat light or a whiteout the first part is still blind.",
+  "Green Run, the only green from Super Angel and Teepee Town, is mostly open alpine. In a whiteout or strong wind it is not a beginner run; use the sheltered Wolverine/Jackrabbit greens instead, and ride the gondola back up.",
+  "Super Angel, Teepee Town and Great Divide are the lifts most often reported closed by wind. Beginners in the Wolverine area then need the gondola to get back to the Village.",
+  "Delirium Dive and Wild West are gated freeride zones. Sunshine requires a working 457 kHz transceiver (on), shovel, probe, suitable backpack and a similarly equipped partner. Cliffs are unmarked. Never put either in a general itinerary.",
+  "Delirium Dive does not return to the Village; it exits toward Goat's Eye. Wild West comes out below Goat's Eye base, so you ski on to the parking lot and re-ride the gondola.",
+  "South Side Chutes (Cleavage through Stampede) need a traverse, and the far ones a bootpack. Avalanche-controlled, no gear rule, but steep and serious.",
+  "Marked safety closures on the map: beside Upper Teepee Town/The Shoulder, below Teepee Town chair base, and near Prune Pickers Pass and The Waterfall. Do not cut between runs there.",
+  "Banff Ave ski-out is busy, fast and sometimes icy at the end of the day. Stay on the groomed surface: a skier died in deep snow beside it in December 2025. Beginners can ride the gondola down.",
+  "Banff Ave is one name for three separate stretches. One 'Open' status may not tell you which stretch is open; the lower ski-out often opens later and closes earlier than the upper part (not verified for this season).",
+  "Flat spots that need speed or poling: top of Meadow Park, middle of Banff Ave, start of Powerline, Borderline, mid Rock Isle Road, end of Larch Glade, foot of Prune Pickers Pass, Green Run after its big right-hand turn. Hard work on a snowboard and in deep new snow.",
+  "Goat's Eye and upper Lookout usually open later in the season than the Village lifts, and closures change daily. On the 2026-12-21 report Powerline was open while Corral Cut-off was closed, Goat Sucker Glade was open while Freefall and Scapegoat were closed, and the Paris runs were open while The Waterfall was closed. Check that every run in 'via' and 'exit_via' is open before recommending a run."
+ ],
+ "field_notes": {
+  "via": "Runs you must ski, in order, from the top of the first lift listed before this run starts. It is one mapped route, not always the only one: if a run in it is closed, do not feature this run, but it may still be reachable. [] means it starts at or beside the lift top. null means not verified.",
+  "exit_via": "Runs to ski after this one to reach a lift or the Village. [] means it ends at one. null means not verified.",
+  "reach_level": "Hardest official rating forced on you before the run starts (green|blue|black|double), using Sunshine's ratings.",
+  "exit_level": "Hardest official rating forced on you after it ends. Does not include the rating of the next lift's terrain.",
+  "good_in/avoid_in": "Judgement from tree cover, aspect, steepness and published guides, not from Sunshine. Empty means nothing notable.",
+  "long": "short under about 500 m, medium 500-1200 m, long over 1200 m."
+ }
+}

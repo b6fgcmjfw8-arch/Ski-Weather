@@ -127,14 +127,13 @@ def update_obs(hist):
 def truth_by_date(resort_db, pillow_db):
     """Per-date truth for the 24 h ending ~06:00 on that date."""
     truth = {}
-    # Resort: first report of the morning (05:00-11:59) on date D
+    # Resort: last report of the morning (05:00-11:59) on date D. The 5 am one is a draft:
+    # on 19 Dec 2026 it said 6 cm up top and the 7:48 report said 19.
     for key in sorted(resort_db):
         t = dt.datetime.fromisoformat(key)
         if not 5 <= t.hour < 12:
             continue
         d = key[:10]
-        if d in truth and "resort_h24" in truth[d]:
-            continue
         r = resort_db[key]
         up = (r.get("upper") or {}).get("h24")
         md = (r.get("mid") or {}).get("h24")

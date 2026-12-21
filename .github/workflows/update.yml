@@ -4,6 +4,11 @@ name: Update forecast
 # (GitHub's own schedule never fired for this repository).
 on:
   workflow_dispatch:
+    inputs:
+      test_ai:
+        description: Write a fresh AI summary and plan (also on a branch, where nothing is published)
+        type: boolean
+        default: false
   push:
     branches: [main, 'claude/**']
     paths: ['pipeline/**', 'config/**', 'site/**', '.github/workflows/update.yml']
@@ -67,19 +72,6 @@ jobs:
           curl -fsSL --retry 2 --retry-delay 5 "$BASE/data/alerts.json?t=$(date +%s)" -o site/data/alerts.json || rm -f site/data/alerts.json
           python -m pipeline.alerts --site site
 
-      - name: AI summary (Claude; skipped without the ANTHROPIC_API_KEY secret)
-        if: github.ref == 'refs/heads/main'   # branch test runs don't spend on Claude
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          # keep the current summary unless it's old enough to rewrite (~every 6 h)
-          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
-          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/summary.json?t=$(date +%s)" -o site/data/summary.json || rm -f site/data/summary.json
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            pip install -q anthropic pillow
-            python -m pipeline.summary --site site --history history
-          fi
-
       - name: Webcam readings (Claude; Storm Board every hour, sky in daylight)
         continue-on-error: true   # a webcam problem must never stop the site updating
         if: github.ref == 'refs/heads/main'
@@ -90,6 +82,26 @@ jobs:
           python -m pipeline.cams --mode hourly --history history --site site
           # backup for the lifts job: lift lines at least hourly while lifts are open
           python -m pipeline.cams --mode lines --history history --site site
+
+      - name: Outlook for the ski day (after the webcams, which correct it)
+        continue-on-error: true
+        run: |
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          [ -f site/data/cams.json ] || curl -fsSL --retry 2 "$BASE/data/cams.json?t=$(date +%s)" -o site/data/cams.json || rm -f site/data/cams.json
+          python -m pipeline.today --site site
+
+      - name: AI summary (Claude; skipped without the ANTHROPIC_API_KEY secret)
+        if: github.ref == 'refs/heads/main' || inputs.test_ai   # branch pushes don't spend on Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # rewritten at set times and when alerts or lifts change (see pipeline/summary.py)
+          BASE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/summary.json?t=$(date +%s)" -o site/data/summary.json || rm -f site/data/summary.json
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            pip install -q anthropic pillow
+            python -m pipeline.summary --site site --history history ${{ inputs.test_ai && '--force' || '' }}
+          fi
 
       - name: Commit history to data branch
         if: github.ref == 'refs/heads/main'
