@@ -1370,5 +1370,41 @@
    "usd": 0.0383,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-21T15:23",
+  "at_utc": "2026-12-21T21:23:31Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": false,
+   "cm": null,
+   "inches": 0,
+   "obstruction": "other",
+   "fresh_clearing": true,
+   "confidence": "low",
+   "note": "Patroller clearing board; person blocks sticks, appears near bare."
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "light",
+   "confidence": "medium"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "hidden",
+   "confidence": "high"
+  },
+  "usage": {
+   "in": 5186,
+   "out": 154,
+   "usd": 0.0238,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
