@@ -1,0 +1,81 @@
+{
+ "headline": "Snowfall warning: 15\u201325 cm by Tuesday, then a sunny, cold powder day",
+ "conditions": "Monday skis deep but grey: snow falls all day under an Environment Canada snowfall warning, with 15\u201325 cm expected by Tuesday morning. Expect flat light and a feels-like temperature around \u221220\u00b0C. This builds on 41 cm over the past week up top. Tuesday clears and turns colder, then a high-pressure ridge keeps it mostly dry through the week.",
+ "weather_events": [
+  {
+   "start_date": "2026-12-20",
+   "end_date": "2026-12-22",
+   "kind": "storm",
+   "title": "Snowfall warning",
+   "detail": "15\u201325 cm by Tuesday morning, high confidence"
+  },
+  {
+   "start_date": "2026-12-22",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Cold and clearing",
+   "detail": "Lows near \u221224\u00b0C, mix of sun and cloud"
+  },
+  {
+   "start_date": "2026-12-23",
+   "end_date": "2026-12-24",
+   "kind": "wind",
+   "title": "Windy up top",
+   "detail": "Summit 45\u201348 km/h, wind chill near \u221235"
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-28",
+   "kind": "flat_light",
+   "title": "Cloudy, mostly dry",
+   "detail": "Little new snow, flat light, medium confidence"
+  }
+ ],
+ "best_day": "Tuesday: fresh storm snow, some sun and light wind, but cold",
+ "events": [
+  {
+   "date": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "all day",
+   "note": "Costume gets lift ticket discount"
+  },
+  {
+   "date": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30-4:30 pm",
+   "note": "Apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull and music"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7:00-8:00 pm",
+   "note": ""
+  }
+ ],
+ "format": 3,
+ "generated_utc": "2026-12-21T00:03:14Z",
+ "generated_local": "2026-12-20T18:03",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 9957,
+  "output": 1421
+ }
+}
