@@ -435,6 +435,12 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
                                          H["dhi"][i], H["cloud"][i]) for i in range(T)]
         H["sun_elev"] = sun_elev
 
+    # How well you can see, hour by hour (0 whiteout - 1 clear), on the same scale as the score
+    for p in pts:
+        H = hourly[p]
+        H["see"] = [score.hour_visibility(H["snow"][i] or 0, H["cloud"][i], H["cloud_low"][i], H["vis"][i], H["rh"][i],
+                                          H["ghi"][i], sun_elev[i]) for i in range(T)]
+
     # Surface state (melt-freeze crust tracking) per point ------------------
     # Summit "felt" wind (gust or 80% of the 700 hPa wind): snow falling in strong wind
     # blows off rather than burying a crust.
@@ -542,7 +548,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
     storms = storm_watch(cfg, det, ens, hp, dates, day_idx, lead_of, lo=1, hi=14)
 
     # Compact hourly output (from 7 days ago to end; already that range) -----
-    KEEP = ("snow", "rain", "temp", "gust", "wind", "wind_est", "cloud", "cloud_low", "fzl", "w700", "feels", "wchill")
+    KEEP = ("snow", "rain", "temp", "gust", "wind", "wind_est", "cloud", "cloud_low", "fzl", "w700", "feels", "wchill", "see")
     INT = ("cloud", "cloud_low", "gust", "wind", "wind_est", "fzl", "w700")
     hourly_out = {p: {k: [r0(v) if k in INT else r1(v) for v in hourly[p][k]] for k in KEEP if k in hourly[p]}
                   for p in pts}

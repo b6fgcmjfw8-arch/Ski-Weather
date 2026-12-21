@@ -132,6 +132,29 @@ BASE_SETTLE = 0.35      # forecast new snow adds about a third of its depth to t
 WEIGHTS = {"fresh": 25, "wind": 20, "vis": 20, "temp": 20, "surface": 15}
 
 
+def hour_visibility(snow, cloud, cloud_low, vis, rh, ghi, elev):
+    """How well you can see the snow in one hour, 0 (whiteout or fog) to 1 (clear shadows).
+
+    Whiteout: 1+ cm/h or fog / socked-in low cloud. Otherwise flat light judged from how much
+    sunshine gets through (clearness: thin high cloud stays bright, thick grey doesn't). Low
+    sun or no radiation: fall back to cloud cover.
+    """
+    fog = (cloud_low is not None and cloud_low > 80) or (vis is not None and vis < 1.0) or \
+        (cloud_low is None and vis is None and rh is not None and rh >= 97 and cloud is not None and cloud > 90)
+    if snow >= 1.0 or fog:
+        return 0.0
+    kt = clearness(ghi, elev)
+    if kt is not None:
+        return interp(kt, VIS_KT)
+    if cloud is not None and cloud > 85:
+        return 0.4       # overcast: flat light up high
+    if cloud is not None and cloud > 60:
+        return 0.75      # mostly cloudy
+    if cloud is not None and cloud >= 40:
+        return 0.9
+    return 1.0
+
+
 def _wmean(pairs):
     W = sum(w for w, _ in pairs)
     return sum(w * v for w, v in pairs) / W if W else None
@@ -287,27 +310,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         # doesn't). Low sun or no radiation: fall back to cloud cover.
         vis_scores, flat = [], 0
         for i in lift:
-            cl, c, v, snh = val(sc, "cloud_low", i), val(sc, "cloud", i), val(sc, "vis", i), val(sc, "snow", i) or 0
+            cl, v = val(sc, "cloud_low", i), val(sc, "vis", i)
             if ens:
                 cl, v = None, None  # members have neither: fog from humidity + cloud below
-            rh = val(sc, "rh", i)
-            fog = (cl is not None and cl > 80) or (v is not None and v < 1.0) or \
-                (cl is None and v is None and rh is not None and rh >= 97 and c is not None and c > 90)
-            if snh >= 1.0 or fog:
-                vis_scores.append(0.0)      # whiteout / fog / socked-in
-                flat += 1
-                continue
-            kt = clearness(val(sc, "ghi", i), elev[i])
-            if kt is not None:
-                vis_scores.append(interp(kt, VIS_KT))
-            elif c is not None and c > 85:
-                vis_scores.append(0.4)      # overcast: flat light up high
-            elif c is not None and c > 60:
-                vis_scores.append(0.75)     # mostly cloudy
-            elif c is not None and c >= 40:
-                vis_scores.append(0.9)
-            else:
-                vis_scores.append(1.0)
+            x = hour_visibility(val(sc, "snow", i) or 0, val(sc, "cloud", i), cl, v, val(sc, "rh", i),
+                                val(sc, "ghi", i), elev[i])
+            flat += x == 0.0
+            vis_scores.append(x)
         f_vis = sum(vis_scores) / len(vis_scores)
         clouds = [x for x in (val(sc, "cloud", i) for i in lift) if x is not None]
         cmean = sum(clouds) / len(clouds) if clouds else None
