@@ -105,18 +105,6 @@ jobs:
             python -m pipeline.summary --site site --history history ${{ inputs.test_ai && '--force' || '' }}
           fi
 
-      - name: TEMP storm test
-        if: inputs.test_ai
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          python - <<'PY'
-          import json, datetime as dt
-          from pipeline import summary
-          now = dt.datetime(2026, 12, 18, 15, 23, tzinfo=dt.timezone.utc)
-          json.dump(summary.generate("_t", "history", None, now), open("site/data/storm.json", "w"))
-          PY
-
       - name: Commit history to data branch
         if: github.ref == 'refs/heads/main'
         run: |

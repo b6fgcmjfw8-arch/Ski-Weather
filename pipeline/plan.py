@@ -63,6 +63,7 @@ FIRST = {"goat": "Get off the gondola at Goat's Eye mid-station.", "lower": "Get
 
 
 TO_WOLVERINE = "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine."
+GOAT_TO_JACKRABBIT = "Ride Wolverine, then ski down to the Jackrabbit chair."
 
 
 def area(lift):
@@ -418,7 +419,7 @@ def decorate(plan, cands):
                 at, lunch["_done"] = spot, True
             # How to get there: only when it isn't obvious (the gondola ends in the Village)
             wolv = s["lift"].startswith("Wolverine") and at == "village"
-            s["go"] = (TO_WOLVERINE if wolv else FIRST.get(here, "") if at is None and s["from"].zfill(5) < "10:45" else
+            s["go"] = (TO_WOLVERINE if wolv else GOAT_TO_JACKRABBIT if at == "goat" and s["lift"].startswith("Jackrabbit") else FIRST.get(here, "") if at is None and s["from"].zfill(5) < "10:45" else
                        TRAVEL[(at, here)][1] if at and at != here else "")
             at = here
         lunch.pop("_done", None)
