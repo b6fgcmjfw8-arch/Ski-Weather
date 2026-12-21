@@ -128,9 +128,9 @@
   "overnight_cm": 10.0,
   "temp_c": -15.1,
   "feels_c": -19,
-  "wind_up_top_kmh": 26,
+  "wind_up_top_kmh": 25,
   "day_score": 81,
-  "sky": null,
+  "sky": "flat_light",
   "measured_village_mean_c": -13.0,
   "measured_coldest_c": -16.0
  }
