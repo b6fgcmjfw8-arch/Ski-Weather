@@ -138,5 +138,40 @@
    "usd": 0.0162,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-21T07:23",
+  "at_utc": "2026-12-21T13:23:28Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 17,
+   "inches": 7,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Snow just below 20 cm and 8 in marks.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": false,
+   "sky": "unknown",
+   "snowing": "unknown",
+   "confidence": "low"
+  },
+  "assiniboine": {
+   "shown": false,
+   "distant_peaks": "unknown",
+   "confidence": "low"
+  },
+  "usage": {
+   "in": 2719,
+   "out": 265,
+   "usd": 0.0162,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
