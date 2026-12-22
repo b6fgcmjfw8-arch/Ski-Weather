@@ -540,7 +540,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
 
     if flat >= 0.5:
         reasons.append("flat light likely" + (" (ski the trees)" if (fresh_med or 0) >= 10 else ""))
-    elif parts["vis"] <= 0.6:
+    elif parts["vis"] <= 0.5:
         reasons.append("overcast, flat light")
     elif parts["vis"] <= 0.8:
         reasons.append("cloudy, some flat light")

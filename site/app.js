@@ -145,7 +145,7 @@ function feelsLine(P) {
 function spoilers(R) {
   const out = [];
   if (R.parts.wind <= 0.65) out.push(["i-wind", "Windy"]);
-  if (R.parts.vis <= 0.6) out.push(["i-flat", "Flat light"]);
+  if (R.parts.vis <= 0.5) out.push(["i-flat", "Flat light"]);
   return out;
 }
 const useSpoil = (id, t) => `<span title="${t}"><svg class="hi" aria-hidden="true"><use href="#${id}"/></svg><em>${t}</em></span>`;
