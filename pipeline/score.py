@@ -82,7 +82,7 @@ def track_surface(H):
 
 
 # Bump when the scoring method changes, so score history can be compared like with like.
-SCORE_VERSION = "2026-12-13b"
+SCORE_VERSION = "2026-12-21"
 
 
 # ------------------------------------------------------------------ rating
