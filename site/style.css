@@ -755,3 +755,18 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .step .go::before { content: "→ "; }
 #today-card .note.warn { margin: 8px 0 0; }
 .rl .grt { font-size: 12.5px; color: var(--text-secondary); }
+@media (min-width: 900px) {
+  /* Today beside Conditions, then the plan beside Weather ahead + Events */
+  .has-today { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .has-today > .g-today { grid-column: 1; grid-row: 10; }
+  .has-today > .g-cond { grid-column: 2; grid-row: 10; }
+  .has-today > .g-wx { grid-column: 2; grid-row: 11; }
+  .has-today > .g-plan { grid-column: 1; grid-row: 11 / span 2; }
+  .has-today > .g-ev { grid-column: 2; grid-row: 12; }
+  .has-today > :is(.g-cond, .g-wx, .g-ev) { align-self: stretch; display: flex; }
+  .has-today > :is(.g-cond, .g-wx, .g-ev) > .card { flex: 1; min-width: 0; }
+  .has-today .ai-card { display: flex; flex-direction: column; }
+  .has-today #ai-conditions { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
+  .has-today #ai-wx, .has-today #ai-events { display: block; }
+  .has-today #ai-events .ev:nth-child(2) { border-top: 1px solid var(--grid); }
+}
