@@ -440,8 +440,9 @@ def decorate(plan, cands):
         at = at2 = None            # where the stop before leaves you, and where its backup does
         eaten = not lunch.get("at")
         for s in P["steps"]:
-            if at and not eaten and lunch["at"].zfill(5) <= s["from"].zfill(5):
-                lunch["go"], lunch["go2"] = (TRAVEL[(x, spot)][1] if x != spot else "" for x in (at, at2))
+            if not eaten and lunch["at"].zfill(5) <= s["from"].zfill(5):
+                # Lunch before the first stop (written around noon): we don't know where they are
+                lunch["go"], lunch["go2"] = (TRAVEL[(x, spot)][1] if x and x != spot else "" for x in (at, at2))
                 at, at2, eaten = spot, spot, True
             early, bk = s["from"].zfill(5) < "10:45", s.get("backup")
             s["go"], s["go2"] = way(at, s["lift"], early), way(at2, s["lift"], early)

@@ -35,7 +35,9 @@ function merge(day, sum) {
     const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go, go2: s.go2,
       instead: s.backup && s.backup.runs.length ? `${helpers.shortLift(s.backup.lift)} lift, ${s.backup.runs.map((r) => r.name).join(" or ")}.` : "", alt: s.backup }));
     if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: L.lunch.place === "Goat's Eye" ? "Goat’s Eye base" : "The Village", why: L.lunch.why, go: L.lunch.go, go2: L.lunch.go2 });
-    return S.sort((a, b) => a.at.localeCompare(b.at));
+    S.sort((a, b) => a.at.localeCompare(b.at));
+    if (S.length && !S[0].lift) S[0].go = S[0].go2 = "";      // lunch first: no stop before to give directions from
+    return S;
   };
   return {
     written_local: day.generated_local, written_utc: day.generated_utc, for_date: day.date,
