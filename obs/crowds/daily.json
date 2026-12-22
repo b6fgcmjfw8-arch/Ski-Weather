@@ -138,10 +138,10 @@
   "n_core": 10,
   "fresh_snow_24h_cm": 10.0,
   "overnight_cm": 10.0,
-  "temp_c": -14.6,
-  "feels_c": -20,
+  "temp_c": -13.2,
+  "feels_c": -18,
   "wind_up_top_kmh": 29,
-  "day_score": 80,
+  "day_score": 82,
   "sky": "flat_light",
   "measured_village_mean_c": -13.0,
   "measured_coldest_c": -17.0
