@@ -6,7 +6,7 @@ Inputs (all already produced by the pipeline): the 14-day forecast with ratings,
 outlook for the ski day (pipeline/today.py), the runs that may be suggested at each level
 (pipeline/plan.py), storm watch, Sunshine's snow report and forecaster text, webcam
 readings, lift lines so far this season, the snow pillow, lift status, Environment Canada
-alerts, plus Sunshine's events calendar (fetched here).
+alerts, plus Sunshine's events calendar (pipeline/events.py).
 
 The plan is checked in code (pipeline/plan.py); if something fails, Claude gets one chance
 to fix it and whatever still fails is dropped.
@@ -20,14 +20,13 @@ Usage: python -m pipeline.summary --site site --history history [--force]
 """
 import argparse
 import datetime as dt
-import html
 import json
 import os
 import re
 import sys
-import urllib.request
 from zoneinfo import ZoneInfo
 
+from . import events as calendar
 from . import plan as planner
 
 TZ = ZoneInfo("America/Edmonton")
@@ -38,7 +37,6 @@ WRITE_AT = ("06:10", "09:10", "12:10", "16:15")
 MAX_FAILS = 5                        # a failed call can still cost money: give up for the day
 MIN_GAP_H, MAX_PER_DAY = 1.8, 6      # for rewrites between those times
 FORMAT = 4                           # bump when the schema changes: an older summary is replaced at once
-EVENTS_URL = "https://www.skibanff.com/events/events/events-calendar"
 
 SYSTEM = """You write for a personal ski site for Banff Sunshine Village (Village 2,160 m, top of the lifts about 2,700 m, Canadian Rockies). The reader is on a phone, often before leaving home or on a chairlift. You are a well-informed local friend: warm, plain, specific and honest.
 
@@ -119,33 +117,13 @@ SCHEMA = _obj({
         }),
     },
     "best_day": _s("Best day in the next 7 days and the reason, max 12 words, starting with the weekday."),
-    "events": {
+    "event_notes": {
         "type": "array",
-        "description": "Events at Sunshine in the next 14 days from the calendar, soonest first, at most 5. Prefer races, parades, live music and special days.",
-        "items": _obj({
-            "date": _s("YYYY-MM-DD (first day if multi-day)"), "title": _STR,
-            "time": _s("e.g. '1:30-4:30 pm', 'all day', or '' if unknown"),
-            "note": _s("Max 6 words, or '' if the title says it all."),
-        }),
+        "description": "One for every event in <events>, by its id.",
+        "items": _obj({"id": {"type": "integer"},
+                       "note": _s("Max 8 words: what a skier would want to know that the title and time don't say, e.g. '$120 ticket in costume'. '' if nothing.")}),
     },
 })
-
-
-def _get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; ski-weather-dashboard/1.0)"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return r.read().decode("utf-8", errors="replace")
-
-
-def fetch_events_text(limit=9000):
-    """Events calendar as plain text (titles, dates, times, blurbs)."""
-    page = _get(EVENTS_URL)
-    t = re.sub(r"<script.*?</script>|<style.*?</style>|<nav.*?</nav>|<header.*?</header>|<footer.*?</footer>",
-               " ", page, flags=re.S | re.I)
-    lines = [ln.strip() for ln in html.unescape(re.sub(r"<[^>]+>", "\n", t)).split("\n") if ln.strip()]
-    text = " | ".join(lines)
-    i = text.find("Events Calendar")
-    return text[i if i >= 0 else 0:][:limit]
 
 
 def load(site, name):
@@ -346,14 +324,17 @@ def generate(site, hist=None, prev=None, now=None):
     data, cands, terr, D = condense(site, hist, now, prev)
     if not cands:      # don't pay for a page without a plan; the next hourly run tries again
         raise NothingToPlan("no lift report or outlook to plan from")
+    today = now_l.date()
     try:
-        events = fetch_events_text()
-    except Exception as e:  # noqa: BLE001
-        events = f"(events calendar unavailable: {e})"
+        events = calendar.upcoming(today)
+    except Exception as e:  # noqa: BLE001  keep the list we had
+        print(f"summary: events calendar failed: {e}", file=sys.stderr)
+        events = [x for x in (prev or {}).get("events") or [] if (x.get("end") or x["date"]) >= today.isoformat()]
+    listed = [{"id": k, **{f: x.get(f) for f in ("title", "date", "end", "time", "about")}} for k, x in enumerate(events)]
     user = (f"Now: {now_l.strftime('%A %Y-%m-%d %H:%M')} (America/Edmonton).\n\n"
             f"<site_data>\n{json.dumps(data, separators=(',', ':'))}\n</site_data>\n\n"
-            f"<events_calendar source=\"{EVENTS_URL}\">\n{events}\n</events_calendar>\n\n"
-            "Write the page. Only list events dated from today through the next 14 days.")
+            f"<events>\n{json.dumps(listed, ensure_ascii=False, separators=(',', ':'))}\n</events>\n\n"
+            "Write the page.")
 
     client = anthropic.Anthropic()
     msgs, usage = [{"role": "user", "content": user}], {"input": 0, "output": 0, "calls": 0}
@@ -406,6 +387,8 @@ def generate(site, hist=None, prev=None, now=None):
     out["writeup"] = [{"lead": "The snow", "text": W["snow"]}, {"lead": "On the mountain", "text": W["mountain"]},
                       {"lead": "Next few days", "text": W["ahead"]}]
     out["conditions"] = " ".join(p["text"] for p in out["writeup"])   # plain version for older pages
+    notes = {n["id"]: n["note"] for n in out.pop("event_notes")}
+    out["events"] = with_notes(events, {k: notes.get(k) or x.get("note") for k, x in enumerate(events)})
     out["basis"] = basis(site)
     out["format"] = FORMAT
     out["generated_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -457,6 +440,24 @@ def due(prev, site, now):
     return None
 
 
+def with_notes(events, notes):
+    """The page needs no blurbs; notes is {position: note}."""
+    return [{**{f: v for f, v in x.items() if f != "about"}, "note": notes.get(k) or ""} for k, x in enumerate(events)]
+
+
+def refresh_events(prev, path, now):
+    """Between write-ups the event list still follows the calendar (no AI call)."""
+    try:
+        events = calendar.upcoming(now.astimezone(TZ).date())
+    except Exception as e:  # noqa: BLE001  keep the list we had
+        print(f"summary: events calendar failed: {e}", file=sys.stderr)
+        return
+    old = {(x.get("date"), x.get("title")): x.get("note") for x in prev.get("events") or []}
+    prev["events"] = with_notes(events, {k: old.get((x["date"], x["title"])) for k, x in enumerate(events)})
+    with open(path, "w") as f:
+        json.dump(prev, f, separators=(",", ":"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default="site")
@@ -482,6 +483,7 @@ def main():
     why = "forced" if args.force else due(prev, args.site, now)
     if not why:
         print(f"summary: keeping the one from {prev.get('generated_local')}", file=sys.stderr)
+        refresh_events(prev, path, now)
         return
     print(f"summary: writing ({why})", file=sys.stderr)
     try:

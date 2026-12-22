@@ -441,6 +441,7 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .ev .d { display: flex; flex-direction: column; align-items: center; background: var(--inset); border-radius: 13px; padding: 5px 0 6px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ev .d .dw { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--critical); }
 .ev .d .dd { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.ev .d .dd.now { font-size: 16px; padding: 3px 0 2px; }
 .ev .d .dm { font-size: 11px; color: var(--text-secondary); font-weight: 500; }
 .ev .t { font-weight: 650; margin-top: 2px; }
 .ev .n { font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; }
@@ -757,6 +758,11 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .has-today > :is(.g-cond, .g-wx, .g-ev) > .card { flex: 1; min-width: 0; }
   .has-today .ai-card { display: flex; flex-direction: column; }
   .has-today #ai-conditions { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
-  .has-today #ai-wx, .has-today #ai-events { display: block; }
+  .has-today #ai-wx { display: block; }
+  .has-today #ai-events { column-gap: 20px; }
+  .has-today #ai-events .ev { grid-template-columns: 46px 1fr; gap: 10px; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .has-today #ai-events { display: block; }
   .has-today #ai-events .ev:nth-child(2) { border-top: 1px solid var(--grid); }
 }

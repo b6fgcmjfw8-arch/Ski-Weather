@@ -749,13 +749,16 @@ function renderSummary() {
   $("#ai-wx-card").hidden = !(SUM.ahead || (SUM.weather_events || []).length);
   $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx">${wxTile(w.kind)}
       <div><div class="t">${esc(w.title)}<small>${dateSpan(w.start_date, w.end_date)}</small></div><div class="n">${esc(w.detail)}</div></div></div>`).join("");
-  const ev = SUM.events || [];
+  // Every event in the next two weeks. Ones that are over drop off by the clock at Sunshine.
+  const day = new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10);   // Alberta stays on UTC-6
+  const ev = (SUM.events || []).filter((e) => (e.end || e.date) >= day);
   $("#ai-events-card").hidden = !ev.length;
   $("#ai-events").innerHTML = ev.map((e) => {
-    const ok = /^\d{4}-\d{2}-\d{2}/.test(e.date || "");
+    const ok = /^\d{4}-\d{2}-\d{2}/.test(e.date || ""), many = ok && e.end && e.end > e.date, on = many && e.date < day;
     const [, m, dd] = ok ? ymd(e.date) : [];
-    return `<div class="ev"><div class="d">${ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
-      <div><div class="t">${esc(e.title)}</div><div class="n">${[e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
+    const span = on ? `until ${dayShort(e.end)} ${MON[ymd(e.end)[1] - 1]} ${ymd(e.end)[2]}` : many ? dateSpan(e.date, e.end) : "";
+    return `<div class="ev"><div class="d">${on ? `<span class="dw">On</span><span class="dd now">now</span>` : ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
+      <div><div class="t">${esc(e.title)}</div><div class="n">${[on ? span[0].toUpperCase() + span.slice(1) : span, e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
 }
 
