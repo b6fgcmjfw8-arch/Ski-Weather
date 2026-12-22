@@ -58,6 +58,12 @@ function ring(score, lg = false) {
   const arc = t == null ? "" : `<circle class="arc" cx="19" cy="19" r="${r}" stroke-width="${sw}" stroke-dasharray="${(C * frac).toFixed(1)} ${C.toFixed(1)}"/>`;
   return `<span class="ring t${t ?? "x"}${lg ? " lg" : ""}" title="Ski score ${score ?? "–"}/100"><svg viewBox="0 0 38 38" aria-hidden="true">${fill}<circle class="trk" cx="19" cy="19" r="${r}" stroke-width="${sw}"/>${arc}</svg><b>${score ?? "–"}</b></span>`;
 }
+// More than a week out one number would look surer than it is: the likely range instead
+// (the middle half of the forecast versions, `range` in pipeline/score.py)
+const RANGE_LEAD = 8;
+const isRange = (d) => d.lead >= RANGE_LEAD && !!(d.rating.range && d.rating.range.length === 2);
+const rangeTxt = (d) => { const [a, b] = d.rating.range; return a === b ? `${a}` : `${a}–${b}`; };
+const scoreMark = (d) => (isRange(d) ? `<span class="rng" title="Likely ski score ${rangeTxt(d)} out of 100"><span class="sr">Likely score </span>${rangeTxt(d)}</span>` : ring(d.rating.score));
 // Temperature colour (Apple-Weather-style ramp, tuned for winter): indigo → blue → cyan → mint → amber → orange
 const TSTOPS = [[-30, [91, 92, 214]], [-18, [64, 128, 232]], [-8, [62, 182, 226]], [0, [104, 214, 180]], [6, [242, 192, 64]], [14, [244, 114, 48]]];
 function tempColor(v) {
@@ -164,10 +170,10 @@ function nextBest(a, b) {
 
 function detailHTML(d) {
   const R = d.rating, C = d.confidence;
-  const W = R.weights || { fresh: 25, wind: 20, vis: 20, temp: 20, surface: 15 };
+  const W = R.weights || { fresh: 30, wind: 20, vis: 20, temp: 15, surface: 15 };
   const parts = [["Fresh snow", R.parts.fresh, W.fresh], ["Visibility", R.parts.vis, W.vis], ["Wind", R.parts.wind, W.wind], ["Temperature", R.parts.temp, W.temp], ["Surface", R.parts.surface, W.surface]];
   return `<div class="ddetail">
-    ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}
+    ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${isRange(d) ? `likely score ${rangeTxt(d)}` : R.label}</div>` : ""}
     ${newSnowLine(d)}
     ${feelsLine(d.points[ELEV])}
     <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
@@ -206,7 +212,7 @@ function renderDays() {
     return `<button class="drow${snowy ? " snowy" : ""}" aria-expanded="${open}" data-d="${d.date}">
       <div class="dn"><b>${dayName(d)}</b><small>${dateShort(d.date)} ${confDots(d.confidence)}</small></div>
       <div class="sk">${skyIcon(d.sky)}</div>
-      <div class="sc">${ring(d.rating.score)}</div>
+      <div class="sc">${scoreMark(d)}</div>
       <div class="sn"><div class="amt">${snowTxt}${hold}</div>${chip}${spoil ? `<div class="spoil">${spoil}</div>` : ""}</div>
       <div class="tt"><span class="trange" aria-label="High ${deg(P.tmax)}, low ${deg(P.tmin)}"><span class="lo">${deg(P.tmin)}</span>${bar}<span class="hi">${deg(P.tmax)}</span></span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
@@ -493,12 +499,13 @@ function setupScoreInfo() {
   btn.addEventListener("click", () => {
     const open = box.hidden;
     if (open && !box.innerHTML) {
-      const W = (F && F.days.find((d) => d.rating) || {}).rating?.weights || { fresh: 25, wind: 20, vis: 20, temp: 20, surface: 15 };
+      const W = (F && F.days.find((d) => d.rating) || {}).rating?.weights || { fresh: 30, wind: 20, vis: 20, temp: 15, surface: 15 };
       const tiers = [[92, "Epic", "88+"], [82, "Great", "78+"], [70, "Good", "62+"], [52, "Fair", "45+"], [35, "Poor", ""]];
       box.innerHTML = `<p>How good a day is likely to be for skiing, out of 100.</p>
         <div class="si-tiers">${tiers.map(([v, n, r]) => `<span>${ring(v)}<b>${n}</b>${r ? ` ${r}` : ""}</span>`).join("")}</div>
         <p class="si-parts">Fresh snow ${W.fresh} · Wind ${W.wind} · Visibility ${W.vis} · Temperature ${W.temp} · Surface ${W.surface}</p>
-        <p class="si-tip spoil">${useSpoil("i-wind", "Windy")} ${useSpoil("i-flat", "Flat light")} mark what could spoil a day. Tap a day for its breakdown.</p>`;
+        <p class="si-tip spoil">${useSpoil("i-wind", "Windy")} ${useSpoil("i-flat", "Flat light")} mark what could spoil a day. Tap a day for its breakdown.</p>
+        <p class="si-parts">Wind that may stop lifts, whiteouts, rain and deep cold hold a day's score down. From day ${RANGE_LEAD} you see a likely range, not one score.</p>`;
     }
     box.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
@@ -816,7 +823,7 @@ function drawToday() {
 const CAM_HOST = "https://cameras.skibanff.com/dynamic/";
 const CAMS = [
   ["131", "Village & Mountain Lodge"], ["135", "Storm Board"], ["17", "Mount Assiniboine"],
-  ["50", "Divide Terrain Park"], ["6", "Goat's Eye Express"], ["15", "Standish Express"],
+  ["182", "Super Angel & Divide"], ["181", "Standish deck"], ["50", "Divide Terrain Park"], ["6", "Goat's Eye Express"], ["15", "Standish Express"],
   ["16", "Jackrabbit"], ["136", "Strawberry & Standish"], ["10", "Aurora Cam"],
 ];
 const LIVE = [

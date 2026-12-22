@@ -21,11 +21,12 @@ score of which models are most accurate for this hill.
   - Days 7+ use ensembles only, with their spread widened.
   - The output is a weighted median, a p10–p90 range, chances of 5+ and 15+ cm,
     and a confidence level.
-- **Day rating (0–100):** fresh snow 25 (last 5 days fading, plus snow during
-  the day, reduced by wind); visibility, wind and temperature 20 each
+- **Day rating (0–100):** fresh snow 30 (last 5 days fading, plus snow during
+  the day, reduced by wind); visibility and wind 20 each; temperature 15
   (temperature is two thirds feels-like at the Village, one third wind chill on
-  the upper chairs); snow surface 15 (crust, corn, slush, rain, base depth).
-  Rain caps the day at 30. Epic 88+, Great 78+, Good 62+, Fair 45+. Details in
+  the upper chairs); snow surface 15 (crust, corn, slush, rain, days since
+  snow, base depth). Rain caps the day at 30; lift-stopping wind, whiteouts and
+  deep cold cap it too. From day 8 the site shows a likely range. Epic 88+, Great 78+, Good 62+, Fair 45+. Details in
   `docs/DESIGN.md`.
 - **Observations:**
   - Alberta Environment snow pillow 05BB803 at the Village (water equivalent).
@@ -69,7 +70,7 @@ in GitHub settings and paste the new one into both cron-job.org jobs.
 - **Ski suggestions:** `pipeline/plan.py` lists the open runs that suit each level, the light and the wind, from `config/terrain.json` (run facts) and `config/sun.json` (direct-sun hours, made by `tools/sun_table.py`). Claude picks from that list in `pipeline/summary.py`; every pick is checked before it is published. Written at about 6:23, 9:23, 12:23 and 16:23, and when alerts change or planned lifts go down (at most 6 a day).
 - **Grooming history:** `pipeline/lifts.py` saves each day's groomed list to `obs/groomed_days.json` on the data branch (from 21 Dec 2026). Runs show when they were last groomed, and the planner gets the snow since then.
 - **Weather alerts:** `pipeline/alerts.py` checks Environment Canada's alerts (MSC GeoMet `weather-alerts` API) every run, keeps warnings, watches, advisories and special weather statements whose zone covers Sunshine Village or Banff, and writes `site/data/alerts.json`. Shown as a banner at the top of the Summary page and passed to the AI summary.
-- **Webcam readings (Claude):** `pipeline/cams.py` sends Sunshine webcam images to Claude Opus 5.5 (structured JSON out). Hourly: the Storm Board (new snow since it is cleared at 3 pm) and, in daylight, the Village and Mount Assiniboine cams (sky, flat light, fog, snowing). Every 30 min from 8:30 am to 4:15 pm (lifts job): Goat's Eye and Strawberry / Standish load cams (people in line), the Jackrabbit unload cam (how full the chairs arrive, skiers in view: busyness of the Jackrabbit / Wolverine area), and the Village overview cam (people in view). Each lines reading also carries an overall busyness 1-10; obs/crowds/daily.json keeps one record per day with conditions. Readings go to `obs/cams/` on the `data` branch; `site/data/cams.json` has the latest readings, crowd patterns and the running cost. Shown on the Mountain tab; not yet fed into the scores.
+- **Webcam readings (Claude):** `pipeline/cams.py` sends Sunshine webcam images to Claude Opus 5.5 (structured JSON out). Hourly: the Storm Board (new snow since it is cleared at 3 pm) and, in daylight, the Village and the high cams at the top of Super Angel and the Standish deck (sky, flat light, fog, snowing, blowing snow), plus Mount Assiniboine three times a day. Every 30 min from 8:30 am to 4:15 pm (lifts job): Goat's Eye and Strawberry / Standish load cams (people in line), the Jackrabbit unload cam (how full the chairs arrive, skiers in view: busyness of the Jackrabbit / Wolverine area), and the Village overview cam (people in view). Each lines reading also carries an overall busyness 1-10; obs/crowds/daily.json keeps one record per day with conditions. Readings go to `obs/cams/` on the `data` branch; `site/data/cams.json` has the latest readings, crowd patterns and the running cost. The lines job also reads the light at the Village and Goat's Eye base and whether chairs look stopped. Light and snowfall set today's visibility score for hours already past and the "Webcams" line on the Today card; blowing snow and stopped chairs are only logged for now. `--try-out` prints a reading of every camera without saving.
 - **Score history:** every run records each date's score before lifts open (and how it was forecast 1–15 days out) in `scores/log.json` on the `data` branch, tagged with `SCORE_VERSION`. `site/data/score_stats.json` summarises the spread (labels, histogram, parts, forecast drift) for the current method.
 
 ## Run locally

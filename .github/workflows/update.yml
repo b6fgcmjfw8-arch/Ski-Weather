@@ -83,6 +83,15 @@ jobs:
           # backup for the lifts job: lift lines at least hourly while lifts are open
           python -m pipeline.cams --mode lines --history history --site site
 
+      - name: Try the webcam readings (test runs on a branch; prints, saves nothing)
+        if: inputs.test_ai && github.ref != 'refs/heads/main'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          pip install -q anthropic pillow
+          python -m pipeline.cams --mode hourly --try-out
+          python -m pipeline.cams --mode lines --try-out
+
       - name: Outlook for the ski day (after the webcams, which correct it)
         continue-on-error: true
         run: |

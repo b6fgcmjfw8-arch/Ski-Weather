@@ -13,7 +13,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
-from . import blend, history, obs, om, physics, score
+from . import blend, cams, history, obs, om, physics, score
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -155,6 +155,18 @@ def base_from(report):
     return {"cm": b, "at": report.get("at"), "source": report.get("source")} if b else None
 
 
+def last_snow_day(report, hist_dir="history"):
+    """Local ISO time of the latest snow report with 5+ cm in 24 h at the Village, or None."""
+    try:
+        with open(os.path.join(hist_dir, "obs", "resort.json")) as f:
+            db = json.load(f)
+    except (OSError, ValueError):
+        db = {}
+    if report and report.get("at"):
+        db = {**db, report["at"][:16]: report}
+    return max((k for k, v in db.items() if ((v.get("mid") or {}).get("h24") or 0) >= score.SNOW_DAY_CM), default=None)
+
+
 def load_pillow(hist_dir="history"):
     try:
         with open(os.path.join(hist_dir, "obs", "pillow.json")) as f:
@@ -215,7 +227,8 @@ def observed_snow(H, times, report, pillow, now_i, max_age_h=36):
     return None
 
 
-def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=None, pillow=None):
+def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=None, pillow=None,
+          last_snow=None, cam_readings=None):
     stale = stale or {}
     tz = ZoneInfo(cfg["timezone"])
     now_local = now_utc.astimezone(tz)
@@ -483,6 +496,29 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
         return pool
 
 
+    # Ensembles have no low cloud or fog data, so their days look sunnier. Judge each day of
+    # the first week with and without that data on the runs that have it, and scale members by
+    # the ratio; later days use the week's average, held near what Dec 2026 showed (0.77).
+    ens_vis, near = {}, []
+    for d in dates:
+        full = bare = 0.0
+        for m, w in det_w(blend.tier_for_lead(min(max(0, lead_of(d)), 6), wcfg)).items():
+            P = det[m][cfg["headline_point"]]
+            for i in day_idx[d]:
+                if not lift0 <= int(times[i][11:13]) < lift1 or P["cloud"][i] is None or \
+                        (P["cloud_low"][i] is None and P["vis"][i] is None):
+                    continue
+                g = (P["snow"][i] or 0, P["cloud"][i])
+                full += w * score.hour_visibility(*g, P["cloud_low"][i], P["vis"][i], P["rh"][i], P["ghi"][i], sun_elev[i])
+                bare += w * score.hour_visibility(*g, None, None, P["rh"][i], P["ghi"][i], sun_elev[i])
+        if lead_of(d) <= 6 and bare:
+            ens_vis[d] = max(0.4, min(1.0, full / bare))
+            if lead_of(d) >= 0:
+                near.append(ens_vis[d])
+    usual = (sum(near) + 7 * 0.77) / (len(near) + 7)
+    # What the cameras showed in the lift hours already past
+    seen = cams.seen_by_hour(cam_readings or [], times, now_local)
+
     # Daily summaries ---------------------------------------------------------
     hp = cfg["headline_point"]
     days_out = []
@@ -532,7 +568,9 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
             continue
         if lead >= 0:
             entry["rating"] = score.ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i,
-                                               scenario_pool(d, hp), base=base)
+                                               scenario_pool(d, hp), base=base,
+                                               seen=seen if lead == 0 else None, ens_vis=ens_vis.get(d, usual),
+                                               last_snow=last_snow)
             entry["confidence"] = score.confidence(lead, entry["points"][hp]["snow"])
             entry["sky"] = score.sky(entry["points"][hp], lead)
         days_out.append(entry)
@@ -782,7 +820,8 @@ def main():
     report = None if args.no_base else resort_report(args.history)
     base = base_from(report)
     print(f"base depth: {base}", file=sys.stderr)
-    out = build(cfg, det, ens, errors, now, stale, base=base, report=report, pillow=load_pillow(args.history))
+    out = build(cfg, det, ens, errors, now, stale, base=base, report=report, pillow=load_pillow(args.history),
+                last_snow=last_snow_day(report, args.history), cam_readings=cams.all_readings(args.history))
     out["base"] = base
     archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

@@ -222,8 +222,8 @@ def light_text(slots, rest=False):
     return (f"{name} {when}", f"{sky.capitalize()}." + (f" {tail} {'before that' if to_end and first is not r else 'after that' if from_start else 'either side'}." if tail else ""))
 
 
-def outlook_text(light, left):
-    """Cloud and visibility, with what to do about it."""
+def outlook_text(light, left, fog_up=False):
+    """Cloud and visibility, with what to do about it. fog_up: the cameras see fog up high right now."""
     kinds = [s["see"] for s in left]
     head, good = light["head"], kinds.count("good")
     worst = "poor" if kinds.count("poor") >= 2 else "flat" if kinds.count("flat") >= 2 else None
@@ -237,8 +237,10 @@ def outlook_text(light, left):
         line = f"{head}: stick to trees and groomed edges." if worst == "flat" else f"{head}: stay on the lower lifts, near trees."
     else:
         line = head + "."
+    if fog_up and kinds[0] != "poor":      # the hours below describe the Village
+        line = "In fog up high right now: better light on the lower lifts."
     cl = sum(s["cloud"] for s in left) / len(left)
-    sky = "Clear skies." if cl < 25 else "A mix of sun and cloud." if cl < 60 else "Mostly cloudy." if cl < 80 else ""
+    sky = "" if fog_up else "Clear skies." if cl < 25 else "A mix of sun and cloud." if cl < 60 else "Mostly cloudy." if cl < 80 else ""
     if sum(s["snow"] >= FLURRY for s in left) * 2 >= len(left):
         sky = ""       # snow icons all along the strip: "sun and cloud" would contradict them
     dim = [s["h"] for s in left if s.get("dim") and s["h"] < 12]
@@ -263,6 +265,29 @@ def best_windows(left):
                 runs.append([s["h"], s["h"] + 1])
     a, b = max(runs, key=lambda r: r[1] - r[0])
     return [{"from": a, "to": b}] if 2 <= b - a <= 5 else []
+
+
+PLACE = {"village": "the Village", "goats_eye": "Goat's Eye base", "standish": "Standish", "angel": "the top of Super Angel"}
+SEEN_WORD = [("fog", "Fog"), ("flat_light", "Flat light"), ("overcast", "Cloudy"), ("partly_cloudy", "Sun and cloud"), ("sunny", "Sunny")]
+
+
+def views(C, now_utc):
+    """The light the cameras see, place by place: 'Fog at the top of Super Angel. Sunny at the Village.'"""
+    L = ((C or {}).get("latest") or {}).get("light")
+    if not L or not L.get("at_utc"):
+        return None
+    age = (now_utc - dt.datetime.fromisoformat(L["at_utc"].replace("Z", "+00:00"))).total_seconds() / 60
+    P = {k: L["places"][k] for k in PLACE if k in L["places"]}
+    if age > 75 or len(P) < 2:
+        return None
+    out = []
+    for sky, word in SEEN_WORD:
+        at = [PLACE[k] for k, x in P.items() if x["sky"] == sky]
+        if len(at) == len(PLACE):
+            out.append(f"{word} everywhere the webcams look.")
+        elif at:
+            out.append(f"{word} at {', '.join(at[:-1]) + ' and ' if at[1:] else ''}{at[-1]}.")
+    return {"at": L["at"], "text": " ".join(out), "fog_up": any(P.get(k, {}).get("sky") == "fog" for k in ("angel", "standish"))}
 
 
 def build(site, now_utc):
@@ -342,11 +367,12 @@ def build(site, now_utc):
     cold = min(left, key=lambda s: s["feels"])
     warm = max(left, key=lambda s: s["feels"])
     d = next((x for x in F["days"] if x["date"] == day), {})
+    V = None if roll else views(C, now_utc)
     return {
         "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "lifts_open": LIFTS_OPEN, "lifts_close": LIFTS_CLOSE,
-        "outlook": outlook_text(light, left), "best": best_windows(left),
+        "outlook": outlook_text(light, left, bool(V and V["fog_up"])), "best": best_windows(left),
         "generated_local": now_l.strftime("%Y-%m-%dT%H:%M"), "date": day, "for": "tomorrow" if roll else "today",
-        "forecast_local": F.get("generated_local"), "cam": cam, "snow": snow, "light": light,
+        "forecast_local": F.get("generated_local"), "cam": cam, "views": V, "snow": snow, "light": light,
         "wind": {"top_kmh": wind, "word": "Calm" if wind < 20 else "Light" if wind < 30 else "Breezy" if wind < 45 else
                  "Windy" if wind < 60 else "Strong"},
         "cold": {"village": [min(s["temp"] for s in left), max(s["temp"] for s in left)],

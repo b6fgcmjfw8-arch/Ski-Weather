@@ -205,6 +205,9 @@ def condense(site, hist=None, now=None, prev=None):
                           "snowing": sky["village"].get("snowing"), "peaks_to_the_south": (sky.get("assiniboine") or {}).get("distant_peaks")}
         if board.get("at_utc") and board.get("readable") and _age(board["at_utc"], now) <= 180:
             cam["storm_board"] = {"minutes_ago": _age(board["at_utc"], now), "cm": board.get("cm"), "since": board.get("cleared")}
+        if (seen := lat.get("light")) and _age(seen["at_utc"], now) <= 100:
+            cam["light_by_place"] = {"_note": "angel = top of Super Angel, foot of the Divide chair (2,600 m); standish = its viewing deck",
+                                     **{k: {"sky": v["sky"], "snowing": v["snowing"], "seen_at": v["at"][11:]} for k, v in seen["places"].items()}}
         if cam:
             out["webcams"] = cam
         cr = C.get("crowds") or {}
@@ -229,6 +232,11 @@ def condense(site, hist=None, now=None, prev=None):
             x = {"date": d["date"], "weekday": dt.date.fromisoformat(d["date"]).strftime("%a"), "rating": r["score"],
                  "snow_cm": {"best": s.get("p50"), "range": [s.get("p10"), s.get("p90")]},
                  "confidence": (d.get("confidence") or {}).get("level")}
+            if d["lead"] >= 8 and r.get("range"):      # as on the page: a range, not one number
+                del x["rating"]
+                x["rating_range"] = r["range"]
+            elif "lift-hold" in r["flags"]:
+                x["upper_lifts_may_go_on_hold"] = True
             if d["lead"] == 0:
                 x["snow_cm"]["_note"] = "whole calendar day, including what has already fallen"
             if d["lead"] <= 7:

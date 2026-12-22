@@ -2,16 +2,18 @@
 
 Two modes, each one Claude call with the relevant camera images:
   --mode hourly  (forecast job, every hour): the Storm Board (always; it is lit at
-                 night), plus the Village and Mount Assiniboine cams in daylight.
-  --mode lines   (lifts job, every 30 min in lift hours): the Goat's Eye and
-                 Strawberry / Standish load cams, for lift-line length.
+                 night), plus sky and visibility at the Village and up high (top of Super
+                 Angel, Standish deck) in daylight, and Mount Assiniboine every third hour.
+  --mode lines   (lifts job, every 30 min in lift hours): the lift and Village cams, for
+                 lift lines, crowds, and the light at the Village and Goat's Eye.
 
 Readings are appended to HISTORY/obs/cams/YYYY-MM-DD.json and summarised into
 SITE/data/cams.json (latest readings, crowd patterns by weekday / time of day,
 and what the readings cost). Needs ANTHROPIC_API_KEY; without it, does nothing.
 
-These readings are logged and shown, but not yet fed into the day scores: that
-waits until they have been checked against Sunshine's own reports for a while.
+Light and snowfall readings set today's visibility score for the hours already past
+(seen_by_hour). The rest is logged and shown only; blowing snow and stopped chairs are
+logged but not shown until they've been checked against real wind days.
 
 Usage: python -m pipeline.cams --mode hourly|lines --history history --site site
 """
@@ -45,7 +47,12 @@ CAMS_HOURLY = [("135", "storm_board", "The Storm Board: two blue measuring stick
                 "inches). Sunshine clears the snow off this board every day at 3 pm, so the snow on it is "
                 "the new snow since 3 pm.")]
 CAMS_SKY = [("131", "village", "The Village (Sunshine Mountain Lodge and the base area, 2,160 m)."),
+            ("182", "angel", "The top of the Super Angel chair, at the foot of the Great Divide chair (2,600 m, "
+             "above treeline). The Divide chair's top station is up the slope on the right."),
+            ("181", "standish", "The Standish viewing deck (2,370 m): snowy trees close by, then a valley and a "
+             "ridge a few km away."),
             ("17", "assiniboine", "The view south toward Mount Assiniboine, about 40 km away.")]
+PEAKS_HOURS = (9, 12, 15)   # the far view changes little and adds least: three looks a day
 CAMS_LINES = [("6", "goats_eye", "Goat's Eye Express: the chairlift load area and its lift-line maze."),
               ("136", "strawberry_standish", "Strawberry Express (back, left) and Mt. Standish Express "
                "(front, right): both load areas and their lift-line mazes."),
@@ -59,9 +66,29 @@ SYSTEM = """You read ski-resort webcam images for a personal conditions website 
 
 CONF = {"type": "string", "enum": ["high", "medium", "low"]}
 
+LIGHT = {"type": "string", "enum": ["sunny", "partly_cloudy", "overcast", "flat_light", "fog", "obscured", "dark", "unknown"],
+         "description": "Light on the snow: overcast = cloudy but bumps and slopes still show; flat_light = grey, no shadows or "
+                        "contrast; fog = in cloud, can't see far; obscured = snow or frost on the lens."}
+FALLING = {"type": "string", "enum": ["no", "light", "moderate", "heavy", "unknown"]}
+_UP = {
+    "type": "object", "additionalProperties": False,
+    "required": ["shown", "sky", "snowing", "blowing_snow", "confidence"],
+    "properties": {
+        "shown": {"type": "boolean", "description": "False if this image was not provided."},
+        "sky": LIGHT, "snowing": FALLING,
+        "blowing_snow": {"type": "string", "enum": ["none", "some", "strong", "unknown"],
+                         "description": "Snow lifted off the ground by wind: streaks low over the surface, plumes off ridges or roofs. Falling snow alone is none."},
+        "confidence": CONF,
+    },
+}
+_VIEW = {
+    "type": "object", "additionalProperties": False, "required": ["sky", "snowing", "confidence"],
+    "properties": {"sky": LIGHT, "snowing": FALLING, "confidence": CONF},
+}
+
 SCHEMA_HOURLY = {
     "type": "object", "additionalProperties": False,
-    "required": ["storm_board", "village", "assiniboine"],
+    "required": ["storm_board", "village", "angel", "standish", "assiniboine"],
     "properties": {
         "storm_board": {
             "type": "object", "additionalProperties": False,
@@ -87,6 +114,7 @@ SCHEMA_HOURLY = {
                 "confidence": CONF,
             },
         },
+        "angel": _UP, "standish": _UP,
         "assiniboine": {
             "type": "object", "additionalProperties": False,
             "required": ["shown", "distant_peaks", "confidence"],
@@ -110,13 +138,15 @@ LIFT_CAM = {"goats_eye": "goats_eye", "strawberry": "strawberry_standish", "stan
             "jackrabbit": "jackrabbit_unload", "village": "village_overview"}
 _LINE = {
     "type": "object", "additionalProperties": False,
-    "required": ["visible", "people_in_line", "level", "maze_fill_pct", "confidence"],
+    "required": ["visible", "people_in_line", "level", "maze_fill_pct", "chairs", "confidence"],
     "properties": {
         "visible": {"type": "boolean", "description": "Is this lift's load area and maze visible and readable? False if its image wasn't provided."},
         "people_in_line": {"type": "integer", "description": "Rough number of people waiting in the line (not on chairs). 0 if none."},
         "level": {"type": "string", "enum": ["none", "short", "moderate", "long", "very_long", "unknown"],
                   "description": "none = no one waiting; short = walk on or a few rows; moderate = maze partly full; long = maze full; very_long = spilling out of the maze."},
         "maze_fill_pct": {"type": "integer", "description": "Roughly how much of the lift-line maze is occupied, 0-100 (over 100 if the line spills out)."},
+        "chairs": {"type": "string", "enum": ["people_loading", "running_empty", "look_stopped", "unknown"],
+                   "description": "look_stopped only with a clear sign in the picture: people waiting while no one loads and the chairs hang empty, or a closed gate. Otherwise unknown."},
         "confidence": CONF,
     },
 }
@@ -149,8 +179,9 @@ _VILLAGE = {
         "confidence": CONF,
     },
 }
-SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS + ["busyness", "busyness_reason"],
+SCHEMA_LINES = {"type": "object", "additionalProperties": False, "required": LIFT_IDS + ["village_light", "goats_eye_light", "busyness", "busyness_reason"],
                 "properties": {**{k: _LINE for k in LINE_IDS}, "jackrabbit": _AREA, "village": _VILLAGE,
+                               "village_light": _VIEW, "goats_eye_light": _VIEW,
                                "busyness": {"type": "integer", "description": "Overall, how busy the resort looks across the images provided, 1-10: " + BUSY_SCALE},
                                "busyness_reason": {"type": "string", "description": "Max 12 words: what drove the rating."}}}
 
@@ -323,7 +354,8 @@ def read(mode, now_utc, site="site"):
         day = daylight(now_utc)
         if (now_l.hour >= 20 or now_l.hour < 5) and now_l.hour not in NIGHT_BOARD_HOURS:
             return None
-        blocks, shown = _image_blocks(CAMS_HOURLY + (CAMS_SKY if day else []))
+        light = [c for c in CAMS_SKY if c[1] != "assiniboine" or now_l.hour in PEAKS_HOURS]
+        blocks, shown = _image_blocks(CAMS_HOURLY + (light if day else []))
         board_down = {"readable": False, "cm": None, "obstruction": "camera_down", "confidence": "high",
                       "note": "Sunshine's camera is showing 'image unavailable'"}
         if not shown:
@@ -342,7 +374,7 @@ def read(mode, now_utc, site="site"):
         elif b.get("cm") is not None and b.get("inches") is not None:
             # cross-check: the two sticks should agree (1 in = 2.54 cm), within 3 cm
             b["sticks_agree"] = abs(b["cm"] - 2.54 * b["inches"]) <= 3
-        for k in ("village", "assiniboine"):
+        for k in ("village", "angel", "standish", "assiniboine"):
             if k in out:
                 out[k]["shown"] = k in shown          # set from what was sent, not by the model
         return {**base, "images": shown, **out, "usage": usage}
@@ -360,13 +392,16 @@ def read(mode, now_utc, site="site"):
                       f"Local time {now_l:%a %H:%M}. Report each lift: Goat's Eye from image goats_eye; Strawberry "
                       "and Standish from image strawberry_standish; the Jackrabbit / Wolverine area from image "
                       "jackrabbit_unload; the Village from image village_overview. A lift or area whose image "
-                      "wasn't provided: visible=false.")
+                      "wasn't provided: visible=false. village_light and goats_eye_light: the light and snowfall in "
+                      "images village_overview and goats_eye; unknown if not provided.")
     busy = out.get("busyness")
     lifts = {}
     for k in LIFT_IDS:
         x = out.get(k, {}) if LIFT_CAM[k] in shown else {}
         lifts[k] = {"running": bool(running.get(k)), **({k2: v for k2, v in x.items()} if running.get(k) else {})}
-    return {**base, "images": shown, "lifts": lifts, "wx": weather_now(site, now_l),
+    light = {k: out[f"{k}_light"] for k, img in (("village", "village_overview"), ("goats_eye", "goats_eye"))
+             if img in shown and out.get(f"{k}_light")}
+    return {**base, "images": shown, "lifts": lifts, "light": light, "wx": weather_now(site, now_l),
             "busyness": max(1, min(10, busy)) if isinstance(busy, int) else None,
             "busyness_reason": out.get("busyness_reason"), "usage": usage}
 
@@ -392,6 +427,60 @@ def all_readings(hist):
     for f in sorted(glob.glob(os.path.join(hist, "obs", "cams", "2*.json"))):
         out.extend(_load(f, []))
     return out
+
+
+# ------------------------------------------------------------------ light on the snow
+
+# A reading on the score's visibility scale (score.hour_visibility)
+SKY_VIS = {"sunny": 1.0, "partly_cloudy": 0.85, "overcast": 0.55, "flat_light": 0.4, "fog": 0.0}
+SNOW_VIS = {"light": 0.35, "moderate": 0.2, "heavy": 0.05}     # falling snow: no better than this
+UP_HIGH = ("angel", "standish")
+LIGHT_PLACES = ("village", "goats_eye") + UP_HIGH
+NEAR_MIN = 40        # a reading speaks for a forecast hour this close to it
+
+
+def light_readings(r):
+    """{place: {"sky", "snowing"}} seen in one reading, leaving out what the camera couldn't show."""
+    src = {k: r.get(k) for k in ("village", "angel", "standish")} if r.get("mode") == "hourly" else r.get("light") or {}
+    return {k: x for k, x in src.items() if x and x.get("shown", True) and x.get("sky") in SKY_VIS
+            and x.get("confidence") != "low"}
+
+
+def seen_by_hour(readings, times, now_local):
+    """{hour index: visibility 0-1} for today's hours so far: the Village and up high count
+    half each when both were seen."""
+    today, now_s = now_local.strftime("%Y-%m-%d"), now_local.strftime("%Y-%m-%dT%H:%M")
+    got = []
+    for r in readings:
+        if r.get("at", "")[:10] == today and r["at"] <= now_s:
+            for place, x in light_readings(r).items():
+                if place != "goats_eye":        # its base is a different valley from the one scored
+                    v = min(SKY_VIS[x["sky"]], SNOW_VIS.get(x.get("snowing"), 1.0))
+                    got.append((dt.datetime.fromisoformat(r["at"]), place in UP_HIGH, v))
+    out = {}
+    for i, t in enumerate(times):
+        if t[:10] != today or t > now_s:
+            continue
+        h = dt.datetime.fromisoformat(t)
+        near = [(up, v) for at, up, v in got if abs((at - h).total_seconds()) <= NEAR_MIN * 60]
+        sides = [st.mean(v for up, v in near if up == side) for side in (False, True) if any(up == side for up, _ in near)]
+        if sides:
+            out[i] = round(st.mean(sides), 2)
+    return out
+
+
+def light_now(readings, now_utc, max_min=75):
+    """The latest light at each place, if fresh: {"at", "places": {place: {"sky", "snowing"}}} or None."""
+    places, at = {}, None
+    for r in readings:
+        if not r.get("at_utc"):
+            continue
+        age = (now_utc - dt.datetime.fromisoformat(r["at_utc"].replace("Z", "+00:00"))).total_seconds() / 60
+        if 0 <= age <= max_min:
+            for k, x in light_readings(r).items():
+                places[k] = {"sky": x["sky"], "snowing": x.get("snowing"), "at": r["at"]}
+                at = r["at"]
+    return {"at": at, "at_utc": max(r["at_utc"] for r in readings if r["at"] == at), "places": places} if places else None
 
 
 LEVEL_N = {"none": 0, "short": 1, "moderate": 2, "long": 3, "very_long": 4}
@@ -504,6 +593,8 @@ def summarise(readings, now_utc, status=None):
         elif r.get("mode") == "lines":
             latest["lines"] = {"at": r["at"], "at_utc": r.get("at_utc"), "lifts": _lifts_of(r)}
 
+    if (light := light_now(readings, now_utc)):
+        latest["light"] = light
     if latest.get("board"):
         latest["board"]["cleared"] = last_clearing(latest["board"]["at"], board_events(readings))
 
@@ -624,8 +715,15 @@ def main():
     ap.add_argument("--mode", choices=["hourly", "lines"], required=True)
     ap.add_argument("--history", default="history")
     ap.add_argument("--site", default="site")
+    ap.add_argument("--try-out", action="store_true", help="send every camera of this mode once and print the reading; saves nothing")
     args = ap.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
+    if args.try_out:
+        cams, schema = (CAMS_HOURLY + CAMS_SKY, SCHEMA_HOURLY) if args.mode == "hourly" else (CAMS_LINES, SCHEMA_LINES)
+        blocks, shown = _image_blocks(cams)
+        out, usage = _ask(blocks, schema, "Read each image provided.")
+        print(json.dumps({"images": shown, **out, "usage": usage}, indent=1))
+        return
     spath = os.path.join(args.history, "obs", "cams", "_status.json")
     status = _load(spath, {})
     last = max((r.get("at_utc") or "" for r in all_readings(args.history)

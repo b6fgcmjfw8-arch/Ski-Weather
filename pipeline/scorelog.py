@@ -38,7 +38,7 @@ def _entry(r, gen):
     return {"score": r["score"], "label": r["label"], "p_great": r.get("p_great"),
             "parts": r.get("parts"), "at": gen, "v": score.SCORE_VERSION,
             # the day's weather, for relating crowds (and anything else) to conditions
-            "wx": {k: r.get(k) for k in ("t_lift", "feels_like", "wind_felt", "snow_24h", "overnight_cm", "fresh_cm", "during_cm")}}
+            "wx": {k: r.get(k) for k in ("t_lift", "feels_like", "wind_felt", "snow_24h", "overnight_cm", "fresh_cm", "during_cm", "p_hold", "snow_age_d", "from_cams_h")}}
 
 
 def record(log, forecast):

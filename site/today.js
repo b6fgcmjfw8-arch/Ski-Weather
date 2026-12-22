@@ -39,7 +39,7 @@ function merge(day, sum) {
   };
   return {
     written_local: day.generated_local, written_utc: day.generated_utc, for_date: day.date,
-    lifts_open: day.lifts_open, lifts_close: day.lifts_close, best: day.best, outlook: day.outlook,
+    lifts_open: day.lifts_open, lifts_close: day.lifts_close, best: day.best, outlook: day.outlook, views: day.views,
     snow: { state: day.snow.state === "dry" ? "none" : day.snow.state, text: day.snow.head, detail: day.snow.text },
     hours: day.hours.map((x) => ({ ...x, vis: x.see })),
     plan_local: P && sum.generated_local,
@@ -138,7 +138,9 @@ function facts(c) {
     const after = C.slice(C.findIndex((x) => x.chair_top === ch) + 1), up = Math.max(...after.map((x) => x.chair_top));
     if (after.length && up - ch >= 4) when = `, ${deg(up)}C by ${noon(after.find((x) => x.chair_top === up).h)}`;
   }
-  return `<div class="facts"><span>${icon("i-therm")}Air at the Village ${hi - lo < 2 ? "" : `${deg(lo)} to `}${deg(hi)}C</span>
+  // What the cameras see at each place, while the reading is recent and lifts are open
+  const V = T.views, seen = V && c.isToday && !c.closed && mins(c.now.slice(11)) - mins(V.at.slice(11)) <= 90;
+  return `${seen ? `<p class="views">${icon("i-cam")}<span>${esc(V.text)} <small>Webcams, ${clock(V.at.slice(11))}</small></span></p>` : ""}<div class="facts"><span>${icon("i-therm")}Air at the Village ${hi - lo < 2 ? "" : `${deg(lo)} to `}${deg(hi)}C</span>
     <span>${icon("i-wind")}${wind}</span>
     ${ch <= -28 ? `<span class="cold">${icon("i-lift")}Upper chairs feel like ${deg(ch)}C${when}. Cover all skin</span>` : ""}</div>`;
 }

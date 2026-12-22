@@ -216,6 +216,7 @@ a.stamp { color: var(--accent); text-decoration: none; font-weight: 600; }
 .ring.t3 .arc { stroke: var(--r3); } .ring.t4 .arc { stroke: var(--r4); }
 .ring.t3 .tint { fill: var(--r3-tint); } .ring.t4 .tint { fill: var(--r4-tint); }
 .ring b { position: relative; color: var(--text-primary); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.rng { min-height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; letter-spacing: -0.02em; }
 .ring.lg { width: 52px; height: 52px; }
 .ring.lg b { font-size: 18px; }
 
@@ -682,6 +683,9 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .strip .s-feels td { font-size: 13.5px; font-weight: 600; }
 .strip td.past > *, .strip td.past { color: var(--text-secondary); }
 .strip td.past .wxi, .strip td.past i { opacity: 0.4; }
+.views { display: flex; align-items: flex-start; gap: 6px; margin: 12px 0 0; font-size: 14px; line-height: 1.35; }
+.views svg.hi { width: 16px; height: 16px; margin-top: 1px; flex: none; color: var(--text-secondary); }
+.views small { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
 .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; font-size: 13px; color: var(--text-secondary); }
 .facts span { display: inline-flex; align-items: center; gap: 5px; }
 .facts .cold { color: var(--text-primary); font-weight: 600; }

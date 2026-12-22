@@ -82,7 +82,7 @@ def track_surface(H):
 
 
 # Bump when the scoring method changes, so score history can be compared like with like.
-SCORE_VERSION = "2026-12-21"
+SCORE_VERSION = "2026-12-22"
 
 
 # ------------------------------------------------------------------ rating
@@ -117,21 +117,28 @@ CHAIR_SHARE = 1 / 3                                                     # of the
 WARM = [(7, 1.0), (12, 0.85)]   # actual temp, C: warmth is mostly a snow problem, scored under surface
 LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
-EXTREME_WIND = 100           # informational only: lifts may hold
+# Lift holds. On 18 Dec 2026, the only hold day on record so far, felt wind of ~58 km/h put five
+# main chairs on standby. Kept moderate on purpose; revisit as more windy days are logged.
+HOLD_KMH = 55                # two lift hours at this felt wind: upper lifts may go on hold
+HOLD_CAP = [(50, 100), (55, 72), (60, 60), (70, 45), (85, 30)]   # felt wind -> highest day score
+WHITEOUT_CAP = [(0.0, 58), (0.2, 75), (0.35, 100)]   # day's visibility -> highest day score (most runs are above treeline)
 RAIN_CAP = 30
+SNOW_DAY_CM = 5              # this much in 24 h refreshes the surface
+SURFACE_AGE = [(4, 1.0), (9, 0.8), (14, 0.65)]   # days since then -> surface: grooming and traffic firm it up
 VIS_KT = [(0.25, 0.4), (0.45, 0.6), (0.6, 0.8), (0.75, 1.0)]   # clearness (sunshine / clear-sky) -> visibility: shadows need direct sun
 COLD_CAP = [(-32, 40), (-27, 55), (-24, 100)]   # lift-hour feels-like (C) -> highest day score
 FROSTBITE, FROSTBITE_HIGH = -28, -40           # wind chill on the upper chairs, for the flag
 FRESH_DAY_W = [fresh_weight(12 + 24 * k) for k in range(5)]   # taper per 24 h bucket (~.98/.79/.50/.21/.02)
-LONG_LEAD = 8                                  # from this lead, Great/Epic need half the scenarios to agree
+LONG_LEAD = 8                                  # from this lead, Great/Epic need half the scenarios to agree, and the site shows a range
 CRUST_CAP = {"hard": 50, "light": 60}   # highest day score on an unburied crust
 CRUST_CAP_GROOMED = 68                   # grooming: the cap eases 5 points a day, up to this
 WIND_DAMAGE_KMH, WIND_DAMAGE_H = 50, 12  # 12+ h of 50+ km/h in 72 h, little fresh: wind-affected
 BASE_FULL_CM = 150      # settled base for full base marks (owner preference); linear below
 BASE_SHARE = 1 / 3      # base is a third of the surface part (5 of 15 points)
 BASE_SETTLE = 0.35      # forecast new snow adds about a third of its depth to the settled base
-# Points per part (owner preference): snow 25, the three weather parts 20 each, surface 15.
-WEIGHTS = {"fresh": 25, "wind": 20, "vis": 20, "temp": 20, "surface": 15}
+# Points per part: five moved from temperature (near full marks most days) to snow after the
+# five-reviewer pass of Dec 2026.
+WEIGHTS = {"fresh": 30, "wind": 20, "vis": 20, "temp": 15, "surface": 15}
 
 
 def hour_visibility(snow, cloud, cloud_low, vis, rh, ghi, elev):
@@ -186,17 +193,24 @@ def chair_when(chill):
     return ""
 
 
-def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None, base=None):
+def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None, base=None,
+               seen=None, ens_vis=1.0, last_snow=None):
     """Rate a ski day 0-100.
 
     Every scenario (each deterministic run and ensemble member, weighted like the
     blend) is rated as a whole day; the headline is the weighted average, and we
-    report the chance of a great day (78+). Hours already past use the blend.
+    report the chance of a great day (78+). The ski day's own hours always use each
+    scenario's own weather, past or not: an average of many skies has less fog and flat
+    light than any of them, so switching to it made the score climb through the day.
+    Only snow already on the ground is measured (the blend).
 
-    Components (points, see WEIGHTS): fresh snow 25, wind 20, visibility 20,
-    temperature 20, surface 15. Rain at the Village caps the day at 30; an
-    unburied melt-freeze crust caps it at 50 (hard) or 60 (light), easing with
-    grooming and new snow. Wind is about comfort, not lift holds.
+    seen: {hour index: visibility read off the webcams} for hours already past.
+    ens_vis: correction for ensemble members, which have no low cloud or fog data.
+    last_snow: ISO time of the last report of 5+ cm in 24 h, for spells longer than the data.
+
+    Components (points): see WEIGHTS. Rain at the Village caps the day at 30; an unburied
+    melt-freeze crust caps it at 50 (hard) or 60 (light), easing with grooming and new
+    snow; wind that stops lifts, whiteouts and deep cold cap it too.
     """
     hp = cfg["headline_point"]
     H, S = hourly[hp], hourly.get("summit", hourly[hp])
@@ -222,9 +236,10 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     kv = EXPOSURE.get(hp, 0.3)
 
     def val(sc, key, i):
-        """Scenario value at hour i; past hours and gaps fall back to the blend."""
+        """Scenario value at hour i. Snow already fallen, days before this one and gaps use the blend."""
         arr = sc.get(key)
-        v = arr[i] if (arr is not None and i >= now_i) else None
+        own = i >= now_i or (key != "snow" and i >= idxs[0])
+        v = arr[i] if arr is not None and own else None
         if v is None:
             b = blend_scn.get(key)
             v = b[i] if b is not None else None
@@ -252,6 +267,22 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         if r_i is not None and i9 > r_i:
             base_cm += BASE_SETTLE * sum(sn[k] or 0 for k in range(r_i, i9))
         base_f = min(1.0, base_cm / BASE_FULL_CM)
+    def snow_age(sc):
+        """Days from the last SNOW_DAY_CM in 24 h to 9 am on the day (at least this, if the data starts later)."""
+        run = 0.0
+        last = 0
+        s = [val(sc, "snow", i) or 0 for i in range(i9)]
+        for i, x in enumerate(s):
+            run += x - (s[i - 24] if i >= 24 else 0)
+            if run >= SNOW_DAY_CM - 1e-6:
+                last = i
+        age = (i9 - last) / 24
+        if last_snow:
+            gap = dt.datetime.fromisoformat(times[i9]) - dt.datetime.fromisoformat(last_snow)
+            if gap.total_seconds() >= 0:
+                known = gap.total_seconds() / 86400
+                age = known if last == 0 else min(age, known)
+        return age
     md = (int(d[5:7]), int(d[8:10]))
     spring = (3, 10) <= md <= (6, 30)
     lm = surf.get("last_melt")
@@ -315,7 +346,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             vwind.append(max(val(sc, "wind", i) or 0, kv * (r700 or 0)))   # estimated Village wind
         top = sorted(felt, reverse=True)[:3]
         wfelt = sum(top) / len(top) if top else None
-        n_extreme = sum(1 for g in felt if g >= EXTREME_WIND)
+        n_hold = sum(1 for g in felt if g >= HOLD_KMH)
         # Wind-affected surface: a long windy spell lately and little fresh snow since
         windy_h = sum(1 for k in range(max(0, i9 - 72 - lo), i9 - lo) if (fw[k] or 0) >= WIND_DAMAGE_KMH)
         wind_hit = windy_h >= WIND_DAMAGE_H and fresh_eff < 5
@@ -329,9 +360,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             cl, v = val(sc, "cloud_low", i), val(sc, "vis", i)
             if ens:
                 cl, v = None, None  # members have neither: fog from humidity + cloud below
-            x = hour_visibility(val(sc, "snow", i) or 0, val(sc, "cloud", i), cl, v, val(sc, "rh", i),
-                                val(sc, "ghi", i), elev[i])
-            flat += x == 0.0
+            own = sc["snow"][i] if sc["snow"][i] is not None else val(sc, "snow", i)
+            x = hour_visibility(own or 0, val(sc, "cloud", i), cl, v, val(sc, "rh", i), val(sc, "ghi", i), elev[i])
+            if ens:
+                x *= ens_vis
+            if seen and i in seen:      # what the cameras showed beats any model
+                x = seen[i]
+            flat += x <= 0.05
             vis_scores.append(x)
         f_vis = sum(vis_scores) / len(vis_scores)
         clouds = [x for x in (val(sc, "cloud", i) for i in lift) if x is not None]
@@ -379,12 +414,12 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             f_fresh = max(f_fresh, 0.4)   # a good corn cycle is its own kind of good snow
         f = {"fresh": f_fresh, "wind": interp(wfelt, WIND) if wfelt is not None else 0.7,
              "vis": f_vis, "temp": f_temp}
-        return {"f": f, "fresh": fresh_raw, "during": sum(val(sc, "snow", i) or 0 for i in lift), "fresh_eff": fresh_eff, "wfelt": wfelt, "extreme": n_extreme >= 2,
+        return {"f": f, "fresh": fresh_raw, "during": sum(val(sc, "snow", i) or 0 for i in lift), "fresh_eff": fresh_eff, "wfelt": wfelt, "hold": n_hold >= 2, "age": snow_age(sc),
                 "flat": flat / len(lift), "cmean": cmean, "tmean": tmean, "tmax": tmax, "feels": fmean, "wcmin": wcmin,
                 "rain": rain, "corn": corn, "slush": slush, "wind_hit": wind_hit}
 
     scens = []
-    if pool and lift[-1] >= now_i:
+    if pool:
         for sc in pool:
             if sc["w"] > 0:
                 scens.append((sc["w"], rate(sc)))
@@ -402,11 +437,11 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         elif r["corn"]:
             fs = 0.9          # the overnight crust softens to corn: no crust cap
         else:
-            fs = 1.0
+            fs = interp(r["age"], SURFACE_AGE)
             if r["slush"]:
-                fs = 0.35     # soft and wet; no cap (pleasant enough for most skiers)
+                fs = min(fs, 0.35)     # soft and wet; no cap (pleasant enough for most skiers)
             elif r["tmax"] is not None and r["tmax"] > 2:
-                fs = 0.8      # softening, not a clean corn cycle
+                fs = min(fs, 0.8)      # softening, not a clean corn cycle
             if crust_score < 1.0:
                 fs, cap = min(fs, crust_score), crust_cap
             if r["wind_hit"]:
@@ -417,6 +452,9 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         r["f"]["surface"] = fs
         if r["feels"] is not None:
             cap = min(cap, interp(r["feels"], COLD_CAP))   # a brutally cold day isn't saved by sun
+        if r["wfelt"] is not None:
+            cap = min(cap, interp(r["wfelt"], HOLD_CAP))   # nor new snow by chairs that aren't turning
+        cap = min(cap, interp(r["f"]["vis"], WHITEOUT_CAP))
         t = min(sum(WEIGHTS[k] * (fs if k == "surface" else r["f"][k]) for k in WEIGHTS), cap)
         totals.append((w, t))
 
@@ -435,7 +473,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             total = 87
         if total >= GREAT and p_great < 0.5:
             total = GREAT - 1
-    p_hold = share(lambda r: r["extreme"])
+    # The middle half of the futures: what the site shows instead of one number from LONG_LEAD
+    lo_hi, c = [], 0.0
+    for t, w in sorted((t, w) for w, t in totals):
+        c += w
+        while len(lo_hi) < 2 and c >= (0.25, 0.75)[len(lo_hi)] - 1e-9:
+            lo_hi.append(round(t))
+    p_hold = share(lambda r: r["hold"])
     p_rain = share(lambda r: r["rain"] >= 1)
     p10 = share(lambda r: r["fresh"] >= 10)
     p5 = share(lambda r: r["fresh"] >= 5)
@@ -486,7 +530,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             reasons.append("light wind")
     if p_hold >= 0.3:
         flags.append("lift-hold")
-        reasons.append("extreme wind: lift holds possible")
+        reasons.append("upper lifts may go on hold")
 
     if flat >= 0.5:
         reasons.append("flat light likely" + (" (ski the trees)" if (fresh_med or 0) >= 10 else ""))
@@ -524,13 +568,17 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
                        + (f", {b:.0f} cm on top" if b >= 2 else ""))
     if share(lambda r: r["wind_hit"]) >= 0.5:
         reasons.append("wind-affected snow")
+    age = _wmedian([(w, r["age"]) for w, r in scens])
+    if age >= 7 and not surf.get("crust") and p_corn < 0.5 and p_slush < 0.5:
+        reasons.append("runs getting firmer if it stays dry" if lead_d >= LONG_LEAD else
+                       f"firmer runs: {age:.0f} days since a good snowfall")
     if base_cm is not None and base_cm < 80:
         reasons.append(f"thin base (~{base_cm:.0f} cm)")
 
     label = next(lbl for thr, lbl in LABELS if total >= thr)
     return {
         "score": total, "label": label, "reasons": reasons[:5], "flags": flags, "parts": parts, "weights": WEIGHTS,
-        "p_great": round(p_great, 2), "great_at": GREAT, "p_hold": round(p_hold, 2), "p_rain": round(p_rain, 2),
+        "range": lo_hi, "p_great": round(p_great, 2), "great_at": GREAT, "p_hold": round(p_hold, 2), "p_rain": round(p_rain, 2),
         "n_scenarios": len(scens),
         "fresh_cm": round(fresh_cm, 1), "p_fresh10": round(p10, 2), "snow_24h": round(s24, 1),
         "snow_96h": round(s96, 1), "overnight_cm": round(overnight, 1), "during_cm": round(during, 1),
@@ -539,7 +587,7 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         "feels_like": None if feels is None else round(feels),
         "wind_chill_min": None if wcmin is None else round(wcmin),
         "wind_chill_top": None if wc_top is None else round(wc_top),
-        "p_epic": round(p_epic, 2),
+        "p_epic": round(p_epic, 2), "snow_age_d": round(age, 1), "from_cams_h": len([i for i in lift if seen and i in seen]),
         "base_cm": None if base_cm is None else round(base_cm),
     }
 
