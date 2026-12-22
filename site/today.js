@@ -66,10 +66,17 @@ const live = (c) => !!(c.isToday && !c.closed && LIFTS && LIFTS.checked_local >=
 function runInfo(r, c) {
   const name = typeof r === "string" ? r : r.name;
   const t = LIFTS && LIFTS.areas.flatMap((a) => a.trails).find((x) => x.name === name);
-  return { name, level: (t || r).level, groomed: t ? t.groomed : r.groomed, closed: !!(live(c) && t && t.status !== "Open") };
+  return { name, level: (t || r).level, groomed: t ? t.groomed : r.groomed, last: t && t.last_groomed, closed: !!(live(c) && t && t.status !== "Open") };
 }
 // Today's grooming list is only out around 9: until then say it's the last one we have
-const groomTxt = (x, c) => { const seen = ((LIFTS && LIFTS.groomed_seen) || {}).at || ""; return !x.groomed ? "Not groomed" : c.isToday && seen.slice(0, 10) === T.for_date ? "Groomed" : "Groomed at last report"; };
+const groomTxt = (x, c) => { const seen = ((LIFTS && LIFTS.groomed_seen) || {}).at || ""; 
+  if (x.last) {
+    const ago = Math.round((Date.parse(c.today) - Date.parse(x.last)) / 864e5);
+    // On tomorrow's card "today" would be read as the ski day: name the day instead
+    return !c.isToday && ago < 7 ? `Groomed ${dow(x.last)}` : ago <= 0 ? "Groomed today" : ago === 1 ? "Groomed yesterday" : ago < 15 ? `Groomed ${ago} days ago` : "Not groomed lately";
+  }
+  return !x.groomed ? "Not groomed" : c.isToday && seen.slice(0, 10) === T.for_date ? "Groomed" : "Groomed at last report"; };
+const both = (tags) => (tags.length !== 2 ? tags[0] : tags[0] === "Not groomed" ? "Neither groomed" : tags[0].replace(/^Groomed/, "Both groomed"));
 function liftDown(name, c) {   // "" when running, else "closed" or "on hold"
   const l = LIFTS && LIFTS.lifts.find((x) => x.name === name);
   if (!live(c) || c.m < mins(T.lifts_open || "09:30") + 15 || !l || l.status === "Open") return "";
@@ -162,11 +169,14 @@ function renderPlan(c) {
     if (i >= cur) gone.push(...(down ? [`${helpers.shortLift(s.lift)} lift is ${down}`] : runs.filter((x) => x.closed).map((x) => `${x.name} is closed`)));
     // The backup is only worth giving if it is running itself
     const alt = s.instead && s.alt && !liftDown(s.alt.lift, c) && s.alt.runs.some((r) => !runInfo(r, c).closed);
+    // Grooming: once for the step when all its runs match, otherwise beside each run
+    const tags = !down && !(c.closed || i < cur) && runs.length ? runs.filter((x) => !x.closed).map((x) => groomTxt(x, c)) : null;
+    const same = tags && tags.length === runs.length && tags.every((x) => x === tags[0]);
     const st = c.closed || i < cur ? "past" : i === cur ? "now" : "";
     return `<li class="step ${st}"${st === "now" ? ' aria-current="step"' : ""}><div class="at">${clock(s.at)}${st === "now" ? "<em>Now</em>" : ""}</div>
       <div class="bd"><div class="lf">${esc(s.lift ? helpers.shortLift(s.lift) : s.title)}${down ? `<span class="shut-tag">Lift ${down} now</span>` : ""}</div>
       ${s.go && !skip && st !== "past" ? `<div class="go">${esc(s.go)}</div>` : ""}
-      ${runs.length ? `<ul class="rl">${runs.map((x) => `<li class="${x.closed || down ? "shut" : ""}">${marker(x.level)}<span>${esc(x.name)}</span>${x.closed && !down ? `<span class="shut-tag">Closed now</span>` : ""}</li>`).join("")}</ul>` : ""}
+      ${runs.length ? `<ul class="rl">${runs.map((x) => `<li class="${x.closed || down ? "shut" : ""}">${marker(x.level)}<span>${esc(x.name)}</span>${x.closed && !down ? `<span class="shut-tag">Closed now</span>` : tags && !same && !x.closed ? `<span class="grt">${groomTxt(x, c)}</span>` : ""}</li>`).join("")}${tags && same ? `<li class="grt">${both(tags)}</li>` : ""}</ul>` : ""}
       <p>${!skip ? esc(s.why) : alt ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p></div></li>`;
   }).join("");
   const names = [...new Set(gone)];

@@ -22,7 +22,7 @@ def grooming_seen(hist, data):
     """When the groomed-runs list last changed. Sunshine's page carries no timestamp for the
     grooming report, so we note the first check that saw a new list: the report went up
     between the previous check and that one (checks run at least hourly, day and night).
-    Only the current list and that time are kept, not a history of grooming."""
+    grooming_log() keeps the list for each day."""
     groomed = sorted(t["name"] for a in data["areas"] for t in a["trails"] if t["groomed"])
     path = os.path.join(hist, "obs", "groomed_state.json")
     try:
@@ -37,8 +37,36 @@ def grooming_seen(hist, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(st, f, separators=(",", ":"))
+    grooming_log(hist, data, st)
     # with no earlier check we only know the list was already there
     return {"at": st["seen_local"], "after": st.get("prev_check_local")}
+
+
+def grooming_log(hist, data, st):
+    """Keep one groomed list a day (history/obs/groomed_days.json, from 21 Dec 2026) and put each
+    run's latest groomed date on it as last_groomed. A list belongs to the day it went up; one
+    that appears after 5 pm is for the next morning. A day whose list never changed is left out:
+    we can't tell a repeat from a report nobody updated."""
+    path = os.path.join(hist, "obs", "groomed_days.json")
+    days = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            days = json.load(f)      # unreadable: stop here rather than overwrite the history
+    if st["groomed"]:                # an empty list is a page problem, not a day without grooming
+        day = (dt.datetime.fromisoformat(st["seen_local"]) + dt.timedelta(hours=7)).date().isoformat()
+        days[day] = {"seen_local": st["seen_local"], "runs": st["groomed"]}
+        with open(path, "w") as f:
+            json.dump(days, f, separators=(",", ":"), sort_keys=True)
+    last = {}
+    for d in sorted(days):
+        for n in days[d]["runs"]:
+            last[n] = d
+    for a in data["areas"]:
+        for t in a["trails"]:
+            if t["name"] in last:
+                t["last_groomed"] = last[t["name"]]
+    if days:
+        data["groom_log"] = {"from": min(days), "latest": max(days), "days": len(days)}
 
 
 def update(hist, site):
@@ -54,7 +82,10 @@ def update(hist, site):
     data["checked_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     data["checked_local"] = now.astimezone(TZ).strftime("%Y-%m-%dT%H:%M")
     if hist:
-        data["groomed_seen"] = grooming_seen(hist, data)
+        try:
+            data["groomed_seen"] = grooming_seen(hist, data)
+        except Exception as e:  # noqa: BLE001  open / closed matters more
+            print(f"lifts: grooming record failed: {e}", file=sys.stderr)
     os.makedirs(os.path.join(site, "data"), exist_ok=True)
     with open(os.path.join(site, "data", "lifts.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"))

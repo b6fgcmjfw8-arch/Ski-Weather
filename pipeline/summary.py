@@ -68,6 +68,7 @@ RUNS AND PLANS
 - "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
 - Runs of the day: one for most skiers (a blue from the intermediate list) and one for experts (a black from the expert list). Each needs a reason that is true only on this day. If the sentence would work any other day, write a better one. Don't repeat "recent_picks" unless nothing else fits.
 - For an expert glade, mention skiing it with a partner. Never call terrain safe. Never mention Delirium Dive or Wild West.
+- "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose, and say "likely" if you mention it.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
 STYLE. Short, plain sentences. Concrete numbers where they help. No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places. Give each number (a wind chill, a snow total) and each piece of news (a lift that opened) once on the whole page, where it matters most. Also: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
@@ -269,7 +270,8 @@ def condense(site, hist=None, now=None, prev=None):
     # ---- the mountain
     if L and D and terr:
         new = planner.news(hist, now_l.date().isoformat()) if hist else {"lifts": {}, "runs": {}}
-        cands = planner.candidates(L, terr, D, now_l, new["runs"])
+        cands = planner.candidates(L, terr, D, now_l, new["runs"],
+                                   {t["date"]: t.get("resort_h24") for t in (V or {}).get("truth") or []})
         tomorrow = D["for"] == "tomorrow"
         seen = ((L.get("groomed_seen") or {}).get("at") or "")[:10]
         out["run_list"] = ("today's list, used to plan the next day: it may change by morning" if tomorrow else

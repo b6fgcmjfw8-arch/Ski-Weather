@@ -128,8 +128,19 @@ def sun_hours(share):
     return [on[0], on[-1] + 1] if on else []
 
 
-def candidates(lifts, terr, today, now_l, new_runs=()):
-    """{level: {run: facts}} of runs that may be suggested."""
+def since_groomed(t, day, snow):
+    """For a run off the current groomed list: days since it was last groomed and the snow since."""
+    if t.get("groomed") or not t.get("last_groomed"):
+        return {}
+    n = (dt.date.fromisoformat(day) - dt.date.fromisoformat(t["last_groomed"])).days
+    if n < 1:
+        return {}
+    fell = [v for d, v in snow.items() if t["last_groomed"] < d <= day and v is not None]
+    return {"groomed_days_ago": n, **({"snow_since_cm": round(sum(fell))} if fell else {})}
+
+
+def candidates(lifts, terr, today, now_l, new_runs=(), snow=None):
+    """{level: {run: facts}} of runs that may be suggested. snow: {date: cm in the 24 h to that morning}."""
     st, up = run_status(lifts), lift_up(lifts, now_l, today["for"] == "tomorrow")
     sun = (_load(os.path.join(os.path.dirname(__file__), "..", "config", "sun.json")) or {}).get("runs", {})
     month = str(int(today["date"][5:7]))
@@ -169,6 +180,7 @@ def candidates(lifts, terr, today, now_l, new_runs=()):
             if lvl == "beginner" and not t.get("groomed"):
                 continue                       # ungroomed snow is hard work on greens
             out[lvl][n] = {"lifts": on, "level": t["level"], "groomed": bool(t.get("groomed")),
+                           **since_groomed(t, today["date"], snow or {}),
                            "terrain": worst_terrain(n), "faces": r.get("aspect"), "kind": r.get("character"),
                            "length": r.get("long"), "ends_at": r.get("ends_at"), "good_in": r.get("good_in") or [],
                            "avoid_in": r.get("avoid_in") or [], "note": r.get("note"),

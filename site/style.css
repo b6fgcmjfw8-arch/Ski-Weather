@@ -754,3 +754,4 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .step .go { font-size: 13px; color: var(--text-secondary); margin: 1px 0 3px; }
 .step .go::before { content: "→ "; }
 #today-card .note.warn { margin: 8px 0 0; }
+.rl .grt { font-size: 12.5px; color: var(--text-secondary); }
