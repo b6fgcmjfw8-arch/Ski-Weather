@@ -1,4 +1,4 @@
-// Today / tomorrow outlook and the ski plan (top of the Summary tab).
+// Today / tomorrow outlook and the ski suggestion (top of the Summary tab).
 // The outlook is data/today.json (worked out in code every update); the runs and plans are
 // the "plan" part of data/summary.json (written by Claude, checked in code). Whether it says
 // "Today" or "Tomorrow" is worked out here from the date and the clock at Sunshine, so an
@@ -32,9 +32,9 @@ function merge(day, sum) {
   if (!day || !day.hours) return null;
   const P = sum && sum.plan && sum.plan.date === day.date ? sum.plan : null;
   const steps = (L) => {
-    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go,
+    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go, go2: s.go2,
       instead: s.backup && s.backup.runs.length ? `${helpers.shortLift(s.backup.lift)} lift, ${s.backup.runs.map((r) => r.name).join(" or ")}.` : "", alt: s.backup }));
-    if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: L.lunch.place === "Goat's Eye" ? "Lunch at Goat’s Eye base" : "Lunch in the Village", why: L.lunch.why, go: L.lunch.go });
+    if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: L.lunch.place === "Goat's Eye" ? "Lunch at Goat’s Eye base" : "Lunch in the Village", why: L.lunch.why, go: L.lunch.go, go2: L.lunch.go2 });
     return S.sort((a, b) => a.at.localeCompare(b.at));
   };
   return {
@@ -84,6 +84,20 @@ function liftDown(name, c) {   // "" when running, else "closed" or "on hold"
 }
 const marker = (lv) => { const [cls, lbl] = helpers.LEVEL[lv] || ["", ""]; return `<span class="lvl ${cls}" role="img" aria-label="${lbl}"></span>`; };
 
+// Lifts and runs a sentence sends people to that are not running now
+const names = (text, n) => new RegExp(`(^|[^\\w])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w]| (?:base|mid))`).test(text);   // "Goat's Eye base" is a place, not the lift
+const liftsDown = (c) => (LIFTS ? LIFTS.lifts : []).map((l) => [helpers.shortLift(l.name), liftDown(l.name, c), l.name]).filter(([, d]) => d);
+function stopped(text, c) {
+  const lifts = liftsDown(c).filter(([n]) => names(text, n));
+  const short = new Set((LIFTS ? LIFTS.lifts : []).map((l) => helpers.shortLift(l.name)));
+  const runs = live(c) ? LIFTS.areas.flatMap((a) => a.trails).filter((t) => t.status !== "Open" && !short.has(t.name) && names(text, t.name)) : [];
+  return [...lifts.map(([n, d]) => `${n} is ${d}`), ...runs.map((t) => `${t.name} is closed`)];
+}
+// The more sheltered lifts (DEPENDABLE in pipeline/plan.py) that are turning
+const SHELTERED = ["Wolverine", "Jackrabbit", "Wawa"];
+const running = (c) => SHELTERED.filter((n) => LIFTS.lifts.some((l) => helpers.shortLift(l.name) === n && l.status === "Open") && !liftsDown(c).some(([x]) => x === n));
+const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
+
 // ---------------------------------------------------------------- hourly strip
 const sky = (x) => (x.vis === "poor" && x.snow < 0.1 ? "fog" : x.snow >= 1 ? "snow-heavy" : x.snow >= 0.1 ? "snow" : x.cloud >= 75 ? "cloud" : x.cloud >= 30 ? "partly" : "sun");
 const SKY_LBL = { fog: "fog", "snow-heavy": "heavy snow", snow: "snow", cloud: "cloudy", partly: "sun and cloud", sun: "sunny" };
@@ -116,10 +130,17 @@ function facts(c) {
   // Same words as the Summit wind chart; the number only when it matters
   const wind = w >= 40 ? `${w >= 70 ? "Strong wind" : w >= 55 ? "Windy" : "Breezy"} up top, to ${Math.round(w)} km/h` : "Light wind up top";
   // An upper chair in deep cold: worth a warning even when "feels like" at the Village is mild
-  const ch = Math.min(...H.map((x) => x.chair_top ?? 99));
+  const C = H.filter((x) => x.chair_top != null), ch = Math.min(...C.map((x) => x.chair_top));
+  const cold = C.filter((x) => x.chair_top <= -28), noon = (h) => (h === 12 ? "noon" : hourTxt(h));
+  let when = "";
+  if (cold.length && cold[cold.length - 1] !== C[C.length - 1]) when = ` until ${noon(cold[cold.length - 1].h + 1)}`;
+  else if (cold.length) {
+    const after = C.slice(C.findIndex((x) => x.chair_top === ch) + 1), up = Math.max(...after.map((x) => x.chair_top));
+    if (after.length && up - ch >= 4) when = `, ${deg(up)}C by ${noon(after.find((x) => x.chair_top === up).h)}`;
+  }
   return `<div class="facts"><span>${icon("i-therm")}Air at the Village ${hi - lo < 2 ? "" : `${deg(lo)} to `}${deg(hi)}C</span>
     <span>${icon("i-wind")}${wind}</span>
-    ${ch <= -28 ? `<span class="cold">${icon("i-lift")}Upper chairs feel like ${deg(ch)}C, cover all skin</span>` : ""}</div>`;
+    ${ch <= -28 ? `<span class="cold">${icon("i-lift")}Upper chairs feel like ${deg(ch)}C${when}. Cover all skin</span>` : ""}</div>`;
 }
 
 // Lifts the resort has on hold right now: the forecast's "may go on hold" is then old news
@@ -144,14 +165,20 @@ function basis(c) {
 }
 
 function renderPlan(c) {
-  $("#plan-title").textContent = c.isToday ? "Your ski plan" : `Ski plan for ${c.dayWord.toLowerCase()}`;
+  $("#plan-title").textContent = c.isToday ? "Your ski suggestion" : `Ski suggestion for ${c.dayWord.toLowerCase()}`;
   $("#plan-time").textContent = T.plan_local ? `Written ${c.stamp(T.plan_local)}` : "";
   $("#plan-level").hidden = !T.plan;
-  if (!T.plan) { $("#plan-body").innerHTML = `<p class="note">The plan for ${dayDate(T.for_date)} isn’t written yet.</p>`; return; }
+  if (!T.plan) { $("#plan-body").innerHTML = `<p class="note">The suggestion for ${dayDate(T.for_date)} isn’t written yet.</p>`; return; }
   const P = (T.plan || {})[level], label = LEVELS.find(([k]) => k === level)[1];
-  if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">${c.closed ? "Lifts have closed for the day." : `No ${label.toLowerCase()} plan: too few lifts or runs suited when this was written. The Mountain tab shows what’s open now.`}</p>`; return; }
+  if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">${c.closed ? "Lifts have closed for the day." : `No ${label.toLowerCase()} suggestion: too few lifts or runs suited when this was written. The Mountain tab shows what’s open now.`}</p>`; return; }
   const gone = [];
   const cur = c.m == null ? -1 : P.steps.reduce((a, s, i) => (mins(s.at) <= c.m ? i : a), -1);
+  // Directions start from where the stop before leaves you, or its replacement when that was used
+  let swapped = false;
+  const way = (x) => {
+    const go = (swapped ? x.go2 : x.go) || "", off = liftsDown(c).filter(([n]) => new RegExp(`(ride|Ride) ${n}|${n} chair, ride`).test(go));
+    return off.length ? `The usual way uses ${list(off.map(([n]) => n))}, not running now.` : go;
+  };
   const steps = P.steps.map((s, i) => {
     const down = s.lift ? liftDown(s.lift, c) : "", runs = (s.runs || []).map((r) => runInfo(r, c));
     const skip = down || (runs.length && runs.every((x) => x.closed));
@@ -161,17 +188,25 @@ function renderPlan(c) {
     // Grooming: once for the step when all its runs match, otherwise beside each run
     const tags = !down && !(c.closed || i < cur) && runs.length ? runs.filter((x) => !x.closed).map((x) => groomTxt(x, c)) : null;
     const same = tags && tags.length === runs.length && tags.every((x) => x === tags[0]);
+    const go = skip && alt ? (i === cur && s.alt.here != null ? s.alt.here : way(s.alt)) : way(s);
+    if (s.lift) swapped = !!(skip && alt);
     const st = c.closed || i < cur ? "past" : i === cur ? "now" : "";
     return `<li class="step ${st}"${st === "now" ? ' aria-current="step"' : ""}><div class="at">${clock(s.at)}${st === "now" ? "<em>Now</em>" : ""}</div>
       <div class="bd"><div class="lf">${esc(s.lift ? helpers.shortLift(s.lift) : s.title)}${down ? `<span class="shut-tag">Lift ${down} now</span>` : ""}</div>
-      ${s.go && !skip && st !== "past" ? `<div class="go">${esc(s.go)}</div>` : ""}
+      ${go && !skip && st !== "past" ? `<div class="go">${esc(go)}</div>` : ""}
       ${runs.length ? `<ul class="rl">${runs.map((x) => `<li class="${x.closed || down ? "shut" : ""}">${marker(x.level)}<span>${esc(x.name)}</span>${x.closed && !down ? `<span class="shut-tag">Closed now</span>` : tags && !same && !x.closed ? `<span class="grt">${groomTxt(x, c)}</span>` : ""}</li>`).join("")}${tags && same ? `<li class="grt">${both(tags)}</li>` : ""}</ul>` : ""}
-      <p>${!skip ? esc(s.why) : alt ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p></div></li>`;
+      <p>${!skip ? esc(s.why) : alt ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p>${skip && alt && go && st !== "past" ? `<div class="go">${esc(go)}</div>` : ""}</div></li>`;
   }).join("");
-  const names = [...new Set(gone)];
-  $("#plan-body").innerHTML = `${names.length ? `<p class="note warn">Changed since this was written: ${esc(names.join(", "))}.</p>` : ""}
+  const changed = [...new Set(gone)];
+  // The gondola is the way up and, for most, the way down
+  const G = LIFTS && LIFTS.lifts.find((l) => l.name === "Gondola"), hrs = G && /^(\d+):(\d+)am-(\d+):(\d+)pm$/.exec(G.hours || "");
+  const t12 = (h, m, ap) => `${h}${m === "00" ? "" : `:${m}`} ${ap}`;
+  const gondola = G && liftDown("Gondola", c) ? `Gondola ${liftDown("Gondola", c)} now.` : hrs && !c.closed ? `Gondola up and down: ${t12(hrs[1], hrs[2], "am")} to ${t12(hrs[3], hrs[4], "pm")}.` : "";
+  const no = P.fallback && !c.closed ? stopped(P.fallback, c) : [], ok = no.length ? running(c) : [];
+  $("#plan-body").innerHTML = `${changed.length ? `<p class="note warn">Changed since this was written: ${esc(changed.join(", "))}.</p>` : ""}
+    ${gondola ? `<p class="gondola">${icon("i-lift")}${gondola}</p>` : ""}
     <ol class="steps">${steps}</ol>
-    ${P.fallback ? `<p class="ai-best alt"><b>If it changes</b>${esc(P.fallback)}</p>` : ""}
+    ${P.fallback ? `<p class="ai-best alt"><b>If it changes</b>${no.length ? `${esc(list(no))} now. ${ok.length ? `Try ${esc(list(ok))} instead.` : "Check the Mountain tab for what’s running."}` : esc(P.fallback)}</p>` : ""}
     <p class="plan-foot">${basis(c)}Signs, ropes and patrol come first.</p>`;
 }
 
@@ -186,7 +221,7 @@ function buildLevels() {
     level = e.target.value;
     try { localStorage.setItem("level", level); } catch {}
     renderPlan(context());
-    $("#plan-said").textContent = `${LEVELS.find(([k]) => k === level)[1]} plan shown`;
+    $("#plan-said").textContent = `${LEVELS.find(([k]) => k === level)[1]} suggestion shown`;
   });
 }
 
@@ -198,7 +233,12 @@ export function renderToday(day, sum, lifts, h) {
   $("#tab-summary").classList.toggle("has-today", ok);
   const k = $("#day-note");
   k.hidden = !ok || !c.closed;     // the card titles already say Tomorrow
-  if (!ok) return;
-  k.innerHTML = `${icon("i-moon")}<span>Lifts have closed for the day. The plan for tomorrow isn’t written yet.</span>`;
+  if (!ok) return "";
+  k.innerHTML = `${icon("i-moon")}<span>Lifts have closed for the day. The suggestion for tomorrow isn’t written yet.</span>`;
   renderOutlook(c); buildLevels(); renderPlan(c);
+  // For the Conditions card: lifts its text names that have stopped since it was written
+  const said = ((sum && sum.writeup) || []).map((p) => p.text).join(" ").split(/(?<=[.!?;])\s+/).filter((x) => !/clos|hold/i.test(x)).join(" "), at = (sum && sum.generated_local) || "";
+  const was = at >= `${T.for_date}T09:45` ? new Set((sum.basis || {}).down || []) : new Set();
+  const off = c.closed ? [] : liftsDown(c).filter(([n, , full]) => !was.has(full) && names(said, n));
+  return off.length ? `Since this was written: ${list(off.map(([n, d]) => `${n} ${d}`))}.` : "";
 }

@@ -249,13 +249,19 @@ a.stamp { color: var(--accent); text-decoration: none; font-weight: 600; }
 .drow .sk { display: grid; place-items: center; }
 .drow .wxi { width: 24px; height: 24px; }
 .drow .sc { display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.1; }
-.drow .sc .pgreat { display: block; margin: 0; font-size: 11px; font-weight: 500; line-height: 1.15; }
 .drow .sn { min-width: 0; white-space: nowrap; line-height: 1.15; }
 .drow .sn .amt { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
 .drow .sn small { font-weight: 500; color: var(--text-secondary); font-size: 11px; }
 .drow.snowy .sn .amt { font-weight: 700; color: var(--snow-ink); }
 .drow .sn .chip { display: inline-block; margin-top: 3px; border-radius: 999px; padding: 1px 6px; font-size: 11px; font-weight: 700; line-height: 1.35; }
 .drow .sn .hold { display: inline-block; width: 13px; height: 13px; vertical-align: -1px; margin-left: 3px; color: var(--warning); }
+.drow .spoil { display: flex; gap: 6px; margin-top: 3px; color: var(--text-secondary); }
+.spoil > span { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; }
+.spoil svg.hi { width: 15px; height: 15px; color: inherit; flex: none; }
+.spoil em { font-style: normal; }
+.si-tip.spoil > span { display: inline; font-size: inherit; margin-right: 4px; }
+.si-tip.spoil svg.hi { vertical-align: -3px; margin-right: 3px; }
+@media (max-width: 899px) { .drow .spoil em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .drow .tt { min-width: 0; }
 .trange { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 1.2; white-space: nowrap; }
 .trange .lo { color: var(--text-secondary); width: 34px; text-align: right; flex: none; }
@@ -281,7 +287,6 @@ a.stamp { color: var(--accent); text-decoration: none; font-weight: 600; }
 .conf { display: inline-flex; gap: 2px; vertical-align: middle; }
 .conf i { width: 4px; height: 4px; border-radius: 50%; background: var(--axis); display: block; }
 .conf i.on { background: var(--text-secondary); }
-.pgreat { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
 
 /* Expanded day */
 .ddetail { padding: 2px 14px 16px; background: var(--inset); border-radius: 0 0 16px 16px; margin-bottom: 6px; font-size: 14px; }
@@ -427,6 +432,7 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .ai-top .ai-h { margin: 0; }
 .ai-h svg.hi { width: 14px; height: 14px; opacity: 1; }
 .ai-best { margin: 14px 0 0; font-size: 15px; line-height: 1.55; background: var(--inset); border-radius: 16px; padding: 11px 14px 12px; box-shadow: inset 3px 0 0 var(--accent); }
+.ai-best small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--text-secondary); }
 .ai-best:empty { display: none; }
 .ai-best b { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--snow-ink); margin-bottom: 2px; }
 #ai-ahead { margin-bottom: 8px; }
@@ -742,6 +748,8 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .levels[hidden] { display: none; }
 .strip .v-poor { background: var(--vis-white); }
 .wx-alert .nb { white-space: nowrap; }
+.gondola { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px; font-size: 13px; color: var(--text-secondary); }
+.gondola svg.hi { width: 15px; height: 15px; color: inherit; }
 .step .go { font-size: 13px; color: var(--text-secondary); margin: 1px 0 3px; }
 .step .go::before { content: "→ "; }
 #today-card .note.warn { margin: 8px 0 0; }
@@ -766,3 +774,4 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .has-today #ai-events { display: block; }
   .has-today #ai-events .ev:nth-child(2) { border-top: 1px solid var(--grid); }
 }
+#best .line.best .nb2 { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; margin: 2px 0 0; color: var(--text-secondary); }

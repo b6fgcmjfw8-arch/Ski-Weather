@@ -1,7 +1,7 @@
 """Ski-day rating, melt-freeze surface tracking, confidence and sky summary."""
 import datetime as dt
 import math
-from .physics import EXPOSURE, sun_bonus, wet_bulb, wind_chill
+from .physics import EXPOSURE, chair_chill, sun_bonus, wet_bulb, wind_chill
 
 
 def interp(x, pts):
@@ -112,6 +112,8 @@ def clearness(ghi, elev):
 WIND = [(30, 1.0), (40, 0.8), (50, 0.55), (60, 0.3), (70, 0.12), (85, 0.0)]
 WIND_ON_SNOW = [(45, 1.0), (65, 0.7), (85, 0.45)]                      # wind-affected powder
 COLD = [(-30, 0.0), (-25, 0.4), (-20, 0.75), (-15, 1.0)]                # feels-like (wind chill + sun), C
+CHAIR_COLD = [(-39, 0.0), (-34, 0.4), (-29, 0.75), (-24, 1.0)]          # wind chill on the upper chairs, C
+CHAIR_SHARE = 1 / 3                                                     # of the cold side of the temperature part
 WARM = [(7, 1.0), (12, 0.85)]   # actual temp, C: warmth is mostly a snow problem, scored under surface
 LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
@@ -119,7 +121,7 @@ EXTREME_WIND = 100           # informational only: lifts may hold
 RAIN_CAP = 30
 VIS_KT = [(0.25, 0.4), (0.45, 0.6), (0.6, 0.8), (0.75, 1.0)]   # clearness (sunshine / clear-sky) -> visibility: shadows need direct sun
 COLD_CAP = [(-32, 40), (-27, 55), (-24, 100)]   # lift-hour feels-like (C) -> highest day score
-FROSTBITE, FROSTBITE_HIGH = -28, -40           # upper-mountain wind chill for the flag
+FROSTBITE, FROSTBITE_HIGH = -28, -40           # wind chill on the upper chairs, for the flag
 FRESH_DAY_W = [fresh_weight(12 + 24 * k) for k in range(5)]   # taper per 24 h bucket (~.98/.79/.50/.21/.02)
 LONG_LEAD = 8                                  # from this lead, Great/Epic need half the scenarios to agree
 CRUST_CAP = {"hard": 50, "light": 60}   # highest day score on an unburied crust
@@ -168,6 +170,20 @@ def _wmedian(pairs):
         if c >= W / 2:
             return v
     return None
+
+
+def chair_when(chill):
+    """When deep cold on the chairs eases, from {hour: wind chill}: ' until 11 am', ' at 9 am, −29° by 1 pm' or ''."""
+    clock = lambda h: "noon" if h == 12 else f"{h % 12 or 12} {'am' if h < 12 else 'pm'}"  # noqa: E731
+    cold = [h for h, v in chill.items() if v <= FROSTBITE]
+    if cold[-1] < max(chill):
+        return f" until {clock(cold[-1] + 1)}"
+    low = min(chill, key=chill.get)
+    later = {h: v for h, v in chill.items() if h > low}
+    if later and max(later.values()) - chill[low] >= 4:
+        h = max(later, key=later.get)
+        return f" at {clock(low)}, \u2212{-later[h]}° by {clock(h)}"
+    return ""
 
 
 def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=None, base=None):
@@ -321,8 +337,8 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         clouds = [x for x in (val(sc, "cloud", i) for i in lift) if x is not None]
         cmean = sum(clouds) / len(clouds) if clouds else None
 
-        # ---- temperature: Village feels-like (wind chill + sun) on the cold side,
-        # actual temperature on the warm side; pure wind chill for frostbite risk
+        # ---- temperature: cold side two thirds Village feels-like (wind chill + sun), one
+        # third wind chill on the upper chairs; actual temperature on the warm side
         lt = [x for x in (val(sc, "temp", i) for i in lift) if x is not None]
         tmean = sum(lt) / len(lt) if lt else None
         tmax = max(lt) if lt else None
@@ -341,7 +357,13 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             feels.append(wc + bonus)
         fmean = sum(feels) / len(feels) if feels else tmean
         wcmin = min(chills) if chills else None
-        f_temp = 0.7 if tmean is None else min(interp(fmean, COLD), interp(tmean, WARM))
+        # Up top: the same chairs, this scenario's temperature
+        ups = [x for i in lift if (b := blend_scn["temp"][i]) is not None and (t := val(sc, "temp", i)) is not None
+               and (x := chair_chill(S, i, t - b)) is not None]
+        f_cold = None if fmean is None else interp(fmean, COLD)
+        if ups and f_cold is not None:
+            f_cold = (1 - CHAIR_SHARE) * f_cold + CHAIR_SHARE * interp(sum(ups) / len(ups), CHAIR_COLD)
+        f_temp = 0.7 if tmean is None else min(f_cold, interp(tmean, WARM))
         nt = [x for x in (val(sc, "temp", i) for i in night) if x is not None]
         nmin = min(nt) if nt else None
 
@@ -435,18 +457,18 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     future_frac = min(1.0, max(0, i9 - now_i) / FRESH_WINDOW_H)
     if future_frac > 0.5 and forecast:
         if p10 >= 0.15:
-            reasons.append(f"{round(p10 * 100)}% chance of 10+ cm fresh")
+            reasons.append(f"{round(p10 * 100)}% chance of 10+ cm of fresh on the ground")
         elif p5 >= 0.2:
-            reasons.append(f"{round(p5 * 100)}% chance of 5+ cm fresh")
+            reasons.append(f"{round(p5 * 100)}% chance of 5+ cm of fresh on the ground")
         elif (fresh_med or 0) < 1:
             reasons.append("probably no new snow")
     else:
         if overnight >= 10:
             reasons.append(f"{overnight:.0f} cm overnight")
         elif s24 >= 3:
-            reasons.append(f"{s24:.0f} cm in 24 h")
+            reasons.append(f"{s24:.0f} cm in the 24 h before lifts open")
         if s96 >= max(5, s24 + 3):
-            reasons.append(f"{s96:.0f} cm over {FRESH_WINDOW_H // 24} days")
+            reasons.append(f"{s96:.0f} cm in the {FRESH_WINDOW_H // 24} days before")
         elif s96 < 1 and during < 2:
             reasons.append("no new snow")
     dur = _wmedian([(w, r["during"]) for w, r in scens])
@@ -475,24 +497,14 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
     elif cmean is not None and cmean < 25:
         reasons.append("sunny")
 
-    # Frostbite: judged up top (summit wind chill from the exposed-terrain wind), where
-    # it happens; the comfort score above uses the sheltered Village.
-    # Upper-mountain exposure: summit temperature with half the ridge-top "felt" wind (the
-    # chairs and open runs, not the ridge itself), +3 C for time moving between lifts.
-    up = []
-    for i in lift:
-        t, g, r7 = S["temp"][i], S["gust"][i], S["w700"][i]
-        if t is None or (g is None and r7 is None):
-            continue
-        up.append(wind_chill(t, 0.5 * max(g or 0, 0.8 * (r7 or 0))) + 3)
-    wc_top = min(up) if up else None
+    # Frostbite: judged on the upper chairs, as on the Today card
+    chill = {int(times[i][11:13]): round(x) for i in lift if (x := chair_chill(S, i)) is not None}
+    wc_top = min(chill.values()) if chill else None
     wcmin = _wmedian([(w, r["wcmin"]) for w, r in scens if r["wcmin"] is not None])
-    if wc_top is not None and wc_top <= FROSTBITE_HIGH:
+    if wc_top is not None and wc_top <= FROSTBITE:
         flags.append("frostbite")
-        reasons.append(f"high frostbite risk up top (wind chill {wc_top:.0f})")
-    elif wc_top is not None and wc_top <= FROSTBITE:
-        flags.append("frostbite")
-        reasons.append(f"frostbite risk up top (wind chill {wc_top:.0f})")
+        reasons.append(f"upper chairs feel like \u2212{-wc_top}°{chair_when(chill) if lead_d <= 3 else ''}: "
+                       f"{'high ' if wc_top <= FROSTBITE_HIGH else ''}frostbite risk")
     elif feels is not None and feels <= -25:
         reasons.append(f"cold (feels like {feels:.0f}°)")
 

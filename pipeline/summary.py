@@ -49,7 +49,7 @@ FACTS
 - Measured beats modelled. For new snow use the resort's report; webcam and storm board only add to it.
 - "still_to_come" is snow not yet fallen; don't add it to what is already on the ground, and don't call old snow fresh.
 - An Environment Canada alert covers a large region. Say it is in effect and until when; never quote its snow amounts as Sunshine's.
-- Quote wind chill on the chair when it is -28 or colder.
+- Quote wind chill on the upper chairs when it is -28 or colder, with when it eases. "upper_chairs_feel_like_C" is the one figure for cold up top on every day.
 - Mention something that opened recently only while it is news. Say it "opened", never "reopened".
 - Say nothing about lift lines except at Strawberry, Standish and Goat's Eye, and say it as "so far this season". No line or people counts.
 - Flag low confidence briefly for days more than about 5 out.
@@ -64,8 +64,9 @@ RUNS AND PLANS
 - Runs that opened in the last few days may still have thin cover, above all in trees.
 - Banff Ave carries on past Goat's Eye base as the ski-out: for beginners say to stop there.
 - "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
+- "newly_opened_terrain" gives a lift and the first hour it suits: experts want that first. Make it the first step, or the step that starts at that hour, before lunch; when cold or light holds it back, say so in that step.
 - At least one step in each plan should be there because of something true only on this day (new snow, light, sun, a run just opened).
-- For an expert glade, mention skiing it with a partner. Never call terrain safe. Never mention Delirium Dive or Wild West.
+- For an expert glade, mention skiing it with a partner. Never call terrain safe, and never promise that a lift keeps running: say "more sheltered". Never mention Delirium Dive or Wild West.
 - "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose, and say "likely" if you mention it.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
@@ -116,7 +117,7 @@ SCHEMA = _obj({
             "detail": _s("Max 10 words: amount or temperature, and confidence."),
         }),
     },
-    "best_day": _s("Best day in the next 7 days and the reason, max 12 words, starting with the weekday."),
+    "best_day": _s("The day in best_bet and why it stands out, max 12 words, starting with its weekday."),
     "event_notes": {
         "type": "array",
         "description": "One for every event in <events>, by its id.",
@@ -138,6 +139,15 @@ def _age(at_utc, now):
     return round((now - dt.datetime.fromisoformat(at_utc.replace("Z", "+00:00"))).total_seconds() / 60)
 
 
+def best_bet(F):
+    """The day the page calls the best bet (same rule as renderDays() in site/app.js)."""
+    late = int(F["generated_local"][11:13]) >= 15
+    days = [d for d in F["days"] if d.get("rating") and 0 <= d["lead"] <= 7 and not (late and d["lead"] == 0)]
+    great = lambda d: d["rating"].get("p_great") or 0  # noqa: E731
+    any_great = any(great(d) >= 0.15 for d in days)
+    return max(days, key=lambda d: great(d) + d["rating"]["score"] / 1e4 if any_great else d["rating"]["score"], default=None)
+
+
 def condense(site, hist=None, now=None, prev=None):
     """Compact digest of the site's data for the prompt, and the runs allowed at each level."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -157,7 +167,7 @@ def condense(site, hist=None, now=None, prev=None):
                                  "during_the_ski_day": D["snow"].get("day_cm", D["snow"].get("total_cm"))},
             "hours": [{"hour": f"{s['h']}:00", "snow_cm": s["snow"], "cloud_pct": s["cloud"], "visibility": s["see"],
                        "village_C": s["temp"], "village_feels_C": s["feels"], "top_C": s["temp_top"],
-                       "wind_chill_on_upper_chairs_C": s["chair_top"], "wind_up_top_kmh": s["wind_top"]}
+                       "upper_chairs_feel_like_C": s["chair_top"], "wind_up_top_kmh": s["wind_top"]}
                       for s in D["hours"] if not s["past"]],
             "wind_hold_risk": "likely" if D["wind"]["top_kmh"] >= planner.HOLD_LIKELY else
                               "possible" if D["wind"]["top_kmh"] >= planner.HOLD_POSSIBLE else "low",
@@ -223,11 +233,13 @@ def condense(site, hist=None, now=None, prev=None):
                 x["snow_cm"]["_note"] = "whole calendar day, including what has already fallen"
             if d["lead"] <= 7:
                 x.update({"chance_great": r.get("p_great"), "reasons": r.get("reasons"), "village_high_low_C": [m.get("tmax"), m.get("tmin")],
-                          "feels_like_C": m.get("feels_lift"), "wind_up_top_kmh": r.get("wind_felt"), "cloud_pct": m.get("cloud")})
+                          "feels_like_C": m.get("feels_lift"), "upper_chairs_feel_like_C": r.get("wind_chill_top"), "wind_up_top_kmh": r.get("wind_felt"), "cloud_pct": m.get("cloud")})
                 if (m.get("surface") or {}).get("crust"):
                     x["surface"] = m["surface"]
             days.append(x)
         out["days"] = days
+        if (best := best_bet(F)):
+            out["best_bet"] = {"date": best["date"], "weekday": dt.date.fromisoformat(best["date"]).strftime("%A")}
         P = F.get("plume") or {}
         if P.get("blend"):
             k7 = min(len(P["blend"]) - 1, 7 * 24 // P.get("step_h", 3))
@@ -256,6 +268,9 @@ def condense(site, hist=None, now=None, prev=None):
         out["lifts"] = {n: {k: x[k] for k in ("top_m", "ride_min", "exposure", "notes") if x.get(k) is not None}
                         for n, x in terr["lifts"].items() if n in planner.lift_up(L, now_l, tomorrow)}
         out["getting_around"] = terr["connections"]
+        D["new_terrain"] = planner.new_terrain(cands, D, terr, now_l, new["lifts"])
+        if D["new_terrain"]:
+            out["newly_opened_terrain"] = {x: f"{int(h)}:{round(h % 1 * 60):02d}" for x, h in D["new_terrain"].items()}
         if D["wind"]["top_kmh"] >= planner.HOLD_POSSIBLE:
             out["wind_rule"] = f"Backups only on {sorted(planner.DEPENDABLE)}: anything else may be on hold too."
         out["travel"] = {"_note": "minutes from finishing a run in one area to the next lift line; leave this gap between steps, plus 40 for lunch",
@@ -362,7 +377,7 @@ def generate(site, hist=None, prev=None, now=None):
     if cands and D:
         lv = {n: t["level"] for n, t in planner.run_status(load(site, "lifts.json") or {}).items()}
         out = planner.fit_times(out, D, now_l)
-        problems = planner.check(out, cands, terr, D, now_l, lv)
+        problems = planner.check(out, cands, terr, D, now_l, lv, D.get("new_terrain"))
         if problems:
             print(f"summary: plan problems, asking for a fix: {json.dumps(problems)}", file=sys.stderr)
             msgs += [{"role": "assistant", "content": raw},
@@ -371,7 +386,7 @@ def generate(site, hist=None, prev=None, now=None):
             try:
                 resp, fixed, _ = ask()
                 fixed = planner.fit_times(fixed, D, now_l)
-                left = planner.check(fixed, cands, terr, D, now_l, lv)
+                left = planner.check(fixed, cands, terr, D, now_l, lv, D.get("new_terrain"))
                 if len(left) <= len(problems):
                     out, problems = fixed, left
             except Exception as e:  # noqa: BLE001  the first answer minus its bad parts is still useful
@@ -390,6 +405,7 @@ def generate(site, hist=None, prev=None, now=None):
     notes = {n["id"]: n["note"] for n in out.pop("event_notes")}
     out["events"] = with_notes(events, {k: notes.get(k) or x.get("note") for k, x in enumerate(events)})
     out["basis"] = basis(site)
+    out["best_date"] = (data.get("best_bet") or {}).get("date")
     out["format"] = FORMAT
     out["generated_utc"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     out["generated_local"] = now_l.strftime("%Y-%m-%dT%H:%M")

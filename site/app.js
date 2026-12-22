@@ -88,10 +88,16 @@ function renderRecent() {
   const tiles = up
     ? [["Overnight", up.overnight], ["24 hours", up.h24], ["7 days", up.d7], ["Base", up.base]]
     : [["12 hours", r.h12], ["24 hours", r.h24], ["72 hours", r.h72], ["7 days", r.h168]];
+  // Before this morning's report is in, the last one's "overnight" is an older night
+  if (up && rep.updated_iso && rep.updated_iso.slice(0, 10) < new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10)) {
+    const night = new Date(Date.parse(`${rep.updated_iso.slice(0, 10)}T12:00:00Z`) - 864e5).toISOString().slice(0, 10);
+    tiles[0][0] = `${dayShort(night)} night`;
+    tiles[1][0] = `24 h to ${dayShort(rep.updated_iso)}`;
+  }
   // When Sunshine last updated their report
   let stamp = up ? "Sunshine" : "Model estimate";
   if (up && rep.updated_iso) {
-    const u = rep.updated_iso, today = F.generated_local.slice(0, 10);
+    const u = rep.updated_iso, today = new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 10);   // Alberta stays on UTC-6
     const [y, m, d] = ymd(today);
     const yest = new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
     const when = u.slice(0, 10) === today ? "Today" : u.slice(0, 10) === yest ? "Yesterday" : `${dayShort(u)} ${dateShort(u)}`;
@@ -112,11 +118,48 @@ function upcoming() { return F.days.filter((d) => d.lead >= 0 && d.rating); }
 
 const stormShade = (p) => (p >= 0.6 ? ["var(--seq-600)", "#fff"] : p >= 0.4 ? ["var(--seq-400)", "#fff"] : ["var(--seq-200)", "#0b0b0b"]);
 
+// The row's figure is snow falling that day; the reasons below it talk about snow already down
+function newSnowLine(d) {
+  const s = d.points[ELEV].snow || {};
+  if (s.p50 == null) return "";
+  const lo = Math.round(s.p10 ?? s.p50), hi = Math.round(s.p90 ?? s.p50);
+  return `<div class="conf-line">New snow that day: ${hi < 1 ? "none" : `${Math.round(s.p50)} cm${hi > lo ? ` (likely ${lo}–${hi})` : ""}`}</div>`;
+}
+
 function feelsLine(P) {
   if (P.feels_lift == null) return "";
   const sun = P.wchill_lift != null && P.feels_lift - P.wchill_lift >= 2;
   const txt = sun ? `feels like ${deg(P.feels_lift)} in the sun (${deg(P.wchill_lift)} in shade or wind)` : `feels like ${deg(P.feels_lift)}`;
   return `<div class="conf-line">Village: ${txt} · wind ~${P.wind_lift ?? "–"} km/h</div>`;
+}
+
+// What would spoil an otherwise good day, from the score's own parts
+function spoilers(R) {
+  const out = [];
+  if (R.parts.wind <= 0.65) out.push(["i-wind", "Windy"]);
+  if (R.parts.vis <= 0.6) out.push(["i-flat", "Flat light"]);
+  return out;
+}
+const useSpoil = (id, t) => `<span title="${t}"><svg class="hi" aria-hidden="true"><use href="#${id}"/></svg><em>${t}</em></span>`;
+
+// The best bet in the next 7 days and the next best (best_bet() in pipeline/summary.py is the same rule).
+// Best bet: the day most likely to be great (share of forecast versions scoring 78+),
+// which already allows for uncertainty. If no day has a real chance of great, the
+// highest score. (Snow-amount confidence isn't used: it says how sure the snow total
+// is, not how sure the day is to be good.)
+function bestDays() {
+  const late = hourOf(F.generated_local) >= 15;
+  const cand = upcoming().filter((d) => d.lead <= 7 && !(late && d.lead === 0));
+  const anyGreat = cand.some((d) => (d.rating.p_great || 0) >= 0.15);
+  const v = (d) => (anyGreat ? (d.rating.p_great || 0) + d.rating.score / 1e4 : d.rating.score);
+  return [...cand].sort((a, b) => v(b) - v(a)).slice(0, 2);
+}
+// Why the second day is second: the one or two parts it loses most on
+function nextBest(a, b) {
+  const words = { fresh: "less fresh snow", wind: "windier", vis: "flatter light", temp: a.rating.feels_like > b.rating.feels_like ? "colder" : "warmer", surface: "poorer surface" };
+  const W = b.rating.weights || {};
+  const why = Object.keys(words).map((k) => [k, (a.rating.parts[k] - b.rating.parts[k]) * (W[k] || 20)]).filter(([, x]) => x >= 1.5).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([k]) => words[k]);
+  return `${dayName(b)}, ${b.rating.score}${why.length ? `: ${why.join(", ")}` : ""}`;
 }
 
 function detailHTML(d) {
@@ -125,6 +168,7 @@ function detailHTML(d) {
   const parts = [["Fresh snow", R.parts.fresh, W.fresh], ["Visibility", R.parts.vis, W.vis], ["Wind", R.parts.wind, W.wind], ["Temperature", R.parts.temp, W.temp], ["Surface", R.parts.surface, W.surface]];
   return `<div class="ddetail">
     ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${R.label}</div>` : ""}
+    ${newSnowLine(d)}
     ${feelsLine(d.points[ELEV])}
     <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
     <div class="parts">${parts.map(([n, v, wt]) => `<span>${n}</span><span class="meter" role="meter" aria-valuenow="${Math.round(v * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="${n}"><span style="width:${Math.round(v * 100)}%"></span></span><span>${Math.round(v * wt)}/${wt}</span>`).join("")}</div>
@@ -145,7 +189,7 @@ function renderDays() {
     const s = P.snow || {};
     const snowTxt = d.lead >= 8 ? `${s.prob5 ?? "–"}%<small class="u"> 5+cm</small>` : `${s.p50 == null ? "–" : Math.round(s.p50)}<small> cm</small>`;
     const snowy = d.lead >= 8 ? (s.prob5 ?? 0) >= 50 : (s.p50 ?? 0) >= 0.5;
-    const pg = d.lead >= 1 && d.rating.p_great != null ? `<span class="pgreat" title="Chance of a great day (${d.rating.great_at || 78}+)">${Math.round(d.rating.p_great * 100)}% great</span>` : "";
+    const spoil = spoilers(d.rating).map(([k, t]) => useSpoil(k, t)).join("");
     const sp = stormP[d.date];
     let chip = "";
     // Only on the days of a flagged storm (as in the "Storm potential" box), not its shoulders
@@ -162,25 +206,15 @@ function renderDays() {
     return `<button class="drow${snowy ? " snowy" : ""}" aria-expanded="${open}" data-d="${d.date}">
       <div class="dn"><b>${dayName(d)}</b><small>${dateShort(d.date)} ${confDots(d.confidence)}</small></div>
       <div class="sk">${skyIcon(d.sky)}</div>
-      <div class="sc">${ring(d.rating.score)}${pg}</div>
-      <div class="sn"><div class="amt">${snowTxt}${hold}</div>${chip}</div>
+      <div class="sc">${ring(d.rating.score)}</div>
+      <div class="sn"><div class="amt">${snowTxt}${hold}</div>${chip}${spoil ? `<div class="spoil">${spoil}</div>` : ""}</div>
       <div class="tt"><span class="trange" aria-label="High ${deg(P.tmax)}, low ${deg(P.tmin)}"><span class="lo">${deg(P.tmin)}</span>${bar}<span class="hi">${deg(P.tmax)}</span></span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
   }).join("");
 
   // Headlines: best bet in the next 7 days, and any storm potential
-  // Best bet: the day most likely to be great (share of forecast versions scoring 78+),
-  // which already allows for uncertainty. If no day has a real chance of great, the
-  // highest score. (Snow-amount confidence isn't used: it says how sure the snow total
-  // is, not how sure the day is to be good.)
-  const late = hourOf(F.generated_local) >= 15;
-  const cand = days.filter((d) => d.lead <= 7 && !(late && d.lead === 0));
-  const anyGreat = cand.some((d) => (d.rating.p_great || 0) >= 0.15);
-  const best = cand.reduce((a, d) => {
-    const v = anyGreat ? (d.rating.p_great || 0) + d.rating.score / 1e4 : d.rating.score;
-    return !a || v > a.v ? { d, v } : a;
-  }, null);
-  let h = best ? `<span class="line best">${ring(best.d.rating.score, true)}<span><small>Best bet · next 7 days</small><b>${dayName(best.d)}</b> ${dateShort(best.d.date)}</span></span>` : "";
+  const [best, second] = bestDays();
+  let h = best ? `<span class="line best">${ring(best.rating.score, true)}<span><small>Best bet · next 7 days</small><b>${dayName(best)}</b> ${dateShort(best.date)}${second ? `<small class="nb2">Next best: ${nextBest(best, second)}</small>` : ""}</span></span>` : "";
   const storms = (S && S.storms) || [];
   for (const st of storms) {
     const open = stormOpen === st.start;
@@ -464,7 +498,7 @@ function setupScoreInfo() {
       box.innerHTML = `<p>How good a day is likely to be for skiing, out of 100.</p>
         <div class="si-tiers">${tiers.map(([v, n, r]) => `<span>${ring(v)}<b>${n}</b>${r ? ` ${r}` : ""}</span>`).join("")}</div>
         <p class="si-parts">Fresh snow ${W.fresh} · Wind ${W.wind} · Visibility ${W.vis} · Temperature ${W.temp} · Surface ${W.surface}</p>
-        <p class="si-tip">“% great” is the chance of 78+. Tap a day for its breakdown.</p>`;
+        <p class="si-tip spoil">${useSpoil("i-wind", "Windy")} ${useSpoil("i-flat", "Flat light")} mark what could spoil a day. Tap a day for its breakdown.</p>`;
     }
     box.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
@@ -745,7 +779,11 @@ function renderSummary() {
   $("#ai-conditions").innerHTML = Array.isArray(SUM.writeup) && SUM.writeup.length
     ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`).join("") : `<p>${esc(SUM.conditions || old)}</p>`;
   $("#ai-ahead").innerHTML = bullets(SUM.ahead);
-  $("#ai-best").innerHTML = SUM.best_day ? `<b>Best day</b> ${esc(SUM.best_day)}` : "";
+  // The same best bet as the Forecast tab. The written reason is used while it's still about that day.
+  const [b1, b2] = F ? bestDays() : [];
+  const fits = b1 && SUM.best_day && SUM.best_day.startsWith(dayShort(b1.date)) && (!SUM.best_date || SUM.best_date === b1.date);
+  const bestTxt = !b1 || fits ? SUM.best_day : `${dayShort(b1.date)} ${dateShort(b1.date)}, ${b1.rating.score}: ${b1.rating.reasons.slice(0, 2).join(", ")}.`;
+  $("#ai-best").innerHTML = bestTxt ? `<b>Best day</b> ${esc(bestTxt)}${b2 ? `<small>Next best: ${nextBest(b1, b2)}</small>` : ""}` : "";
   $("#ai-wx-card").hidden = !(SUM.ahead || (SUM.weather_events || []).length);
   $("#ai-wx").innerHTML = (SUM.weather_events || []).map((w) => `<div class="wx">${wxTile(w.kind)}
       <div><div class="t">${esc(w.title)}<small>${dateSpan(w.start_date, w.end_date)}</small></div><div class="n">${esc(w.detail)}</div></div></div>`).join("");
@@ -764,7 +802,11 @@ function renderSummary() {
 
 // Today card and ski plan (today.js)
 function drawToday() {
-  try { renderToday(TODAY, SUM, LIFTS, { skyIcon, shortLift, LEVEL }); } catch (e) { console.error("renderToday failed", e); }
+  try {
+    const note = renderToday(TODAY, SUM, LIFTS, { skyIcon, shortLift, LEVEL });
+    $("#ai-since").textContent = note || "";
+    $("#ai-since").hidden = !note;
+  } catch (e) { console.error("renderToday failed", e); }
 }
 
 // ---------------------------------------------------------------- tabs

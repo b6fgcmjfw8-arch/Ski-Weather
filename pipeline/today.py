@@ -14,7 +14,7 @@ import os
 import sys
 from zoneinfo import ZoneInfo
 
-from .physics import solar_elevation, wind_chill
+from .physics import chair_chill, solar_elevation
 
 TZ = ZoneInfo("America/Edmonton")
 ROLL_MIN = 16 * 60 + 15      # from 4:15 pm the outlook (and the AI plan) is about tomorrow
@@ -23,7 +23,6 @@ SLOTS = range(9, 17)         # hours shown: 9-10 am ... 4-5 pm (lifts 9:30-4:30)
 SNOWING, FLURRY = 0.25, 0.1  # cm in an hour: webcams call it snowing from about 0.25
 GAP_H = 2                    # a break this short is still the same snowfall
 CAM_FRESH_MIN = 80
-CHAIR_KMH = 18               # a moving express chair makes its own wind, even on a calm day
 SEE_WORD = {"good": "Good", "fair": "Fair", "flat": "Flat light", "poor": "Very poor"}
 
 
@@ -298,7 +297,7 @@ def build(site, now_utc):
         slots.append({"h": h, "snow": round(snow, 1), "cloud": round(cloud), "see": see_grade(see, cloud, snow),
                       "temp": round(mean(M["temp"])), "feels": round(mean(M["feels"])),
                       "temp_top": round(mean(S["temp"])),
-                      "chair_top": round(wind_chill(mean(S["temp"]), max(mean(S["wind_est"]), CHAIR_KMH))),
+                      "chair_top": round(chair_chill(S, i)),
                       "wind_top": round(max(winds)), "past": not roll and h < now_l.hour})
     for a, b, c in zip(slots, slots[1:], slots[2:]):      # one odd hour between two alike is noise
         if a["see"] == c["see"] != b["see"] and b["see"] != "poor" and a["see"] != "poor":

@@ -27,7 +27,9 @@ UNHEATED_HIGH = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # lon
 DEEP_COLD = -32                         # wind chill on those chairs: not first thing in the morning
 LUNCH_MIN = 40
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
-DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee", re.I)
+DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee|\b(keeps?|stays?) (running|turning|spinning)|won't (close|stop|go on hold)", re.I)
+BAN_TEXT = "wording: don't call anything safe, promise that a lift keeps running, or mention gated zones"
+NEW_MIN = 3                             # that many new runs off one lift count as newly opened terrain
 
 
 # Area each lift starts from, for travel time and directions
@@ -244,6 +246,17 @@ def suited(cands, today, terr, now_l):
     return out
 
 
+def new_terrain(cands, today, terr, now_l, new_lifts=()):
+    """Where newly opened terrain belongs in the expert suggestion: {lift: first hour it suits}."""
+    fits, out = suited(cands, today, terr, now_l)["expert"], {}
+    for x in {x for f in fits.values() for x in f["lifts"]}:
+        runs = [f for f in fits.values() if x in f["lifts"] and RANK[f["level"]] >= 3 and (f.get("new") or x in new_lifts)]
+        if len(runs) >= NEW_MIN or (runs and x in new_lifts):
+            out[x] = min(min(f.get("hours") or [0]) for f in runs)
+    start = start_hour(today, now_l)
+    return {x: max(h, start) for x, h in out.items()}
+
+
 def fit_times(plan, today, now_l):
     """Nudge steps that start before the skier could get there; small slips aren't worth asking Claude again."""
     t = lambda h: f"{int(h + 1e-6):02d}:{round(h % 1 * 60) % 60:02d}"  # noqa: E731
@@ -294,9 +307,10 @@ SUN = re.compile(r"\b(sun|sunny|sunlit|sunshine|sunniest)\b", re.I)
 LIFT_WORDS = {"Jackrabbit", "Wolverine", "Standish"}      # also chairs
 
 
-def check(plan, cands, terr, today, now_l, levels=None):
+def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
     """Problems with an AI plan, as {where: [problems]}. Empty means it can be published.
-    levels: {run: "Easiest" ...} from the lift report, to judge the bail-out line."""
+    levels: {run: "Easiest" ...} from the lift report, to judge the bail-out line.
+    fresh_lifts: from new_terrain()."""
     RUN_LEVEL = {n: RANK.get(v, 9) for n, v in (levels or {}).items()}
     bad = {}
     add = lambda k, m: bad.setdefault(k, []).append(m)  # noqa: E731
@@ -354,23 +368,27 @@ def check(plan, cands, terr, today, now_l, levels=None):
                 prev = {"lift": s["lift"], "b": b}
             pick(where, level, s["lift"], s["runs"], a, b, s["why"])
             if DAY_TEXT_BAN.search(s["why"]):
-                add(where, "wording: don't promise safety or mention gated zones")
+                add(where, BAN_TEXT)
             bk = s.get("backup") or {}
             if bk.get("lift") == s["lift"]:
                 add(where + ".backup", "the backup must use a different lift")
             pick(where + ".backup", level, bk.get("lift"), bk.get("runs") or [], a, b, backup=True)
+        if level == "expert" and fresh_lifts and steps and not any(
+                s["lift"] in fresh_lifts and (_h(s["from"]) or 24) <= fresh_lifts[s["lift"]] + 0.75 for s in steps):
+            x, h = min(fresh_lifts.items(), key=lambda kv: kv[1])
+            add("expert.new", f"newly opened terrain off {x} suits from {t(h)}: go there by then, before lunch")
         if lunch is not None and steps and any(_h(s["from"]) and _h(s["to"]) and _h(s["from"]) + 0.01 < lunch < _h(s["to"]) - 0.01 for s in steps):
             add(f"{level}.lunch", "lunch falls in the middle of a step")
         if DAY_TEXT_BAN.search((p.get("lunch") or {}).get("why") or ""):
-            add(f"{level}.lunch", "wording: don't promise safety or mention gated zones")
+            add(f"{level}.lunch", BAN_TEXT)
         if DAY_TEXT_BAN.search(p.get("bail_out") or ""):
-            add(f"{level}.bail_out", "wording: don't promise safety or mention gated zones")
+            add(f"{level}.bail_out", BAN_TEXT)
         hard = [n for n, r in RUN_LEVEL.items() if n in (p.get("bail_out") or "") and r > CAP[level] and n not in LIFT_WORDS]
         if hard:
             add(f"{level}.bail_out", f"{hard} is too hard to be the way out for this level")
     for where, text in [("headline", plan.get("headline"))] + list((plan.get("writeup") or {}).items()):
         if DAY_TEXT_BAN.search(text or ""):
-            add(where, "wording: don't call anything safe or guaranteed, or mention gated zones")
+            add(where, BAN_TEXT)
     return bad
 
 
@@ -398,25 +416,39 @@ def prune(plan, bad, today):
     return plan
 
 
+def way(at, lift, early=False):
+    """How to get to a lift from an area (None = start of the day), or '' when it's obvious."""
+    here = area(lift)
+    if at is None:      # the gondola ends in the Village
+        return TRAVEL[("village", "lower")][1] if lift.startswith("Jackrabbit") else FIRST.get(here, "") if early else ""
+    if at == "village" and lift.startswith("Wolverine"):
+        return TO_WOLVERINE
+    if at == "goat" and lift.startswith("Jackrabbit"):
+        return GOAT_TO_JACKRABBIT
+    return TRAVEL[(at, here)][1] if at != here else ""
+
+
 def decorate(plan, cands):
-    """Difficulty and grooming come from the resort's report, never from the AI."""
+    """Difficulty and grooming come from the resort's report, never from the AI. Adds the way
+    to each stop and its backup: "go" from the stop before, "go2" from that stop's backup, and
+    "here" from the stopped lift itself."""
     tag = lambda lvl, n: {"name": n, "level": cands[lvl][n]["level"], "groomed": cands[lvl][n]["groomed"]}  # noqa: E731
     for level in LEVELS:
-        P, at, lunch = plan["levels"][level], None, plan["levels"][level]["lunch"]
+        P = plan["levels"][level]
+        lunch = P["lunch"]
+        spot = "goat" if "goat" in (lunch.get("place") or "").lower() else "village"
+        at = at2 = None            # where the stop before leaves you, and where its backup does
+        eaten = not lunch.get("at")
         for s in P["steps"]:
-            here = area(s["lift"])
-            if at and lunch.get("at") and lunch["at"].zfill(5) <= s["from"].zfill(5) and not lunch.get("_done"):
-                spot = "goat" if "goat" in (lunch.get("place") or "").lower() else "village"
-                lunch["go"] = TRAVEL[(at, spot)][1] if at != spot else ""
-                at, lunch["_done"] = spot, True
-            # How to get there: only when it isn't obvious (the gondola ends in the Village)
-            wolv = s["lift"].startswith("Wolverine") and at == "village"
-            s["go"] = (TO_WOLVERINE if wolv else GOAT_TO_JACKRABBIT if at == "goat" and s["lift"].startswith("Jackrabbit") else FIRST.get(here, "") if at is None and s["from"].zfill(5) < "10:45" else
-                       TRAVEL[(at, here)][1] if at and at != here else "")
-            at = here
-        lunch.pop("_done", None)
-        for s in P["steps"]:
+            if at and not eaten and lunch["at"].zfill(5) <= s["from"].zfill(5):
+                lunch["go"], lunch["go2"] = (TRAVEL[(x, spot)][1] if x != spot else "" for x in (at, at2))
+                at, at2, eaten = spot, spot, True
+            early, bk = s["from"].zfill(5) < "10:45", s.get("backup")
+            s["go"], s["go2"] = way(at, s["lift"], early), way(at2, s["lift"], early)
+            if bk:
+                bk["here"] = way(area(s["lift"]), bk["lift"])
+                bk["go"], bk["go2"] = (bk["here"] if x is None and area(s["lift"]) == "village" else way(x, bk["lift"], early) for x in (at, at2))
+                bk["runs"] = [tag(level, n) for n in bk["runs"]]
             s["runs"] = [tag(level, n) for n in s["runs"]]
-            if s.get("backup"):
-                s["backup"]["runs"] = [tag(level, n) for n in s["backup"]["runs"]]
+            at, at2 = area(s["lift"]), area(bk["lift"]) if bk else area(s["lift"])
     return plan

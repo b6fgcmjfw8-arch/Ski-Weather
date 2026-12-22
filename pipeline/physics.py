@@ -74,6 +74,18 @@ def wind_chill(t, wind_kmh):
     return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v
 
 
+CHAIR_KMH = 18               # a moving express chair makes its own wind, even on a calm day
+
+
+def chair_chill(H, i, warmer=0.0):
+    """Wind chill on an upper chair over the hour from index i. H is the summit's hourly data.
+    The one measure of cold up top for the whole site."""
+    def mean(a):
+        return None if not a or i + 1 >= len(a) or a[i] is None or a[i + 1] is None else (a[i] + a[i + 1]) / 2
+    t = mean(H["temp"])
+    return None if t is None else wind_chill(t + warmer, max(mean(H.get("wind_est")) or 0, CHAIR_KMH))
+
+
 # ------------------------------------------------------------------ sun
 #
 # Feels-like for a skier = wind chill + a sun bonus. Method (reviewed by an expert
