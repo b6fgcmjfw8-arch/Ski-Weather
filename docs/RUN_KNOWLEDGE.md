@@ -91,7 +91,7 @@ On 22 Dec 2026 The Shoulder and Bushwackers were listed closed while TP Main Chu
 
 ## Where this differed from our own data
 1. *Done 22 Dec 2026:* **Wawa Bowl** now counts as good in flat light.
-2. *Done 22 Dec 2026:* **cold and calm** (feels like -28 or colder up top, wind under 35 km/h) puts intermediates and experts on the heated chairs.
+2. *Done 22 Dec 2026:* **cold and calm** (feels like -28 or colder up top, wind up to 25 km/h) puts intermediates and experts on the heated chairs.
 3. **Standish** says avoid in wind, yet three sources use it as the windy-day fallback. It usually stays open but gets patchy: "open", not "sheltered".
 4. *Done 22 Dec 2026:* **Goat's Eye** goes in the morning after 5 cm or more of new snow, or on weekends and holidays; otherwise, and when it is very cold or refrozen, in the afternoon.
 5. **No rule** for steep sunny runs on hot spring afternoons.

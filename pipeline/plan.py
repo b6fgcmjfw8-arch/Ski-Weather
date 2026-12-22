@@ -28,6 +28,7 @@ GOAT = "Goat's Eye Express Quad"
 HEATED = {"Super Angel Luxury Express Six Pack", "Teepee Town Luxury Express Quad"}   # bubble and warm seats
 VERY_COLD = -28                         # wind chill up top: ride the heated chairs, if it is calm enough
 FRESH_CM = 5                            # that much new snow by opening makes it a powder morning
+CALM = 25                               # km/h up top: above this the cold is biting on the runs too, heated chair or not
 GROOMED_DAYS = 2                        # groomed this recently still counts as smooth
 DEEP_COLD = -32                         # wind chill on those chairs: too cold at any hour
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
@@ -252,6 +253,10 @@ def new_terrain(cands, today, terr, now_l, new_lifts=()):
         if len(runs) >= NEW_MIN or (runs and x in new_lifts):
             out[x] = min(min(f.get("hours") or [0]) for f in runs)
     start = start_hour(today, now_l)
+    for x, h in out.items():      # new or not, a bitterly cold open chair waits for the afternoon
+        h = max(h, start)
+        if x in UNHEATED_HIGH and h < 12.75 and light_at(today, h, h + 1)[2] <= VERY_COLD:
+            out[x] = 12.75
     return {x: max(h, start) for x, h in out.items()}
 
 
@@ -281,7 +286,7 @@ def smooth(f):
 def heated_hours(today):
     """Hours so cold up top that the heated chairs are the ones to ride, with little wind to stop them."""
     return [s["h"] for s in today["hours"] if s.get("chair_top") is not None and s["chair_top"] <= VERY_COLD
-            and s["wind_top"] < HOLD_POSSIBLE]
+            and s["wind_top"] <= CALM]
 
 
 def preferences(level, steps, cands, today, terr, start, fresh_lifts=None):
