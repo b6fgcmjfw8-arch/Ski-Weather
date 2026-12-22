@@ -370,6 +370,8 @@ def build(site, now_utc):
         fell = f"{round(got)} cm overnight" if got >= 1 else ""
     elif not roll and down >= 1 and now_l.hour < 12:      # no report yet this morning
         fell = f"About {round(down)} cm overnight"
+    # New snow waiting when the lifts open: measured once the report is in, else from the forecast
+    snow["fresh_cm"] = round(snow.get("overnight_cm", down) + snow.get("before_cm", 0), 1)
     if fell and round(got if "overnight_cm" in snow else down) >= 2:      # new snow is the headline
         snow["head"], snow["text"] = fell, f"{snow['head']}. {snow['text']}".strip()
     elif fell:

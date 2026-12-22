@@ -1,6 +1,6 @@
 # What skiers recommend at Sunshine Village
 
-Collected 22 Dec 2026 by five separate searches (forums; review and guide sites; local blogs and Sunshine's own pages; expert terrain; where to ski by conditions), then merged. Background for future ideas: **nothing on the site reads this file yet.** Run facts used by the site stay in `config/terrain.json`.
+Collected 22 Dec 2026 by five separate searches (forums; review and guide sites; local blogs and Sunshine's own pages; expert terrain; where to ski by conditions), then merged. Background for future ideas: the site doesn't read this file, but items marked *done* below are built into `pipeline/plan.py`. Run facts used by the site stay in `config/terrain.json`.
 
 **How far to trust it.** Numbers in brackets are roughly how many independent people or sites say it, with copies counted once (Sunshine, SkiBig3 and reprints of their posts are one voice). Most pages were read through a tool that condenses them, so check wording before quoting. *Search excerpt* means the page itself couldn't be opened. Checked directly against the original page: the Teepee Town way in, Goat's Eye until 1:30-2 pm, Sunshine Coast (PlanetSKI), the 2022 groomer day, the 2026 wind closures, Goat's Eye wind scouring and the freeride gear rules.
 **Biggest gap:** Reddit blocks automated reading, so nothing here comes from it directly. TripAdvisor, SkiTalk, Teton Gravity, snowHeads and Powderhounds were search excerpts only.
@@ -89,11 +89,11 @@ On 22 Dec 2026 The Shoulder and Bushwackers were listed closed while TP Main Chu
 - **Spring:** icy until about 11, soft from about 11 to 1. Start on Wawa, which gets the early sun.
 - **Old clock times:** Alberta now stays on UTC-6 all year and chairs run 9:30-4:30. Older winter tips tied to lift opening move about 30 minutes later, sun-based ones about an hour.
 
-## Where this differs from our own data (not changed yet)
-1. **Wawa Bowl** isn't marked good in flat light, though people recommend Wawa then.
-2. **Cold** is only marked on Wolverine and Jackrabbit runs; most advice is the heated bubbles.
+## Where this differed from our own data
+1. *Done 22 Dec 2026:* **Wawa Bowl** now counts as good in flat light.
+2. *Done 22 Dec 2026:* **cold and calm** (feels like -28 or colder up top, wind under 35 km/h) puts intermediates and experts on the heated chairs.
 3. **Standish** says avoid in wind, yet three sources use it as the windy-day fallback. It usually stays open but gets patchy: "open", not "sheltered".
-4. **Goat's Eye** is treated as an afternoon mountain all winter. On fresh-snow or busy days, morning has better support.
+4. *Done 22 Dec 2026:* **Goat's Eye** goes in the morning after 5 cm or more of new snow, or on weekends and holidays; otherwise, and when it is very cold or refrozen, in the afternoon.
 5. **No rule** for steep sunny runs on hot spring afternoons.
 6. **Star Trek:** our note says left off Wawa; SkiBig3 says skier's right, Sunshine's kids' list says left.
 7. **Strawberry Face:** we reach it by a blue (Snowsnake); a video title suggests The Dell Valley (green).

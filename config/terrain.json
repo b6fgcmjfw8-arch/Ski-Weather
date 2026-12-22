@@ -3863,13 +3863,15 @@
    "character": "bowl",
    "long": "medium",
    "good_in": [
+    "flat light",
     "powder"
    ],
    "avoid_in": [],
-   "note": "Main blue under Wawa; open top, trees either side.",
+   "note": "Main blue under Wawa; open top, trees either side to see by.",
    "sources": [
     "Sunshine official 2025/26 trail map PDF (skibanff.com, posted 2026-07)",
-    "OpenStreetMap piste/lift geometry + SRTM elevation"
+    "OpenStreetMap piste/lift geometry + SRTM elevation",
+    "docs/RUN_KNOWLEDGE.md (Wawa in low visibility: Sunshine staff interview 2021-22, regulars)"
    ],
    "confidence": "high",
    "via": [],

@@ -56,11 +56,12 @@ FACTS
 
 RUNS AND PLANS
 - Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back.
-- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until it has eased. With new snow: soft edges and trees for experts, groomed runs for beginners.
+- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. "goats_eye_timing" says whether Goat's Eye goes in the morning or the afternoon; the Divide has sun from late morning. In the hours under "ride_heated_chairs", intermediates and experts go to the heated chairs first, with Wolverine as the place to warm up, and leave the Goat's Eye and Great Divide chairs until it has eased; beginners stay on the short lower chairs. In deep cold with wind, everyone stays low. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
 - Steps are 30 minutes to 2.5 hours long. On a full day, end the morning by about 12:15 and start the afternoon after 12:30. Leave time to get between lifts ("travel").
 - The page shows only the run names, under Morning and Afternoon: no times, reasons or directions.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
+- Beginners and intermediates like a freshly groomed run: for intermediates put at least one groomed run in each step ("groomed" true, or "groomed_days_ago" of 1 or 2 with little snow since), and choose it over a similar run that isn't. After 5 cm or more of new snow this matters less.
 - Runs that opened in the last few days may still have thin cover, above all in trees.
 - "newly_opened_terrain" gives a lift and the first hour it suits: experts want that first. Make it the first step, or the step that starts at that hour.
 - At least one step in each plan should be picked because of something true only on this day (new snow, light, sun, a run just opened).
@@ -267,6 +268,13 @@ def condense(site, hist=None, now=None, prev=None):
         out["lifts"] = {n: {k: x[k] for k in ("top_m", "ride_min", "exposure", "notes") if x.get(k) is not None}
                         for n, x in terr["lifts"].items() if n in planner.lift_up(L, now_l, tomorrow)}
         out["getting_around"] = terr["connections"]
+        firm = next((((d["points"]["summit"].get("surface") or {}).get("crust") or (d["points"]["mid"].get("surface") or {}).get("crust"))
+                     for d in (F or {}).get("days") or [] if d["date"] == D["date"]), False)
+        D["goat"] = planner.goat_time(D, out["ski_day"].get("day_type") in ("weekend", "holiday"), bool(firm))
+        out["goats_eye_timing"] = {"best": D["goat"]["when"], "because": D["goat"]["because"]}
+        if (cold := planner.heated_hours(D)):
+            out["ride_heated_chairs"] = {"hours": [f"{h}:00" for h in cold], "chairs": sorted(planner.HEATED),
+                                         "because": f"feels like {planner.VERY_COLD} or colder up top, with little wind"}
         D["new_terrain"] = planner.new_terrain(cands, D, terr, now_l, new["lifts"])
         if D["new_terrain"]:
             out["newly_opened_terrain"] = {x: f"{int(h)}:{round(h % 1 * 60):02d}" for x, h in D["new_terrain"].items()}

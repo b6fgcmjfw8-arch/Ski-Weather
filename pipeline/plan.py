@@ -24,6 +24,11 @@ GONDOLA = "Gondola"
 OPEN_AT, CLOSE_AT = "09:30", "16:30"
 DEPENDABLE = {"Wolverine Express Quad", "Jackrabbit Fixed Grip Quad", "Wawa Fixed Grip Quad"}   # low and tucked away
 UNHEATED_HIGH = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # long, open, no bubble or seat heat
+GOAT = "Goat's Eye Express Quad"
+HEATED = {"Super Angel Luxury Express Six Pack", "Teepee Town Luxury Express Quad"}   # bubble and warm seats
+VERY_COLD = -28                         # wind chill up top: ride the heated chairs, if it is calm enough
+FRESH_CM = 5                            # that much new snow by opening makes it a powder morning
+GROOMED_DAYS = 2                        # groomed this recently still counts as smooth
 DEEP_COLD = -32                         # wind chill on those chairs: too cold at any hour
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
 DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee|\b(keeps?|stays?) (running|turning|spinning)|won't (close|stop|go on hold)", re.I)
@@ -250,6 +255,71 @@ def new_terrain(cands, today, terr, now_l, new_lifts=()):
     return {x: max(h, start) for x, h in out.items()}
 
 
+def goat_time(today, busy=False, firm=False):
+    """When to ski Goat's Eye: early for new snow or to beat the crowd, which gets there after
+    about 1:30; otherwise late, once the sun is on it. See docs/RUN_KNOWLEDGE.md."""
+    fresh = today["snow"].get("fresh_cm") or 0
+    see, _, chair = light_at(today, 10, 12)
+    if see in ("flat", "poor"):
+        return {"when": "whenever it clears", "because": "flat light in the morning, and its top is above the trees"}
+    if chair <= VERY_COLD:
+        return {"when": "afternoon", "because": "very cold on that chair in the morning"}
+    if fresh >= FRESH_CM:
+        return {"when": "morning", "because": f"{round(fresh)} cm of new snow by opening"}
+    if firm:
+        return {"when": "afternoon", "because": "refrozen snow there needs the sun first"}
+    if busy:
+        return {"when": "morning", "because": "a busy day: most people get there after about 1:30"}
+    return {"when": "afternoon", "because": "it faces southwest, so the sun reaches it late"}
+
+
+def smooth(f):
+    """On the current groomed list, or groomed in the last couple of days with little snow since."""
+    return f["groomed"] or (f.get("groomed_days_ago", 99) <= GROOMED_DAYS and f.get("snow_since_cm", 0) < FRESH_CM)
+
+
+def heated_hours(today):
+    """Hours so cold up top that the heated chairs are the ones to ride, with little wind to stop them."""
+    return [s["h"] for s in today["hours"] if s.get("chair_top") is not None and s["chair_top"] <= VERY_COLD
+            and s["wind_top"] < HOLD_POSSIBLE]
+
+
+def preferences(level, steps, cands, today, terr, start, fresh_lifts=None):
+    """What skiers would do differently, as {where: problem}. Worth asking Claude once more, never
+    worth dropping a run for: prune() leaves these alone."""
+    out, new = {}, fresh_lifts or {}
+    if level == "beginner":                 # no green off Goat's Eye, and the heated chairs go too high in the cold
+        return out
+    span = [(s["lift"], _h(s["from"]), _h(s["to"])) for s in steps if _h(s.get("from")) is not None and _h(s.get("to")) is not None]
+    fits = lambda lifts, a, b: any(unfit(n, f, level, x, light_at(today, a, b), a, terr) is None  # noqa: E731
+                                   for n, f in cands[level].items() for x in f["lifts"] if x in lifts)
+    if level == "intermediate" and (today["snow"].get("fresh_cm") or 0) < FRESH_CM:      # new snow is worth more than corduroy
+        rough = {}
+        for s in steps:
+            a, b, runs = _h(s.get("from")), _h(s.get("to")), [cands[level][n] for n in s["runs"] if n in cands[level]]
+            if a is None or b is None or not runs or any(smooth(f) for f in runs):
+                continue
+            better = [n for n, f in cands[level].items() if s["lift"] in f["lifts"] and smooth(f) and RANK[f["level"]] == 2
+                      and unfit(n, f, level, s["lift"], light_at(today, a, b), a, terr) is None]
+            if better:
+                rough[s["lift"]] = better[:6]
+        if rough:
+            out["groomed"] = f"no recently groomed run in these steps; include one of these: {rough}"
+    goat, when = [a for x, a, _ in span if x == GOAT], today.get("goat")
+    if when and start < 11 and GOAT not in new:
+        if when["when"] == "morning" and fits({GOAT}, max(start, 10), 12) and not any(a < 11.5 for a in goat):
+            out["goat"] = f"{GOAT} belongs in the morning today ({when['because']}): start there before 11:00"
+        elif when["when"] == "afternoon" and any(a < 12 for a in goat) and fits({GOAT}, 13, 15):
+            out["goat"] = f"{GOAT} belongs in the afternoon today ({when['because']}): start there after 12:30"
+    cold = set(heated_hours(today))
+    in_cold = [(x, a, b) for x, a, b in span if a is not None and any(h + 1 > a and h < b for h in cold)]
+    warm = [(x, a, b) for x, a, b in in_cold if fits(HEATED, a, b)]
+    if warm and (not any(x in HEATED for x, _, _ in in_cold) or any(x in UNHEATED_HIGH and x not in new for x, _, _ in warm)):
+        out["heated"] = (f"it feels like {VERY_COLD} C or colder up top with little wind: ride a heated chair ({' or '.join(sorted(HEATED))}) "
+                         f"in those hours, and leave {' and '.join(sorted(UNHEATED_HIGH))} until it is milder")
+    return out
+
+
 def fit_times(plan, today, now_l):
     """Nudge steps that start before the skier could get there; small slips aren't worth asking Claude again."""
     t = lambda h: f"{int(h + 1e-6):02d}:{round(h % 1 * 60) % 60:02d}"  # noqa: E731
@@ -344,6 +414,8 @@ def check(plan, cands, terr, today, now_l, fresh_lifts=None):
                 s["lift"] in fresh_lifts and (_h(s["from"]) or 24) <= fresh_lifts[s["lift"]] + 0.75 for s in steps):
             x, h = min(fresh_lifts.items(), key=lambda kv: kv[1])
             add("expert.new", f"newly opened terrain off {x} suits from {t(h)}: go there by then")
+        for k, m in preferences(level, steps, cands, today, terr, start, fresh_lifts).items():
+            add(f"{level}.{k}", m)
     for where, text in [("headline", plan.get("headline"))] + list((plan.get("writeup") or {}).items()):
         if DAY_TEXT_BAN.search(text or ""):
             add(where, BAN_TEXT)
@@ -378,4 +450,6 @@ def decorate(plan, cands):
             for x in (s, s.get("backup")):
                 if x:
                     x["runs"] = [tag(level, n) for n in x["runs"]]
+                    if level != "expert":          # smoothest first
+                        x["runs"].sort(key=lambda r: not smooth(cands[level][r["name"]]))
     return plan
