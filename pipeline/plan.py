@@ -368,25 +368,6 @@ def check(plan, cands, terr, today, now_l, levels=None):
         hard = [n for n, r in RUN_LEVEL.items() if n in (p.get("bail_out") or "") and r > CAP[level] and n not in LIFT_WORDS]
         if hard:
             add(f"{level}.bail_out", f"{hard} is too hard to be the way out for this level")
-    kinds = [r.get("for") for r in plan.get("runs_of_day") or []]
-    for k, r in enumerate(plan.get("runs_of_day") or []):
-        where = f"run.{k}"
-        if r.get("for") in kinds[:k]:
-            add(where, "one run for most and one for experts, not two of a kind")
-            continue
-        level = "expert" if r.get("for") == "experts" else "intermediate"
-        a, b = _h(r.get("from")), _h(r.get("to"))
-        if a is None or b is None or b <= a or a < start - 0.01:
-            add(where, "needs a time window still ahead, e.g. 13:00-15:00")
-            continue
-        pick(where, level, r["lift"], [r["run"]], a, b, r["why"])
-        f = cands[level].get(r["run"]) or {}
-        if f and level == "intermediate" and RANK[f["level"]] != 2:
-            add(where, f"{r['run']} is not a blue; pick a blue for most skiers")
-        if f and level == "expert" and RANK[f["level"]] < 3:
-            add(where, f"{r['run']} is not an expert run")
-        if DAY_TEXT_BAN.search(r["why"] + r["unless"]):
-            add(where, "wording: don't promise safety or mention gated zones")
     for where, text in [("headline", plan.get("headline"))] + list((plan.get("writeup") or {}).items()):
         if DAY_TEXT_BAN.search(text or ""):
             add(where, "wording: don't call anything safe or guaranteed, or mention gated zones")
@@ -414,7 +395,6 @@ def prune(plan, bad, today):
             p["bail_out"] = ""
         if hit(f"{level}.lunch") or not steps:
             p["lunch"] = {"at": "", "place": "", "why": ""}
-    plan["runs_of_day"] = [r for k, r in enumerate(plan["runs_of_day"]) if not hit(f"run.{k}")]
     return plan
 
 
@@ -439,6 +419,4 @@ def decorate(plan, cands):
             s["runs"] = [tag(level, n) for n in s["runs"]]
             if s.get("backup"):
                 s["backup"]["runs"] = [tag(level, n) for n in s["backup"]["runs"]]
-    for r in plan["runs_of_day"]:
-        r.update(tag("expert" if r["for"] == "experts" else "intermediate", r.pop("run")))
     return plan

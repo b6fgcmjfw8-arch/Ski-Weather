@@ -1,4 +1,4 @@
-// Today / tomorrow outlook, runs of the day and the ski plan (top of the Summary tab).
+// Today / tomorrow outlook and the ski plan (top of the Summary tab).
 // The outlook is data/today.json (worked out in code every update); the runs and plans are
 // the "plan" part of data/summary.json (written by Claude, checked in code). Whether it says
 // "Today" or "Tomorrow" is worked out here from the date and the clock at Sunshine, so an
@@ -42,7 +42,7 @@ function merge(day, sum) {
     lifts_open: day.lifts_open, lifts_close: day.lifts_close, best: day.best, outlook: day.outlook,
     snow: { state: day.snow.state === "dry" ? "none" : day.snow.state, text: day.snow.head, detail: day.snow.text },
     hours: day.hours.map((x) => ({ ...x, vis: x.see })),
-    plan_local: P && sum.generated_local, runs: P ? P.runs_of_day : [],
+    plan_local: P && sum.generated_local,
     plan: P && Object.fromEntries(LEVELS.map(([k]) => [k, { steps: steps(P.levels[k]), fallback: P.levels[k].bail_out }])),
   };
 }
@@ -130,21 +130,10 @@ function holds(c) {
 
 // ---------------------------------------------------------------- cards
 function renderOutlook(c) {
-  // Open runs first; a run that has closed keeps its name but loses its sales pitch
-  const over = (r) => c.m != null && r.to && c.m >= mins(r.to);
-  const rank = ([r, x]) => (x.closed ? 2 : over(r) ? 1 : 0);
-  const runs = (T.runs || []).map((r) => {
-    const x = runInfo(r, c), down = x.closed ? "" : liftDown(r.lift, c);
-    return [r, { ...x, closed: x.closed || !!down, tag: down ? `Lift ${down} now` : "Closed now" }];
-  }).sort((a, b) => rank(a) - rank(b)).map(([r, x]) => {
-    return `<li class="rotd${x.closed ? " shut" : over(r) ? " over" : ""}">${marker(x.level)}<div><div class="nm"><b>${esc(x.name)}</b>${x.closed ? `<span class="shut-tag">${x.tag}</span>` : ""}</div>
-      <div class="meta">${esc(helpers.shortLift(r.lift))} lift · ${groomTxt(x, c)}</div>${x.closed || over(r) ? "" : `<p>${esc(r.why)}${r.unless ? ` <span class="unless">${esc(r.unless)}</span>` : ""}</p>`}</div></li>`;
-  }).join("");
   $("#today-card").innerHTML = `<div class="card-head"><h2>${icon("i-clock")}${c.dayWord}, ${dayDate(T.for_date)}</h2><span class="stamp">Updated ${c.stamp(T.written_local)}</span></div>
     <p class="answer">${icon(T.snow.state === "none" ? "i-sun" : "i-flake", `ans${T.snow.state === "none" ? " dry" : ""}`)}<span><b>${esc(T.snow.text)}</b>${T.snow.detail ? `<small>${esc(T.snow.detail)}</small>` : ""}</span></p>
     ${T.outlook ? `<p class="outlook">${esc(holds(c) ? T.outlook.replace("Upper lifts may go on wind hold.", "") : T.outlook)}</p>` : ""}
-    ${strip(c)}${facts(c)}${holds(c)}
-    ${runs ? `<h3 class="sub-h">${(T.runs.length > 1 ? "Runs" : "Run") + (c.isToday ? " of the day" : " for tomorrow")}</h3><ul class="rotds">${runs}</ul>` : ""}`;
+    ${strip(c)}${facts(c)}${holds(c)}`;
 }
 
 // How current the open / groomed list behind the plan is

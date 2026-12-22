@@ -632,7 +632,7 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .wx-alert > p { font-size: 14px; line-height: 1.45; margin: 10px 0 0 32px; }
 .wx-alert > p.m { font-size: 12px; }
 .wx-alert a { color: var(--accent); font-weight: 600; text-decoration: none; }
-/* ---------------------------------------------------------------- today: outlook, runs of the day, plan
+/* ---------------------------------------------------------------- today: outlook, plan
    Append to style.css. Uses existing tokens only, plus --vis-* below.
    Visibility: blue = you can see, grey = you can't (yellow stays for "best"). Always labelled. */
 :root { --vis-flat: #e2e2e4; --vis-white: #c3c5ca; --vis-ink: #33415a; --shut-ink: #a62c2d; }
@@ -680,15 +680,7 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .facts .cold { color: var(--text-primary); font-weight: 600; }
 .facts svg.hi { width: 15px; height: 15px; color: var(--text-secondary); }
 
-/* Runs of the day */
-.sub-h { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--grid); font-size: 15px; font-weight: 650; }
-.rotds, .rl, .steps { list-style: none; margin: 0; padding: 0; }
-.rotd { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; padding: 10px 0 0; }
-.rotd .lvl { margin-top: 4px; }
-.rotd .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
-.rotd .nm b { font-size: 16px; font-weight: 650; line-height: 1.3; }
-.rotd .meta { font-size: 13px; color: var(--text-secondary); }
-.rotd p { margin: 2px 0 0; font-size: 14.5px; line-height: 1.45; }
+.rl, .steps { list-style: none; margin: 0; padding: 0; }
 .shut-tag { font-size: 12px; font-weight: 700; color: var(--shut-ink); background: color-mix(in srgb, var(--critical) 13%, transparent); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
 .shut .nm b, .rl .shut > span:not(.lvl):not(.shut-tag) { text-decoration: line-through; color: var(--text-secondary); }
 .shut > .lvl { opacity: 0.45; }
@@ -746,11 +738,9 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .strip .s-feels td { font-size: 12px; letter-spacing: -0.02em; }
 }
 
-.rotd .unless { color: var(--text-secondary); }
 .levels[hidden] { display: none; }
 .strip .v-poor { background: var(--vis-white); }
 .wx-alert .nb { white-space: nowrap; }
-.rotd.over { opacity: .55; }
 .step .go { font-size: 13px; color: var(--text-secondary); margin: 1px 0 3px; }
 .step .go::before { content: "→ "; }
 #today-card .note.warn { margin: 8px 0 0; }
