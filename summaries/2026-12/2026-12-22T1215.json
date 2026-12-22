@@ -1,0 +1,376 @@
+{
+ "headline": "Sunny, cold, soft snow; Goat's Eye open",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "49 cm in the past week up top, 3 of it in the last day, over a 105 cm base. The cold has kept it dry, so groomers are soft and the trees still hold powder."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Clear and calm on the Divide and in the Village, cloudier at Goat's Eye. The upper chairs feel like \u221229 at noon and \u221227 from 1 pm. Cover your face. Goat's Eye opened Sunday."
+  },
+  {
+   "lead": "Next few days",
+   "text": "High pressure holds. A weak disturbance brings flurries and wind Thursday, then grey, flat-light days. Nothing big until perhaps early January, and that is low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-23",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Bitter morning",
+   "detail": "Upper chairs feel like \u221234 early, high confidence."
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-24",
+   "kind": "wind",
+   "title": "Flurries and wind",
+   "detail": "About 2 cm, ~45 km/h up top, flat light."
+  },
+  {
+   "start_date": "2026-12-25",
+   "end_date": "2026-12-27",
+   "kind": "flat_light",
+   "title": "Grey spell",
+   "detail": "Overcast, breezy, little new snow; high confidence."
+  }
+ ],
+ "best_day": "Tuesday: sun, light wind and a week of dry snow.",
+ "plan": {
+  "date": "2026-12-22",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "The Dell Valley",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "why": "Gentle greens in full sun, short chair rides in the cold.",
+      "from": "13:10",
+      "to": "14:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Meadow Park",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ],
+       "here": "",
+       "go": "",
+       "go2": ""
+      },
+      "go": "",
+      "go2": ""
+     },
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "Green Run",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "why": "Clear sky and a heated chair make the long alpine green a treat.",
+      "from": "14:45",
+      "to": "15:45",
+      "backup": {
+       "lift": "Standish Express Quad",
+       "runs": [
+        {
+         "name": "Creek Run",
+         "level": "Easiest",
+         "groomed": true
+        },
+        {
+         "name": "Prune Pickers Pass",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ],
+       "here": "",
+       "go": "",
+       "go2": ""
+      },
+      "go": "",
+      "go2": ""
+     }
+    ],
+    "lunch": {
+     "at": "12:20",
+     "place": "Village",
+     "why": "Warm up before the sunny afternoon",
+     "go": "",
+     "go2": ""
+    },
+    "bail_out": "If cold bites, stay on Strawberry and finish at the Village; ride the gondola down."
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "South Divide",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "World Cup Downhill",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Sunny, good light up high: the open cruisers are at their best.",
+      "from": "13:15",
+      "to": "14:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ],
+       "here": "South Divide, Green Run and Slush Cup to the Village.",
+       "go": "",
+       "go2": ""
+      },
+      "go": "Ride Strawberry, then Rock Isle Road and left to the Great Divide chair.",
+      "go2": "Ride Strawberry, then Rock Isle Road and left to the Great Divide chair."
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Sunshine Coast",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wildfire",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "why": "Newly opened groomers, catching late sun; ride the gondola back.",
+      "from": "15:05",
+      "to": "16:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "Short green from Goat's Eye base to the Wolverine chair.",
+       "go": "Ski to the Village, then Banff Ave to the Jackrabbit chair.",
+       "go2": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine."
+      },
+      "go": "Ski to the Village, Banff Ave to Jackrabbit, ride it, then Banff Ave.",
+      "go2": "Banff Ave to the Jackrabbit chair, ride it, then Banff Ave to Goat's Eye base."
+     }
+    ],
+    "lunch": {
+     "at": "12:20",
+     "place": "Village",
+     "why": "Eat now, then catch the Divide sun",
+     "go": "",
+     "go2": ""
+    },
+    "bail_out": "If legs or cold give out, stay on Wawa's tree runs near the Village."
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Gladerunner",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Goat Chicken Glade",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Just opened, untracked trees that ski fine under its cloud. Bring a partner.",
+      "from": "12:45",
+      "to": "14:15",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Jackrabbit",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "Short green from Goat's Eye base to the Wolverine chair.",
+       "go": "",
+       "go2": ""
+      },
+      "go": "",
+      "go2": ""
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine Liftline",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Trapper's Trail",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Short sheltered tree laps with leftover soft snow.",
+      "from": "14:25",
+      "to": "16:00",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Goat Chicken Gully",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "",
+       "go": "Ride Wolverine, then ski down to the Jackrabbit chair.",
+       "go2": ""
+      },
+      "go": "Short green from Goat's Eye base to the Wolverine chair.",
+      "go2": ""
+     }
+    ],
+    "lunch": {
+     "at": "",
+     "place": "Village",
+     "why": ""
+    },
+    "bail_out": "If the cold wins, ride the gondola up from Goat's Eye station to the Village."
+   }
+  }
+ },
+ "conditions": "49 cm in the past week up top, 3 of it in the last day, over a 105 cm base. The cold has kept it dry, so groomers are soft and the trees still hold powder. Clear and calm on the Divide and in the Village, cloudier at Goat's Eye. The upper chairs feel like \u221229 at noon and \u221227 from 1 pm. Cover your face. Goat's Eye opened Sunday. High pressure holds. A weak disturbance brings flurries and wind Thursday, then grey, flat-light days. Nothing big until perhaps early January, and that is low confidence.",
+ "events": [
+  {
+   "date": "2026-12-01",
+   "end": "2026-12-31",
+   "title": "Cram the Cabin",
+   "time": "",
+   "note": "Free hot drink for a food donation"
+  },
+  {
+   "date": "2026-12-24",
+   "end": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "end": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "",
+   "note": "$120 lift ticket in costume"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Apr\u00e8s set, 2000s anthems"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-27",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free, ask about cold-weather range"
+  },
+  {
+   "date": "2026-12-27",
+   "end": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Apr\u00e8s set, electronic beats"
+  },
+  {
+   "date": "2026-12-28",
+   "end": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull at the base"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Apr\u00e8s set, 2000s anthems"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free, ask about cold-weather range"
+  }
+ ],
+ "basis": {
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2026-12-22",
+ "format": 4,
+ "generated_utc": "2026-12-22T18:15:48Z",
+ "generated_local": "2026-12-22T12:15",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 20668,
+  "output": 2821,
+  "calls": 1
+ },
+ "n_today": 4
+}
