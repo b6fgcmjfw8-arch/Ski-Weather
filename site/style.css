@@ -216,7 +216,7 @@ a.stamp { color: var(--accent); text-decoration: none; font-weight: 600; }
 .ring.t3 .arc { stroke: var(--r3); } .ring.t4 .arc { stroke: var(--r4); }
 .ring.t3 .tint { fill: var(--r3-tint); } .ring.t4 .tint { fill: var(--r4-tint); }
 .ring b { position: relative; color: var(--text-primary); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.rng { min-height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; letter-spacing: -0.02em; }
+.srange { min-height: 34px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--text-secondary); white-space: nowrap; letter-spacing: -0.02em; }
 .ring.lg { width: 52px; height: 52px; }
 .ring.lg b { font-size: 18px; }
 

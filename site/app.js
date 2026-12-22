@@ -63,7 +63,7 @@ function ring(score, lg = false) {
 const RANGE_LEAD = 8;
 const isRange = (d) => d.lead >= RANGE_LEAD && !!(d.rating.range && d.rating.range.length === 2);
 const rangeTxt = (d) => { const [a, b] = d.rating.range; return a === b ? `${a}` : `${a}–${b}`; };
-const scoreMark = (d) => (isRange(d) ? `<span class="rng" title="Likely ski score ${rangeTxt(d)} out of 100"><span class="sr">Likely score </span>${rangeTxt(d)}</span>` : ring(d.rating.score));
+const scoreMark = (d) => (isRange(d) ? `<span class="srange" title="Likely ski score ${rangeTxt(d)} out of 100"><span class="sr">Likely score </span>${rangeTxt(d)}</span>` : ring(d.rating.score));
 // Temperature colour (Apple-Weather-style ramp, tuned for winter): indigo → blue → cyan → mint → amber → orange
 const TSTOPS = [[-30, [91, 92, 214]], [-18, [64, 128, 232]], [-8, [62, 182, 226]], [0, [104, 214, 180]], [6, [242, 192, 64]], [14, [244, 114, 48]]];
 function tempColor(v) {
