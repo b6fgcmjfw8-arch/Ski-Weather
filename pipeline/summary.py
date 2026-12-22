@@ -55,19 +55,17 @@ FACTS
 - Flag low confidence briefly for days more than about 5 out.
 
 RUNS AND PLANS
-- Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back. Difficulty and grooming are shown next to your text, so don't repeat them.
+- Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back.
 - Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until it has eased. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
-- Steps are 30 minutes to 2.5 hours long. On a full day, end the morning by about 12:15 and start the afternoon after 12:30. Leave time to get between lifts ("travel"). The page adds the way there itself, so don't describe it.
-- The page shows steps only as Morning or Afternoon, never your times. Don't put clock times in a step's reason; say "early", "late morning" or "once it warms up" instead. Never mention lunch or a food stop.
+- Steps are 30 minutes to 2.5 hours long. On a full day, end the morning by about 12:15 and start the afternoon after 12:30. Leave time to get between lifts ("travel").
+- The page shows only the run names, under Morning and Afternoon: no times, reasons or directions.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
 - Runs that opened in the last few days may still have thin cover, above all in trees.
-- Banff Ave carries on past Goat's Eye base as the ski-out: for beginners say to stop there.
-- "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
-- "newly_opened_terrain" gives a lift and the first hour it suits: experts want that first. Make it the first step, or the step that starts at that hour; when cold or light holds it back, say so in that step.
-- At least one step in each plan should be there because of something true only on this day (new snow, light, sun, a run just opened).
-- For an expert glade, mention skiing it with a partner; after about 20 cm or more in two days, say once that tree wells are deep and to keep your partner in sight. Never call terrain safe, and never promise that a lift keeps running: say "more sheltered". Never mention Delirium Dive or Wild West.
-- "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose, and say "likely" if you mention it.
+- "newly_opened_terrain" gives a lift and the first hour it suits: experts want that first. Make it the first step, or the step that starts at that hour.
+- At least one step in each plan should be picked because of something true only on this day (new snow, light, sun, a run just opened).
+- After about 20 cm or more in two days, say once in "mountain" that tree wells are deep and to ski the trees with a partner. Never call terrain safe, and never promise that a lift keeps running: say "more sheltered". Never mention Delirium Dive or Wild West.
+- "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
 STYLE. Short, plain sentences. Concrete numbers where they help. No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places. Give each number (a wind chill, a snow total) and each piece of news (a lift that opened) once on the whole page, where it matters most. Also: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
@@ -98,12 +96,7 @@ SCHEMA = _obj({
     "plan_steps": {"type": "array", "description": "All three plans, in order of time within each level.", "items": _obj({
         "level": _LEVEL, "from": _s("24 h HH:MM"), "to": _s("24 h HH:MM"),
         "lift": _s("Exact lift name."), "runs": _RUNS,
-        "why": _s("Max 16 words: why this lift and these runs then. No clock times."),
         "backup_lift": _s("Exact name of a different lift."), "backup_runs": _RUNS,
-    })},
-    "plan_notes": {"type": "array", "description": "One per level.", "items": _obj({
-        "level": _LEVEL,
-        "bail_out": _s("One sentence, max 20 words."),
     })},
     "weather_events": {
         "type": "array",
@@ -281,7 +274,7 @@ def condense(site, hist=None, now=None, prev=None):
             out["wind_rule"] = f"Backups only on {sorted(planner.DEPENDABLE)}: anything else may be on hold too."
         out["travel"] = {"_note": "minutes from finishing a run in one area to the next lift line; leave this gap between steps",
                          "lift_areas": {n: planner.area(n) for n in out["lifts"]},
-                         "minutes": {f"{a} to {b}": m for (a, b), (m, _) in planner.TRAVEL.items()}}
+                         "minutes": {f"{a} to {b}": m for (a, b), m in planner.TRAVEL.items()}}
         # Each run's facts once, on the easiest level that may ski it; harder levels may use those too
         facts, shown = {}, set()
         fits = planner.suited(cands, D, terr, now_l)
@@ -321,17 +314,14 @@ def hhmm(t):
 
 def unpack(out):
     """The flat plan lists, grouped by level."""
-    notes = {n["level"]: n for n in out.pop("plan_notes", [])}
     steps = out.pop("plan_steps", [])
     out["levels"] = {}
     for lvl in planner.LEVELS:
-        n = notes.get(lvl) or {}
         out["levels"][lvl] = {
-            "steps": sorted(({k: s[k] for k in ("lift", "runs", "why")}
+            "steps": sorted(({k: s[k] for k in ("lift", "runs")}
                              | {"from": hhmm(s["from"]) or s["from"], "to": hhmm(s["to"]) or s["to"]}
                              | {"backup": {"lift": s["backup_lift"], "runs": s["backup_runs"]}}
                              for s in steps if s["level"] == lvl), key=lambda s: s["from"]),
-            "bail_out": n.get("bail_out", ""),
         }
     return out
 
@@ -380,9 +370,8 @@ def generate(site, hist=None, prev=None, now=None):
     resp, out, raw = ask()
     problems = {}
     if cands and D:
-        lv = {n: t["level"] for n, t in planner.run_status(load(site, "lifts.json") or {}).items()}
         out = planner.fit_times(out, D, now_l)
-        problems = planner.check(out, cands, terr, D, now_l, lv, D.get("new_terrain"))
+        problems = planner.check(out, cands, terr, D, now_l, D.get("new_terrain"))
         if problems:
             print(f"summary: plan problems, asking for a fix: {json.dumps(problems)}", file=sys.stderr)
             msgs += [{"role": "assistant", "content": raw},
@@ -391,7 +380,7 @@ def generate(site, hist=None, prev=None, now=None):
             try:
                 resp, fixed, _ = ask()
                 fixed = planner.fit_times(fixed, D, now_l)
-                left = planner.check(fixed, cands, terr, D, now_l, lv, D.get("new_terrain"))
+                left = planner.check(fixed, cands, terr, D, now_l, D.get("new_terrain"))
                 if len(left) <= len(problems):
                     out, problems = fixed, left
             except Exception as e:  # noqa: BLE001  the first answer minus its bad parts is still useful

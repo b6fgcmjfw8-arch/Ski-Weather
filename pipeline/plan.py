@@ -1,6 +1,6 @@
 """Which runs may be suggested to whom today, and checks on what the AI guide suggested.
 
-The AI (pipeline/summary.py) only picks from the lists made here and words the reasons.
+The AI (pipeline/summary.py) only picks from the lists made here.
 Everything it picks is checked again: open, right level, reachable at that level, the lift
 running, suitable light and wind. Terrain facts are in config/terrain.json (researched from
 Sunshine's trail map and OpenStreetMap; see its field_notes and hazards).
@@ -31,48 +31,42 @@ BAN_TEXT = "wording: don't call anything safe, promise that a lift keeps running
 NEW_MIN = 3                             # that many new runs off one lift count as newly opened terrain
 
 
-# Area each lift starts from, for travel time and directions
+# Area each lift starts from, for travel time
 AREA = {"Goat's Eye Express Quad": "goat", "Wolverine Express Quad": "lower", "Jackrabbit Fixed Grip Quad": "lower",
         "Teepee Town Luxury Express Quad": "teepee", "Great Divide Express Quad": "divide"}   # the rest: "village"
 PLACE = {"village": "the Village", "goat": "Goat's Eye base", "lower": "Wolverine / Jackrabbit", "teepee": "Teepee Town chair",
          "divide": "Great Divide chair"}
-# Minutes from one area to the next lift line, and the way there (from config/terrain.json "connections").
+# Minutes from one area to the next lift line (from config/terrain.json "connections").
 # Our estimates, on the generous side. Greens unless the area itself needs a blue.
 TRAVEL = {
-    ("village", "lower"): (10, "Ski Banff Ave down to the Jackrabbit chair."),
-    ("village", "goat"): (25, "Banff Ave to the Jackrabbit chair, ride it, then Banff Ave to Goat's Eye base."),
-    ("village", "teepee"): (20, "Banff Ave to the Jackrabbit chair, ride it, then Miss Gratz."),
-    ("village", "divide"): (15, "Ride Strawberry, then Rock Isle Road and left to the Great Divide chair."),
-    ("lower", "village"): (20, "Ski to Goat's Eye base and ride the gondola up."),
-    ("lower", "goat"): (10, "Banff Ave or Forget Me Not to Goat's Eye base."),
-    ("lower", "teepee"): (10, "Miss Gratz from the top of Wolverine or Jackrabbit."),
-    ("lower", "divide"): (30, "Miss Gratz, ride Teepee Town, then Green Run and across to the Great Divide chair."),
-    ("goat", "village"): (20, "Ride the gondola up from Goat's Eye base."),
-    ("goat", "lower"): (10, "Short green from Goat's Eye base to the Wolverine chair."),
-    ("goat", "teepee"): (20, "Ride Wolverine, then ski Miss Gratz."),
-    ("goat", "divide"): (35, "Ride the gondola up, then Strawberry and Rock Isle Road."),
-    ("teepee", "village"): (10, "Green Run and Slush Cup to the Village."),
-    ("teepee", "lower"): (10, "Cottontail to the Jackrabbit chair."),
-    ("teepee", "goat"): (20, "Cottontail, ride Jackrabbit, then Banff Ave."),
-    ("teepee", "divide"): (15, "Green Run, then across to the Great Divide chair."),
-    ("divide", "village"): (15, "South Divide, Green Run and Slush Cup to the Village."),
-    ("divide", "lower"): (25, "Ski to the Village, then Banff Ave to the Jackrabbit chair."),
-    ("divide", "goat"): (35, "Ski to the Village, Banff Ave to Jackrabbit, ride it, then Banff Ave."),
-    ("divide", "teepee"): (25, "World Cup Downhill or Green Run, then Barners."),
+    ("village", "lower"): 10,
+    ("village", "goat"): 25,
+    ("village", "teepee"): 20,
+    ("village", "divide"): 15,
+    ("lower", "village"): 20,
+    ("lower", "goat"): 10,
+    ("lower", "teepee"): 10,
+    ("lower", "divide"): 30,
+    ("goat", "village"): 20,
+    ("goat", "lower"): 10,
+    ("goat", "teepee"): 20,
+    ("goat", "divide"): 35,
+    ("teepee", "village"): 10,
+    ("teepee", "lower"): 10,
+    ("teepee", "goat"): 20,
+    ("teepee", "divide"): 15,
+    ("divide", "village"): 15,
+    ("divide", "lower"): 25,
+    ("divide", "goat"): 35,
+    ("divide", "teepee"): 25,
 }
-FIRST = {"goat": "Get off the gondola at Goat's Eye mid-station.", "lower": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below."}
-
-
-TO_WOLVERINE = "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine."
-GOAT_TO_JACKRABBIT = "Ride Wolverine, then ski down to the Jackrabbit chair."
-
 
 def area(lift):
     return AREA.get(lift, "village")
 
 
 def travel(a, b):
-    return 0 if a == b else TRAVEL[(a, b)][0]
+    return 0 if a == b else TRAVEL[(a, b)]
 
 
 def _load(path):
@@ -296,23 +290,15 @@ def steps_wanted(today, now_l):
     return 3 if left >= 4 else 2 if left >= 2 else 1 if left >= 0.75 else 0
 
 
-SUN = re.compile(r"\b(sun|sunny|sunlit|sunshine|sunniest)\b", re.I)
-
-
-LIFT_WORDS = {"Jackrabbit", "Wolverine", "Standish"}      # also chairs
-
-
-def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
+def check(plan, cands, terr, today, now_l, fresh_lifts=None):
     """Problems with an AI plan, as {where: [problems]}. Empty means it can be published.
-    levels: {run: "Easiest" ...} from the lift report, to judge the bail-out line.
     fresh_lifts: from new_terrain()."""
-    RUN_LEVEL = {n: RANK.get(v, 9) for n, v in (levels or {}).items()}
     bad = {}
     add = lambda k, m: bad.setdefault(k, []).append(m)  # noqa: E731
     start, want = start_hour(today, now_l), steps_wanted(today, now_l)
     t = lambda h: f"{int(h)}:{round(h % 1 * 60):02d}"  # noqa: E731
 
-    def pick(where, level, lift, runs, a, b, why="", backup=False):
+    def pick(where, level, lift, runs, a, b, backup=False):
         wx = light_at(today, a, b)
         if not runs:
             add(where, "no runs")
@@ -326,13 +312,6 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
                 no = unfit(n, f, level, lift, wx, a, terr, backup)
                 if no:
                     add(where, no)
-        words = why
-        for n in terr["runs"]:
-            words = words.replace(n, "")
-        if SUN.search(words.replace("Sunshine Village", "")):
-            on = [f["sun"] for n in runs if (f := cands[level].get(n)) and f.get("sun")]
-            if not any(x and min(b, x[1]) - max(a, x[0]) >= (b - a) / 2 for x in on):
-                add(where, f"mentions sun, but these runs are in direct sun only at {on or 'unknown hours'}: move it or drop the claim")
 
     for level in LEVELS:
         p = (plan.get("levels") or {}).get(level) or {}
@@ -356,9 +335,7 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
                     add(where, f"needs to start about {round(need * 60)} min after the step before ends at {t(prev['b'])} (getting there)")
             if where not in bad:
                 prev = {"lift": s["lift"], "b": b}
-            pick(where, level, s["lift"], s["runs"], a, b, s["why"])
-            if DAY_TEXT_BAN.search(s["why"]):
-                add(where, BAN_TEXT)
+            pick(where, level, s["lift"], s["runs"], a, b)
             bk = s.get("backup") or {}
             if bk.get("lift") == s["lift"]:
                 add(where + ".backup", "the backup must use a different lift")
@@ -367,11 +344,6 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
                 s["lift"] in fresh_lifts and (_h(s["from"]) or 24) <= fresh_lifts[s["lift"]] + 0.75 for s in steps):
             x, h = min(fresh_lifts.items(), key=lambda kv: kv[1])
             add("expert.new", f"newly opened terrain off {x} suits from {t(h)}: go there by then")
-        if DAY_TEXT_BAN.search(p.get("bail_out") or ""):
-            add(f"{level}.bail_out", BAN_TEXT)
-        hard = [n for n, r in RUN_LEVEL.items() if n in (p.get("bail_out") or "") and r > CAP[level] and n not in LIFT_WORDS]
-        if hard:
-            add(f"{level}.bail_out", f"{hard} is too hard to be the way out for this level")
     for where, text in [("headline", plan.get("headline"))] + list((plan.get("writeup") or {}).items()):
         if DAY_TEXT_BAN.search(text or ""):
             add(where, BAN_TEXT)
@@ -395,40 +367,15 @@ def prune(plan, bad, today):
                 s["backup"] = None
             steps.append(s)
         p["steps"] = steps
-        if hit(f"{level}.bail_out"):
-            p["bail_out"] = ""
     return plan
 
 
-def way(at, lift, early=False):
-    """How to get to a lift from an area (None = start of the day), or '' when it's obvious."""
-    here = area(lift)
-    if at is None:      # the gondola ends in the Village
-        if here in ("divide", "teepee"):
-            return TRAVEL[("village", here)][1]
-        return TRAVEL[("village", "lower")][1] if lift.startswith("Jackrabbit") else FIRST.get(here, "") if early else ""
-    if at == "village" and lift.startswith("Wolverine"):
-        return TO_WOLVERINE
-    if at == "goat" and lift.startswith("Jackrabbit"):
-        return GOAT_TO_JACKRABBIT
-    return TRAVEL[(at, here)][1] if at != here else ""
-
-
 def decorate(plan, cands):
-    """Difficulty and grooming come from the resort's report, never from the AI. Adds the way
-    to each stop and its backup: "go" from the stop before, "go2" from that stop's backup, and
-    "here" from the stopped lift itself."""
+    """Difficulty and grooming come from the resort's report, never from the AI."""
     tag = lambda lvl, n: {"name": n, "level": cands[lvl][n]["level"], "groomed": cands[lvl][n]["groomed"]}  # noqa: E731
     for level in LEVELS:
-        P = plan["levels"][level]
-        at = at2 = None            # where the stop before leaves you, and where its backup does
-        for s in P["steps"]:
-            early, bk = s["from"].zfill(5) < "10:45", s.get("backup")
-            s["go"], s["go2"] = way(at, s["lift"], early), way(at2, s["lift"], early)
-            if bk:
-                bk["here"] = way(area(s["lift"]), bk["lift"])
-                bk["go"], bk["go2"] = (bk["here"] if x is None and area(s["lift"]) == "village" else way(x, bk["lift"], early) for x in (at, at2))
-                bk["runs"] = [tag(level, n) for n in bk["runs"]]
-            s["runs"] = [tag(level, n) for n in s["runs"]]
-            at, at2 = area(s["lift"]), area(bk["lift"]) if bk else area(s["lift"])
+        for s in plan["levels"][level]["steps"]:
+            for x in (s, s.get("backup")):
+                if x:
+                    x["runs"] = [tag(level, n) for n in x["runs"]]
     return plan

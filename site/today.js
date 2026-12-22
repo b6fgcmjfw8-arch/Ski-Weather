@@ -32,8 +32,7 @@ function merge(day, sum) {
   if (!day || !day.hours) return null;
   const P = sum && sum.plan && sum.plan.date === day.date ? sum.plan : null;
   const steps = (L) => {
-    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go, go2: s.go2,
-      instead: s.backup && s.backup.runs.length ? `${helpers.shortLift(s.backup.lift)} lift, ${s.backup.runs.map((r) => r.name).join(" or ")}.` : "", alt: s.backup }));
+    const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, alt: s.backup }));
     S.sort((a, b) => a.at.localeCompare(b.at));
     return S;
   };
@@ -43,7 +42,7 @@ function merge(day, sum) {
     snow: { state: day.snow.state === "dry" ? "none" : day.snow.state, text: day.snow.head, detail: day.snow.text },
     hours: day.hours.map((x) => ({ ...x, vis: x.see })),
     plan_local: P && sum.generated_local,
-    plan: P && Object.fromEntries(LEVELS.map(([k]) => [k, { steps: steps(P.levels[k]), fallback: P.levels[k].bail_out }])),
+    plan: P && Object.fromEntries(LEVELS.map(([k]) => [k, { steps: steps(P.levels[k]) }])),
   };
 }
 
@@ -68,15 +67,16 @@ function runInfo(r, c) {
   const t = LIFTS && LIFTS.areas.flatMap((a) => a.trails).find((x) => x.name === name);
   return { name, level: (t || r).level, groomed: t ? t.groomed : r.groomed, last: t && t.last_groomed, closed: !!(live(c) && t && t.status !== "Open") };
 }
-// Today's grooming list is only out around 9: until then say it's the last one we have
-const groomTxt = (x, c) => { const seen = ((LIFTS && LIFTS.groomed_seen) || {}).at || ""; 
+// Recent grooming only, else "". Today's list is only out around 9: until then say it's the last one we have
+function groomTxt(x, c) {
+  const seen = ((LIFTS && LIFTS.groomed_seen) || {}).at || "";
   if (x.last) {
     const ago = Math.round((Date.parse(c.today) - Date.parse(x.last)) / 864e5);
     // On tomorrow's card "today" would be read as the ski day: name the day instead
-    return !c.isToday && ago < 7 ? `Groomed ${dow(x.last)}` : ago <= 0 ? "Groomed today" : ago === 1 ? "Groomed yesterday" : ago < 15 ? `Groomed ${ago} days ago` : "Not groomed lately";
+    return ago > 2 ? "" : !c.isToday || ago === 2 ? `Groomed ${dow(x.last)}` : ago === 1 ? "Groomed yesterday" : "Groomed today";
   }
-  return !x.groomed ? "Not groomed" : c.isToday && seen.slice(0, 10) === T.for_date ? "Groomed" : "Groomed at last report"; };
-const both = (tags) => (tags.length !== 2 ? tags[0] : tags[0] === "Not groomed" ? "Neither groomed" : tags[0].replace(/^Groomed/, "Both groomed"));
+  return !x.groomed ? "" : c.isToday && seen.slice(0, 10) === T.for_date ? "Groomed" : "Groomed at last report";
+}
 function liftDown(name, c) {   // "" when running, else "closed" or "on hold"
   const l = LIFTS && LIFTS.lifts.find((x) => x.name === name);
   // Chairs start at 9:30; the gondola runs from 8, so its status counts as soon as today's report is in
@@ -88,15 +88,6 @@ const marker = (lv) => { const [cls, lbl] = helpers.LEVEL[lv] || ["", ""]; retur
 // Lifts and runs a sentence sends people to that are not running now
 const names = (text, n) => new RegExp(`(^|[^\\w])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w]| (?:base|mid))`).test(text);   // "Goat's Eye base" is a place, not the lift
 const liftsDown = (c) => (LIFTS ? LIFTS.lifts : []).map((l) => [helpers.shortLift(l.name), liftDown(l.name, c), l.name]).filter(([, d]) => d);
-function stopped(text, c) {
-  const lifts = liftsDown(c).filter(([n]) => names(text, n));
-  const short = new Set((LIFTS ? LIFTS.lifts : []).map((l) => helpers.shortLift(l.name)));
-  const runs = live(c) ? LIFTS.areas.flatMap((a) => a.trails).filter((t) => t.status !== "Open" && !short.has(t.name) && names(text, t.name)) : [];
-  return [...lifts.map(([n, d]) => `${n} is ${d}`), ...runs.map((t) => `${t.name} is closed`)];
-}
-// The more sheltered lifts (DEPENDABLE in pipeline/plan.py) that are turning
-const SHELTERED = ["Wolverine", "Jackrabbit", "Wawa"];
-const running = (c) => SHELTERED.filter((n) => LIFTS.lifts.some((l) => helpers.shortLift(l.name) === n && l.status === "Open") && !liftsDown(c).some(([x]) => x === n));
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 // ---------------------------------------------------------------- hourly strip
@@ -160,11 +151,10 @@ function renderOutlook(c) {
     ${strip(c)}${facts(c)}${holds(c)}`;
 }
 
-// How current the open / groomed list behind the plan is
+// How current the open / groomed list behind the runs is
 function basis(c) {
   const seen = ((LIFTS && LIFTS.groomed_seen) || {}).at || "";
-  if (!c.isToday) return `Based on ${dow(T.plan_local.slice(0, 10))}’s open runs. Check what’s open and groomed after 9 am. `;
-  return seen.slice(0, 10) === T.for_date ? "Picked from the forecast and Sunshine’s report. " : "Based on yesterday’s open runs; today’s list is usually out by about 9 am. ";
+  return !c.isToday ? `From ${dow(T.plan_local.slice(0, 10))}’s open runs.` : seen.slice(0, 10) === T.for_date ? "" : "From yesterday’s open runs.";
 }
 
 function renderPlan(c) {
@@ -174,46 +164,22 @@ function renderPlan(c) {
   if (!T.plan) { $("#plan-body").innerHTML = `<p class="note">The runs for ${dayDate(T.for_date)} aren’t picked yet.</p>`; return; }
   const P = (T.plan || {})[level], label = LEVELS.find(([k]) => k === level)[1];
   if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">${c.closed ? "Lifts have closed for the day." : `No ${label.toLowerCase()} runs suggested: too few lifts or runs suited when this was written. The Mountain tab shows what’s open now.`}</p>`; return; }
-  const gone = [];
-  // Shown by part of the day; the planned times only decide when the morning is over
-  const pm = (s) => mins(s.at) >= 720, first = P.steps.findIndex(pm);
-  const cur = first > 0 && c.m != null && c.m >= mins(P.steps[first].at) ? first : 0;
-  // Directions start from where the stop before leaves you, or its replacement when that was used
-  let swapped = false;
-  const way = (x) => {
-    const go = (swapped ? x.go2 : x.go) || "", off = liftsDown(c).filter(([n]) => new RegExp(`(ride|Ride) ${n}|${n} chair, ride`).test(go));
-    return off.length ? `The usual way uses ${list(off.map(([n]) => n))}, not running now.` : go;
+  // Just the run names by part of the day; the planned times only decide when the morning is over.
+  // A stopped lift or closed run is swapped for its backup, or left out.
+  const pm = (s) => mins(s.at) >= 720, next = P.steps.find(pm), over = c.closed || !!(next && c.m != null && c.m >= mins(next.at));
+  const open = (x) => (x && !liftDown(x.lift, c) ? x.runs.map((r) => runInfo(r, c)).filter((r) => !r.closed) : []);
+  const part = (name, steps, past) => {
+    if (!steps.length) return "";
+    const seen = new Set(), runs = steps.flatMap((s) => { const own = past ? s.runs.map((r) => runInfo(r, c)) : open(s); return own.length ? own : open(s.alt); })
+      .filter((r) => !seen.has(r.name) && seen.add(r.name));
+    return `<div class="half${past ? " past" : ""}"><h3>${name}</h3>${runs.length ? `<ul class="rl">${runs.map((r) => {
+      const g = past ? "" : groomTxt(r, c);
+      return `<li>${marker(r.level)}<span>${esc(r.name)}</span>${g ? `<span class="grt">${g}</span>` : ""}</li>`; }).join("")}</ul>` : `<p class="note">These runs aren’t open right now.</p>`}</div>`;
   };
-  const steps = P.steps.map((s, i) => {
-    const down = s.lift ? liftDown(s.lift, c) : "", runs = (s.runs || []).map((r) => runInfo(r, c));
-    const skip = down || (runs.length && runs.every((x) => x.closed));
-    if (i >= cur) gone.push(...(down ? [`${helpers.shortLift(s.lift)} lift is ${down}`] : runs.filter((x) => x.closed).map((x) => `${x.name} is closed`)));
-    // The backup is only worth giving if it is running itself
-    const alt = s.instead && s.alt && !liftDown(s.alt.lift, c) && s.alt.runs.some((r) => !runInfo(r, c).closed);
-    // Grooming: once for the step when all its runs match, otherwise beside each run
-    const tags = !down && !(c.closed || i < cur) && runs.length ? runs.filter((x) => !x.closed).map((x) => groomTxt(x, c)) : null;
-    const same = tags && tags.length === runs.length && tags.every((x) => x === tags[0]);
-    const go = skip && alt ? way(s.alt) : way(s);
-    if (s.lift) swapped = !!(skip && alt);
-    const st = c.closed || i < cur ? "past" : "";
-    const part = pm(s) ? "Afternoon" : "Morning", again = i > 0 && pm(P.steps[i - 1]) === pm(s);
-    return `<li class="step ${st}"><div class="at">${again ? `<span class="sr">${part}</span>` : part}</div>
-      <div class="bd"><div class="lf">${esc(s.lift ? helpers.shortLift(s.lift) : s.title)}${down ? `<span class="shut-tag">Lift ${down} now</span>` : ""}</div>
-      ${go && !skip && st !== "past" ? `<div class="go">${esc(go)}</div>` : ""}
-      ${runs.length ? `<ul class="rl">${runs.map((x) => `<li class="${x.closed || down ? "shut" : ""}">${marker(x.level)}<span>${esc(x.name)}</span>${x.closed && !down ? `<span class="shut-tag">Closed now</span>` : tags && !same && !x.closed ? `<span class="grt">${groomTxt(x, c)}</span>` : ""}</li>`).join("")}${tags && same ? `<li class="grt">${both(tags)}</li>` : ""}</ul>` : ""}
-      <p>${!skip ? esc(s.why) : alt ? `<b>Instead:</b> ${esc(s.instead)}` : "Skip this stop unless it reopens."}</p>${skip && alt && go && st !== "past" ? `<div class="go">${esc(go)}</div>` : ""}</div></li>`;
-  }).join("");
-  const changed = [...new Set(gone)];
-  // The gondola is the way up and, for most, the way down
-  const G = LIFTS && LIFTS.lifts.find((l) => l.name === "Gondola"), hrs = G && /^(\d+):(\d+)am-(\d+):(\d+)pm$/.exec(G.hours || "");
-  const t12 = (h, m, ap) => `${h}${m === "00" ? "" : `:${m}`} ${ap}`;
-  const gondola = G && liftDown("Gondola", c) ? `Gondola ${liftDown("Gondola", c)} now.` : hrs && !c.closed ? `Gondola up and down: ${t12(hrs[1], hrs[2], "am")} to ${t12(hrs[3], hrs[4], "pm")}.` : "";
-  const no = P.fallback && !c.closed ? stopped(P.fallback, c) : [], ok = no.length ? running(c) : [];
-  $("#plan-body").innerHTML = `${changed.length ? `<p class="note warn">Changed since this was written: ${esc(changed.join(", "))}.</p>` : ""}
-    ${gondola ? `<p class="gondola">${icon("i-lift")}${gondola}</p>` : ""}
-    <ol class="steps">${steps}</ol>
-    ${P.fallback ? `<p class="ai-best alt"><b>If it changes</b>${no.length ? `${esc(list(no))} now. ${ok.length ? `Try ${esc(list(ok))} instead.` : "Check the Mountain tab for what’s running."}` : esc(P.fallback)}</p>` : ""}
-    <p class="plan-foot">${basis(c)}Signs, ropes and patrol come first.</p>`;
+  const gondola = LIFTS && LIFTS.lifts.some((l) => l.name === "Gondola") && liftDown("Gondola", c);
+  $("#plan-body").innerHTML = `${gondola ? `<p class="note warn">Gondola ${gondola} now.</p>` : ""}
+    <div class="halves">${part("Morning", P.steps.filter((s) => !pm(s)), over)}${part("Afternoon", P.steps.filter(pm), c.closed)}</div>
+    <p class="plan-foot">${basis(c)} Follow signs and closures.</p>`;
 }
 
 // The level switch is a group of real radio buttons: arrow keys, focus and screen

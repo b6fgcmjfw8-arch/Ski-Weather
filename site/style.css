@@ -689,9 +689,9 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .facts .cold { color: var(--text-primary); font-weight: 600; }
 .facts svg.hi { width: 15px; height: 15px; color: var(--text-secondary); }
 
-.rl, .steps { list-style: none; margin: 0; padding: 0; }
+.rl { list-style: none; margin: 0; padding: 0; }
 .shut-tag { font-size: 12px; font-weight: 700; color: var(--shut-ink); background: color-mix(in srgb, var(--critical) 13%, transparent); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
-.shut .nm b, .rl .shut > span:not(.lvl):not(.shut-tag) { text-decoration: line-through; color: var(--text-secondary); }
+.shut .nm b { text-decoration: line-through; color: var(--text-secondary); }
 .shut > .lvl { opacity: 0.45; }
 
 /* Level switch: radio buttons drawn as the site's toggle */
@@ -704,22 +704,16 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .levels input:checked + span .lvl { background: #fff; }
 .levels input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* Plan steps */
-.step { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; padding: 12px 0; border-top: 1px solid var(--grid); }
-.step:first-child { border-top: 0; }
-.step .at { font-size: 13.5px; font-weight: 600; line-height: 1.6; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.step .lf { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 16px; font-weight: 650; line-height: 1.35; }
-.rl { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0; }
-.rl li { display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 550; line-height: 1.45; min-width: 0; }
+/* Suggested runs */
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0 16px; margin-top: 12px; }
+.half:only-child { grid-column: 1 / -1; }
+.half h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); }
+.half.past { opacity: 0.6; }
+.rl li { display: grid; grid-template-columns: 11px minmax(0, 1fr); align-items: center; gap: 0 9px; padding: 5px 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.rl .grt { grid-column: 2; }
 .rl .lvl { width: 11px; height: 11px; flex: none; }
-.step p { margin: 3px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
-.step p b { font-weight: 650; color: var(--text-primary); }
 .plan-foot { margin: 10px 0 0; font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
-.step.past .lf, .step.past .rl { color: var(--text-secondary); font-weight: 500; }
-.step.past p { display: none; }
 #plan-card .note.warn { margin: 10px 0 0; }
-.ai-best.alt { margin-top: 6px; background: var(--inset); box-shadow: inset 3px 0 0 var(--axis); }
-.ai-best.alt b { color: var(--text-secondary); }
 
 /* Write-up: short paragraphs with a bold lead */
 .ai-text p + p { margin-top: 9px; }
@@ -748,20 +742,16 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .levels[hidden] { display: none; }
 .strip .v-poor { background: var(--vis-white); }
 .wx-alert .nb { white-space: nowrap; }
-.gondola { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px; font-size: 13px; color: var(--text-secondary); }
-.gondola svg.hi { width: 15px; height: 15px; color: inherit; }
-.step .go { font-size: 13px; color: var(--text-secondary); margin: 1px 0 3px; }
-.step .go::before { content: "→ "; }
 #today-card .note.warn { margin: 8px 0 0; }
-.rl .grt { font-size: 12.5px; color: var(--text-secondary); }
+.rl .grt { font-size: 12.5px; font-weight: 450; color: var(--text-secondary); }
 @media (min-width: 900px) {
-  /* Today beside Conditions, then the plan beside Weather ahead + Events */
+  /* Today beside Conditions, then the runs beside Weather ahead, then Events */
   .has-today { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .has-today > .g-today { grid-column: 1; grid-row: 10; }
   .has-today > .g-cond { grid-column: 2; grid-row: 10; }
   .has-today > .g-wx { grid-column: 2; grid-row: 11; }
-  .has-today > .g-plan { grid-column: 1; grid-row: 11 / span 2; }
-  .has-today > .g-ev { grid-column: 2; grid-row: 12; }
+  .has-today > .g-plan { grid-column: 1; grid-row: 11; }
+  .has-today > .g-ev { grid-column: 1 / -1; grid-row: 12; }
   .has-today > :is(.g-cond, .g-wx, .g-ev) { align-self: stretch; display: flex; }
   .has-today > :is(.g-cond, .g-wx, .g-ev) > .card { flex: 1; min-width: 0; }
   .has-today .ai-card { display: flex; flex-direction: column; }
@@ -769,10 +759,6 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
   .has-today #ai-wx { display: block; }
   .has-today #ai-events { column-gap: 20px; }
   .has-today #ai-events .ev { grid-template-columns: 46px 1fr; gap: 10px; }
-}
-@media (min-width: 900px) and (max-width: 1099px) {
-  .has-today #ai-events { display: block; }
-  .has-today #ai-events .ev:nth-child(2) { border-top: 1px solid var(--grid); }
 }
 #best .line.best .nb2 { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; margin: 2px 0 0; color: var(--text-secondary); }
 
