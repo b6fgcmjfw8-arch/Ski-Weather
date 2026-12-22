@@ -1,0 +1,472 @@
+{
+ "headline": "Deep week, cold start, sun by late morning",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "46 cm in the past week up top, 3 of it in the last day, over a 106 cm base. Cold keeps it dry: soft groomers, powder still in the trees."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Wind chill on the upper chairs near \u221232 until about noon, easing to \u221227 by 1 pm. Light wind, clearing sky. Holiday week. Goat's Eye opened on Sunday."
+  },
+  {
+   "lead": "Next few days",
+   "text": "High pressure holds through the week with sun and cloud. Only light flurries Thursday; no real snow in sight, though the second week is uncertain."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-23",
+   "end_date": "2026-12-23",
+   "kind": "cold",
+   "title": "Bitter morning",
+   "detail": "Upper chairs feel like \u221235 early; high confidence."
+  },
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-24",
+   "kind": "wind",
+   "title": "Breezy, light flurries",
+   "detail": "Wind near 46 km/h up top, about 2 cm."
+  },
+  {
+   "start_date": "2026-12-25",
+   "end_date": "2026-12-28",
+   "kind": "flat_light",
+   "title": "Grey spell",
+   "detail": "Mostly cloudy, little snow, milder."
+  }
+ ],
+ "best_day": "Tuesday: a deep week's snow, light wind and afternoon sun.",
+ "plan": {
+  "date": "2026-12-22",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Larch Glade",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Cottontail",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "why": "Low, sheltered trees while it's coldest and the light is dim.",
+      "from": "10:00",
+      "to": "11:50",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Kid's Play",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ],
+       "here": "",
+       "go": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below.",
+       "go2": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below."
+      },
+      "go": "Ski Banff Ave down to the Jackrabbit chair.",
+      "go2": "Ski Banff Ave down to the Jackrabbit chair."
+     },
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "The Dell Valley",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "why": "Sun on soft groomers once the cold eases and the sky clears.",
+      "from": "12:50",
+      "to": "14:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Meadow Park",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ],
+       "here": "",
+       "go": "",
+       "go2": ""
+      },
+      "go": "",
+      "go2": ""
+     },
+     {
+      "lift": "Standish Express Quad",
+      "runs": [
+       {
+        "name": "Creek Run",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Prune Pickers Pass",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "why": "Afternoon sun, ends right at the Village.",
+      "from": "14:45",
+      "to": "15:45",
+      "backup": {
+       "lift": "Strawberry Express Quad",
+       "runs": [
+        {
+         "name": "Rock Isle Road",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ],
+       "here": "",
+       "go": "",
+       "go2": ""
+      },
+      "go": "",
+      "go2": ""
+     }
+    ],
+    "lunch": {
+     "at": "12:00",
+     "place": "Village",
+     "why": "Warm up before the sunny afternoon.",
+     "go": "Ski to Goat's Eye base and ride the gondola up.",
+     "go2": "Ski to Goat's Eye base and ride the gondola up."
+    },
+    "bail_out": "Head for Strawberry or the Village; ride the gondola down if legs are done."
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Tin Can Alley",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wawa Bowl",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Treed, lower chair while wind chill is deepest.",
+      "from": "09:30",
+      "to": "10:50",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ],
+       "here": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine.",
+       "go": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine.",
+       "go2": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine."
+      },
+      "go": "",
+      "go2": ""
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Sunshine Coast",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wildfire",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "why": "Opened Sunday; good light from 11, fresh groomers.",
+      "from": "11:15",
+      "to": "12:30",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ],
+       "here": "Short green from Goat's Eye base to the Wolverine chair.",
+       "go": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine.",
+       "go2": ""
+      },
+      "go": "Banff Ave to the Jackrabbit chair, ride it, then Banff Ave to Goat's Eye base.",
+      "go2": "Banff Ave or Forget Me Not to Goat's Eye base."
+     },
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "South Divide",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "World Cup Downhill",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Clear sky and easing cold: time for the high, open runs.",
+      "from": "13:45",
+      "to": "15:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ],
+       "here": "South Divide, Green Run and Slush Cup to the Village.",
+       "go": "Ride the gondola up from Goat's Eye base.",
+       "go2": "Ride the gondola up from Goat's Eye base."
+      },
+      "go": "Ride the gondola up, then Strawberry and Rock Isle Road.",
+      "go2": "Ride the gondola up, then Strawberry and Rock Isle Road."
+     }
+    ],
+    "lunch": {
+     "at": "12:45",
+     "place": "Goat's Eye",
+     "why": "You're already there after Goat's Eye laps.",
+     "go": "",
+     "go2": "Banff Ave or Forget Me Not to Goat's Eye base."
+    },
+    "bail_out": "If cold bites up top, drop to Wawa or Wolverine trees."
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine Liftline",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Trapper's Trail",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Sheltered trees still holding powder during the coldest hours.",
+      "from": "09:30",
+      "to": "10:45",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Trees",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "Ski to Goat's Eye base and ride the gondola up.",
+       "go": "",
+       "go2": ""
+      },
+      "go": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below.",
+      "go2": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below."
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Goat Chicken Glade",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Gladerunner",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Opened Sunday; untracked trees. Ski with a partner, tree wells deep.",
+      "from": "11:00",
+      "to": "12:40",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "Short green from Goat's Eye base to the Wolverine chair.",
+       "go": "",
+       "go2": "Banff Ave to the Jackrabbit chair, ride it, then ski down to Wolverine."
+      },
+      "go": "Banff Ave or Forget Me Not to Goat's Eye base.",
+      "go2": "Banff Ave to the Jackrabbit chair, ride it, then Banff Ave to Goat's Eye base."
+     },
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "Bye Bye Bowl",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "North Divide",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "why": "Sunny bowl once the cold eases and the sky clears.",
+      "from": "13:55",
+      "to": "15:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Star Trek",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ],
+       "here": "South Divide, Green Run and Slush Cup to the Village.",
+       "go": "Ride the gondola up from Goat's Eye base.",
+       "go2": "Ride the gondola up from Goat's Eye base."
+      },
+      "go": "Ride the gondola up, then Strawberry and Rock Isle Road.",
+      "go2": "Ride the gondola up, then Strawberry and Rock Isle Road."
+     }
+    ],
+    "lunch": {
+     "at": "12:55",
+     "place": "Goat's Eye",
+     "why": "Right at the base after the glades.",
+     "go": "",
+     "go2": "Banff Ave or Forget Me Not to Goat's Eye base."
+    },
+    "bail_out": "If wind builds on the Divide, retreat to Wawa's trees."
+   }
+  }
+ },
+ "conditions": "46 cm in the past week up top, 3 of it in the last day, over a 106 cm base. Cold keeps it dry: soft groomers, powder still in the trees. Wind chill on the upper chairs near \u221232 until about noon, easing to \u221227 by 1 pm. Light wind, clearing sky. Holiday week. Goat's Eye opened on Sunday. High pressure holds through the week with sun and cloud. Only light flurries Thursday; no real snow in sight, though the second week is uncertain.",
+ "events": [
+  {
+   "date": "2026-12-01",
+   "end": "2026-12-31",
+   "title": "Cram the Cabin",
+   "time": "",
+   "note": "Free coffee or hot chocolate for food donation"
+  },
+  {
+   "date": "2026-12-24",
+   "end": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "end": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "",
+   "note": "$120 ticket in costume"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s club anthems, hip hop, pop"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-27",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather range"
+  },
+  {
+   "date": "2026-12-27",
+   "end": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic and dance classics"
+  },
+  {
+   "date": "2026-12-28",
+   "end": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull at the base"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s club anthems, hip hop, pop"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather range"
+  }
+ ],
+ "basis": {
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2026-12-22",
+ "format": 4,
+ "generated_utc": "2026-12-22T12:23:37Z",
+ "generated_local": "2026-12-22T06:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 20455,
+  "output": 2066,
+  "calls": 1
+ },
+ "n_today": 1
+}
