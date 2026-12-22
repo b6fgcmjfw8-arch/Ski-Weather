@@ -15,6 +15,7 @@ score of which models are most accurate for this hill.
 - **Elevation:** each model is queried at Base 1,660 m, Village 2,160 m and
   Summit 2,730 m. Rain/snow is split by wet-bulb temperature, and snow density
   (snow-to-liquid ratio) comes from the temperature at each elevation.
+  Temperatures are corrected by what Sunshine's own sensors showed over the past week.
 - **Blend:**
   - Days 0–2 weight the high-resolution models.
   - Days 3–6 mix global models and ensembles.

@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: update-forecast-refs/heads/main   # same group as the forecast job: never overlap
@@ -22,6 +20,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      unsaved: ${{ steps.save.outputs.unsaved }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,7 @@ jobs:
           for f in forecast.json obs.json verification.json; do
             curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f"
           done
-          for f in summary.json score_stats.json cams.json alerts.json today.json; do   # optional files
+          for f in summary.json score_stats.json cams.json alerts.json today.json lifts.json; do   # optional; lifts.json is kept if Sunshine's page can't be read
             curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f" || rm -f "site/data/$f"
           done
 
@@ -56,12 +56,15 @@ jobs:
         continue-on-error: true
         run: python -m pipeline.alerts --site site
 
+      - name: Install (no keys in this step)
+        continue-on-error: true
+        run: pip install -q anthropic==2.24.0 pillow==13.0.0
+
       - name: Lift lines from the webcams (Claude; 8:30 am-4:15 pm)
         continue-on-error: true   # a webcam problem must never stop the site updating
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then pip install -q anthropic pillow; fi
           python -m pipeline.cams --mode lines --history history --site site
 
       - name: Outlook for the ski day
@@ -69,13 +72,15 @@ jobs:
         run: python -m pipeline.today --site site
 
       - name: Commit lift history
+        id: save
         run: |
           cd history
           git config user.name "forecast-bot"
           git config user.email "forecast-bot@users.noreply.github.com"
           git add -A
           git commit -qm "lifts: $(date -u +%Y-%m-%dT%H:%MZ)" || echo "nothing to commit"
-          for i in 1 2 3 4 5 6; do git push -q origin data && break; sleep $((i*10)); git pull -q --rebase origin data || true; done
+          for i in 1 2 3 4 5 6; do git push -q origin data && saved=1 && break; sleep $((i*10)); git pull -q --rebase origin data || true; done
+          [ -n "$saved" ] || echo "unsaved=1" >> "$GITHUB_OUTPUT"
 
       - name: Stamp asset versions
         run: |
@@ -90,6 +95,9 @@ jobs:
   deploy:
     needs: lifts
     runs-on: ubuntu-latest
+    permissions:      # only this job can publish
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.first_try.outputs.page_url }}
@@ -103,3 +111,11 @@ jobs:
       - id: deployment
         if: steps.first_try.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  # The site still goes out, but a history that wasn't saved should show as a failed run
+  history-saved:
+    needs: lifts
+    if: needs.lifts.outputs.unsaved == '1'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The data branch refused every push; this run's history was not saved." && exit 1

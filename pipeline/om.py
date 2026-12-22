@@ -28,6 +28,10 @@ ENS_HOURLY = [
 UA = "ski-weather-dashboard/1.0 (personal, non-commercial)"
 
 
+# Past this, the last good copies are used: a hanging server must not eat the whole run
+DEADLINE = time.monotonic() + 420
+
+
 class DailyLimit(RuntimeError):
     pass
 
@@ -39,9 +43,13 @@ def _get(url, params, retries=3):
     full = f"{url}?{q}"
     last = None
     for attempt in range(retries):
+        left = DEADLINE - time.monotonic()
+        if left < 5:
+            last = f"{last or ''} (out of time)".strip()
+            break
         try:
             req = urllib.request.Request(full, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=min(60, left)) as r:
                 data = json.loads(r.read().decode("utf-8"))
             if isinstance(data, dict) and data.get("error"):
                 raise RuntimeError(data.get("reason", "error"))

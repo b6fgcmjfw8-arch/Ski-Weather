@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunshine Village Forecast</title>
+<meta name="description" content="Unofficial ski conditions for Sunshine Village, Banff: snow, wind and light for the next two weeks, lifts and runs open, and webcams.">
 <meta name="theme-color" content="#9cc3ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c1729" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
-<body>
+<body class="wait">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 10.5h16M4 15h10M4 19.5h7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
@@ -56,8 +57,8 @@
       <div class="sub" id="updated">Loading forecast…</div>
     </div>
     <nav class="seg" role="tablist" aria-label="Sections">
-      <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="false" data-tab="summary"><svg class="ti" aria-hidden="true"><use href="#i-text"/></svg><span>Summary</span></button>
-      <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="true" data-tab="forecast"><svg class="ti" aria-hidden="true"><use href="#i-flake"/></svg><span>Forecast</span></button>
+      <button role="tab" id="tab-btn-summary" aria-controls="tab-summary" aria-selected="true" data-tab="summary"><svg class="ti" aria-hidden="true"><use href="#i-text"/></svg><span>Summary</span></button>
+      <button role="tab" id="tab-btn-forecast" aria-controls="tab-forecast" aria-selected="false" data-tab="forecast"><svg class="ti" aria-hidden="true"><use href="#i-flake"/></svg><span>Forecast</span></button>
       <button role="tab" id="tab-btn-open" aria-controls="tab-open" aria-selected="false" data-tab="open"><svg class="ti" aria-hidden="true"><use href="#i-mtn"/></svg><span>Mountain</span></button>
       <button role="tab" id="tab-btn-radar" aria-controls="tab-radar" aria-selected="false" data-tab="radar"><svg class="ti" aria-hidden="true"><use href="#i-radar"/></svg><span>Radar</span></button>
     </nav>
@@ -65,7 +66,7 @@
   </div>
 </header>
 
-<main id="tab-summary" role="tabpanel" aria-labelledby="tab-btn-summary" hidden>
+<main id="tab-summary" role="tabpanel" aria-labelledby="tab-btn-summary">
   <div id="wx-alerts" hidden></div>
   <p class="day-note" id="day-note" hidden></p>
   <p class="ai-headline" id="ai-headline"></p>
@@ -103,7 +104,7 @@
   </div>
 </main>
 
-<main id="tab-forecast" role="tabpanel" aria-labelledby="tab-btn-forecast">
+<main id="tab-forecast" role="tabpanel" aria-labelledby="tab-btn-forecast" hidden>
   <div class="col">
     <section class="card hero-card" id="sec-now">
       <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-flake"/></svg>Snow report</h2><span class="stamp" id="report-time"></span></div>
@@ -112,7 +113,7 @@
     </section>
 
     <section class="card">
-      <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Next 14 days</h2>
+      <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-cal"/></svg>Next 2 weeks</h2>
         <button type="button" class="info-btn" id="score-info-btn" aria-expanded="false" aria-controls="score-info"><svg aria-hidden="true"><use href="#i-info"/></svg>Ski score</button></div>
       <div class="score-info" id="score-info" hidden></div>
       <div class="note" id="best"></div>
@@ -165,6 +166,7 @@
       <div class="card-head"><h2><svg class="hi" aria-hidden="true"><use href="#i-lift"/></svg>Lifts &amp; runs open</h2><span class="stamp" id="lifts-time"></span></div>
       <div class="tiles three" id="open-tiles"></div>
       <p class="note" id="groom-time" hidden></p>
+      <p class="note" id="lifts-note" hidden></p>
     </section>
 
     <section class="card">
@@ -224,6 +226,8 @@
     </div>
   </section>
 </main>
+
+<p class="credits">Unofficial, not affiliated with Sunshine Village. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://weather.gc.ca/" target="_blank" rel="noopener">Environment Canada</a> and <a href="https://rivers.alberta.ca/" target="_blank" rel="noopener">Alberta River Basins</a>.</p>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <dialog class="cam-dlg" id="cam-dlg" aria-label="Webcam">

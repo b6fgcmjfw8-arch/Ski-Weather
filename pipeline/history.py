@@ -16,8 +16,11 @@ import math
 import os
 import re
 import sys
+from zoneinfo import ZoneInfo
 
 from . import lifts, obs, scorelog
+
+TZ = ZoneInfo("America/Edmonton")
 
 BUCKETS = [("1 day", 1, 1), ("2–3 days", 2, 3), ("4–6 days", 4, 6), ("7–10 days", 7, 10), ("11–15 days", 11, 15)]
 
@@ -73,7 +76,12 @@ def update_obs(hist):
     # every reading kept by month, for checking the forecast temperatures later
     try:
         temps = obs.fetch_webcam_temps()
-        out["cam_temps"] = temps
+        # On the page: Alberta time (unless Sunshine has fixed its clock)
+        now_l = dt.datetime.now(TZ).replace(tzinfo=None)
+        def local(ts):
+            t = dt.datetime.fromisoformat(ts) + obs.SENSOR_LAG
+            return t.strftime("%Y-%m-%dT%H:%M") if t <= now_l + dt.timedelta(minutes=5) else ts
+        out["cam_temps"] = [{**x, "time": local(x["time"])} for x in temps]
         tpath = os.path.join(hist, "obs", "temps", f"{dt.date.today():%Y-%m}.json")
         tdb = jload(tpath, {})
         for x in temps:

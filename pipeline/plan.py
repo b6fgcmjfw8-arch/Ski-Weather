@@ -24,7 +24,7 @@ GONDOLA = "Gondola"
 OPEN_AT, CLOSE_AT = "09:30", "16:30"
 DEPENDABLE = {"Wolverine Express Quad", "Jackrabbit Fixed Grip Quad", "Wawa Fixed Grip Quad"}   # low and tucked away
 UNHEATED_HIGH = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # long, open, no bubble or seat heat
-DEEP_COLD = -32                         # wind chill on those chairs: not first thing in the morning
+DEEP_COLD = -32                         # wind chill on those chairs: too cold at any hour
 LUNCH_MIN = 40
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
 DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee|\b(keeps?|stays?) (running|turning|spinning)|won't (close|stop|go on hold)", re.I)
@@ -59,7 +59,7 @@ TRAVEL = {
     ("divide", "village"): (15, "South Divide, Green Run and Slush Cup to the Village."),
     ("divide", "lower"): (25, "Ski to the Village, then Banff Ave to the Jackrabbit chair."),
     ("divide", "goat"): (35, "Ski to the Village, Banff Ave to Jackrabbit, ride it, then Banff Ave."),
-    ("divide", "teepee"): (25, "Highway One or Green Run toward the Village, then Barners."),
+    ("divide", "teepee"): (25, "World Cup Downhill or Green Run, then Barners."),
 }
 FIRST = {"goat": "Get off the gondola at Goat's Eye mid-station.", "lower": "Get off the gondola at Goat's Eye mid-station; the Wolverine chair is just below."}
 
@@ -224,8 +224,8 @@ def unfit(name, f, level, lift, wx, a, terr, backup=False):
         return f"{name} is a poor choice in flat light"
     if "wind" in f["avoid_in"] and wind >= (HOLD_POSSIBLE if level == "beginner" else HOLD_LIKELY):
         return f"{name} is no fun in {wind} km/h wind"
-    if chair <= DEEP_COLD and lift in UNHEATED_HIGH and a < 11:
-        return f"the {lift} feels like {chair} C then: start lower and go up after 11:00"
+    if chair <= DEEP_COLD and lift in UNHEATED_HIGH:
+        return f"the {lift} feels like {chair} C then: use a lower lift, or go up once it is milder"
     return None
 
 

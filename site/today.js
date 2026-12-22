@@ -79,7 +79,8 @@ const groomTxt = (x, c) => { const seen = ((LIFTS && LIFTS.groomed_seen) || {}).
 const both = (tags) => (tags.length !== 2 ? tags[0] : tags[0] === "Not groomed" ? "Neither groomed" : tags[0].replace(/^Groomed/, "Both groomed"));
 function liftDown(name, c) {   // "" when running, else "closed" or "on hold"
   const l = LIFTS && LIFTS.lifts.find((x) => x.name === name);
-  if (!live(c) || c.m < mins(T.lifts_open || "09:30") + 15 || !l || l.status === "Open") return "";
+  // Chairs start at 9:30; the gondola runs from 8, so its status counts as soon as today's report is in
+  if (!live(c) || (name !== "Gondola" && c.m < mins(T.lifts_open || "09:30") + 15) || !l || l.status === "Open") return "";
   return /stand/i.test(l.status) ? "on hold" : "closed";
 }
 const marker = (lv) => { const [cls, lbl] = helpers.LEVEL[lv] || ["", ""]; return `<span class="lvl ${cls}" role="img" aria-label="${lbl}"></span>`; };
@@ -99,8 +100,8 @@ const running = (c) => SHELTERED.filter((n) => LIFTS.lifts.some((l) => helpers.s
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 // ---------------------------------------------------------------- hourly strip
-const sky = (x) => (x.vis === "poor" && x.snow < 0.1 ? "fog" : x.snow >= 1 ? "snow-heavy" : x.snow >= 0.1 ? "snow" : x.cloud >= 75 ? "cloud" : x.cloud >= 30 ? "partly" : "sun");
-const SKY_LBL = { fog: "fog", "snow-heavy": "heavy snow", snow: "snow", cloud: "cloudy", partly: "sun and cloud", sun: "sunny" };
+const sky = (x) => (x.rain >= 0.2 ? "rain" : x.vis === "poor" && x.snow < 0.1 ? "fog" : x.snow >= 1 ? "snow-heavy" : x.snow >= 0.1 ? "snow" : x.cloud >= 75 ? "cloud" : x.cloud >= 30 ? "partly" : "sun");
+const SKY_LBL = { rain: "rain", fog: "fog", "snow-heavy": "heavy snow", snow: "snow", cloud: "cloudy", partly: "sun and cloud", sun: "sunny" };
 function strip(c) {
   const H = T.hours, n = H.length, cell = (x) => (c.m == null ? "" : c.closed || c.m >= (x.h + 1) * 60 ? "past" : c.m >= x.h * 60 ? "now" : "");
   const span = (cls, k, body) => `<td colspan="${k}"${cls ? ` class="${cls}"` : ""}>${body}</td>`;
@@ -154,8 +155,8 @@ function holds(c) {
 // ---------------------------------------------------------------- cards
 function renderOutlook(c) {
   $("#today-card").innerHTML = `<div class="card-head"><h2>${icon("i-clock")}${c.dayWord}, ${dayDate(T.for_date)}</h2><span class="stamp">Updated ${c.stamp(T.written_local)}</span></div>
-    <p class="answer">${icon(T.snow.state === "none" ? "i-sun" : "i-flake", `ans${T.snow.state === "none" ? " dry" : ""}`)}<span><b>${esc(T.snow.text)}</b>${T.snow.detail ? `<small>${esc(T.snow.detail)}</small>` : ""}</span></p>
-    ${T.outlook ? `<p class="outlook">${esc(holds(c) ? T.outlook.replace("Upper lifts may go on wind hold.", "") : T.outlook)}</p>` : ""}
+    <p class="answer">${icon(T.snow.state === "none" ? "i-sun" : T.snow.state === "rain" ? "i-cloud" : "i-flake", `ans${T.snow.state === "none" ? " dry" : ""}`)}<span><b>${esc(T.snow.text)}</b>${T.snow.detail ? `<small>${esc(T.snow.detail)}</small>` : ""}</span></p>
+    ${T.outlook ? `<p class="outlook">${esc(holds(c) ? T.outlook.replace(/Upper lifts may (go on wind hold|close because of wind)\./, "") : T.outlook)}</p>` : ""}
     ${strip(c)}${facts(c)}${holds(c)}`;
 }
 
@@ -239,7 +240,7 @@ export function renderToday(day, sum, lifts, h) {
   k.innerHTML = `${icon("i-moon")}<span>Lifts have closed for the day. The suggestion for tomorrow isn’t written yet.</span>`;
   renderOutlook(c); buildLevels(); renderPlan(c);
   // For the Conditions card: lifts its text names that have stopped since it was written
-  const said = ((sum && sum.writeup) || []).map((p) => p.text).join(" ").split(/(?<=[.!?;])\s+/).filter((x) => !/clos|hold/i.test(x)).join(" "), at = (sum && sum.generated_local) || "";
+  const said = ((sum && sum.writeup) || []).map((p) => p.text).join(" ").replace(/([.!?;])\s+/g, "$1\n").split("\n").filter((x) => !/clos|hold/i.test(x)).join(" "), at = (sum && sum.generated_local) || "";
   const was = at >= `${T.for_date}T09:45` ? new Set((sum.basis || {}).down || []) : new Set();
   const off = c.closed ? [] : liftsDown(c).filter(([n, , full]) => !was.has(full) && names(said, n));
   return off.length ? `Since this was written: ${list(off.map(([n, d]) => `${n} ${d}`))}.` : "";

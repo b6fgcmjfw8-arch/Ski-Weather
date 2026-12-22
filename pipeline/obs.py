@@ -6,6 +6,7 @@
   snow water equivalent (SW, mm) and precipitation (PC, mm per 15 min), last ~5 days.
   Provisional data, Government of Alberta.
 """
+import datetime as dt
 import html
 import json
 import re
@@ -145,6 +146,10 @@ def swe_at(sw, ts, window_h=1):
 
 
 # ------------------------------------------------------------------ lifts & trails
+
+# Sunshine's sensors stamp their readings in standard time, an hour behind Alberta's clocks
+# (UTC-6 all year since 2026). The stored history keeps their own stamps.
+SENSOR_LAG = dt.timedelta(hours=1)
 
 WEBCAMS_URL = "https://www.skibanff.com/the-mountain/mountain-report/webcams"
 

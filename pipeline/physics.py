@@ -68,8 +68,10 @@ def partition(precip_mm, t, rh, wind):
 
 
 def wind_chill(t, wind_kmh):
-    if t is None or wind_kmh is None or t > 10 or wind_kmh < 5:
+    if t is None or wind_kmh is None or t > 10:
         return t
+    if wind_kmh < 5:      # Environment Canada's low-wind formula: meets the usual one at 5 km/h
+        return t + (-1.59 + 0.1345 * t) / 5 * wind_kmh
     v = wind_kmh ** 0.16
     return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v
 

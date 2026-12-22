@@ -123,7 +123,19 @@ ENS_PARENT = {"ecmwf_ifs025": "ecmwf_aifs025_single", "gfs_seamless": "gfs_globa
               "icon_seamless": "icon_seamless", "ukmo_global_ensemble_20km": "ukmo_seamless"}
 
 
-def resort_report(hist_dir="history"):
+REPORT_MAX_DAYS = 10     # an older snow report says nothing about the base or the snow now
+
+
+def resort_report(hist_dir="history", now_local=None):
+    """The latest report, unless it's too old to go by."""
+    rep = _resort_report(hist_dir)
+    if rep and now_local and rep.get("at") and rep["at"] < (now_local - dt.timedelta(days=REPORT_MAX_DAYS)).strftime("%Y-%m-%dT%H:%M"):
+        print(f"resort report from {rep['at']} is too old: ignored", file=sys.stderr)
+        return None
+    return rep
+
+
+def _resort_report(hist_dir="history"):
     """Sunshine's snow report: {"at" (local ISO), "source", "upper": {...}, "mid": {...}}.
 
     Fresh scrape first; if that fails, the last report saved on the data branch.
@@ -165,6 +177,66 @@ def last_snow_day(report, hist_dir="history"):
     if report and report.get("at"):
         db = {**db, report["at"][:16]: report}
     return max((k for k, v in db.items() if ((v.get("mid") or {}).get("h24") or 0) >= score.SNOW_DAY_CM), default=None)
+
+
+def load_sensors(hist_dir, now_utc):
+    """Sunshine's on-mountain temperatures of the last week: [(local time, elevation m, C)]."""
+    out, tz = [], ZoneInfo("America/Edmonton")
+    now_l = now_utc.astimezone(tz).replace(tzinfo=None)
+    for back in (7, 0):
+        p = os.path.join(hist_dir, "obs", "temps", f"{(now_l - dt.timedelta(days=back)):%Y-%m}.json")
+        try:
+            with open(p) as f:
+                db = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for k, v in db.items():
+            ts, elev = k.split("|")
+            t = dt.datetime.fromisoformat(ts) + obs.SENSOR_LAG
+            if now_l - dt.timedelta(days=7) <= t <= now_l + dt.timedelta(minutes=5):
+                out.append((t, int(elev), v))
+    return sorted(set(out))
+
+
+TEMP_FIX_MAX = 2.5           # C: a bigger gap than this is more likely a bad sensor
+VILLAGE_SENSORS, TOP_SENSORS = (2050, 2150), (2550, 2800)
+
+
+def temp_lean(sensors, hourly, tindex, elev):
+    """How much warmer (+) or colder the mountain has been than the forecast this past week, by
+    point: {"base", "mid", "summit"}. Each hour counts once, and few days of readings count for less."""
+    pts = sorted(((elev[p], p) for p in hourly))
+    def model(t, z):
+        i, f = tindex.get(t.strftime("%Y-%m-%dT%H:00")), t.minute / 60
+        if i is None:
+            return None
+        v = []
+        for e, p in pts:
+            a = hourly[p]["temp"]
+            if i + 1 >= len(a) or a[i] is None or a[i + 1] is None:
+                return None
+            v.append((e, a[i] * (1 - f) + a[i + 1] * f))
+        for (z0, t0), (z1, t1) in zip(v, v[1:]):
+            if z <= z1 or z1 == v[-1][0]:
+                return t0 + (t1 - t0) * (z - z0) / (z1 - z0)
+        return v[0][1]
+    def lean(lo, hi):
+        by = {}
+        for t, z, v in sensors or []:
+            m = model(t, z) if lo <= z <= hi else None
+            if m is not None and abs(v - m) < 12:      # further off is a broken sensor
+                by.setdefault((z, t.strftime("%Y-%m-%dT%H")), []).append(v - m)
+        days = {k[1][:10] for k in by}
+        if len({k[1] for k in by}) < 24 or len(days) < 3:
+            return 0.0
+        at = {}
+        for (z, _), x in by.items():
+            at.setdefault(z, []).append(sum(x) / len(x))
+        mids = sorted(sorted(x)[len(x) // 2] for x in at.values())   # each sensor's usual gap
+        v = mids[len(mids) // 2] * len(days) / (len(days) + 1)
+        return round(max(-TEMP_FIX_MAX, min(TEMP_FIX_MAX, v)), 1)
+    low, top = lean(*VILLAGE_SENSORS), lean(*TOP_SENSORS)
+    return {p: top if p == pts[-1][1] else low for _, p in pts}
 
 
 def load_pillow(hist_dir="history"):
@@ -228,7 +300,7 @@ def observed_snow(H, times, report, pillow, now_i, max_age_h=36):
 
 
 def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=None, pillow=None,
-          last_snow=None, cam_readings=None):
+          last_snow=None, cam_readings=None, sensors=None):
     stale = stale or {}
     tz = ZoneInfo(cfg["timezone"])
     now_local = now_utc.astimezone(tz)
@@ -420,6 +492,20 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
                         H[var][i] = target / len(idxs)
         hourly[p] = H
 
+    # The models run cold here: move every temperature by the gap Sunshine's own sensors have
+    # shown over the past week. Snowfall amounts, worked out above, are left as they were.
+    try:
+        lean = temp_lean(sensors, hourly, tindex, {q["key"]: q["elev"] for q in cfg["points"]})
+    except Exception as e:  # noqa: BLE001  never let this break the build
+        print(f"temperature correction skipped: {e}", file=sys.stderr)
+        lean = {p: 0.0 for p in pts}
+    print(f"temperature correction: {lean}", file=sys.stderr)
+    # In full for 5 days, easing to half by day 10: a week's lean says less about week two
+    fade = [min(1.0, max(0.5, 1 - (lead_of(t[:10]) - 5) * 0.1)) for t in times]
+    for p in pts:
+        for series in [hourly[p]] + [det[m][p] for m in det] + [mm for e in ens for mm in ens[e][p]]:
+            series["temp"] = [None if v is None else v + lean[p] * f for v, f in zip(series["temp"], fade)]
+
     # Past snow at the Village: what was measured, not what the models guessed -------
     snow_obs = None
     try:
@@ -461,6 +547,9 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
     felt = [None if g is None and r is None else max(g or 0, 0.8 * (r or 0)) for g, r in zip(Sm["gust"], Sm["w700"])]
     surface = {p: score.track_surface({**hourly[p], "_times": times, "_felt": felt}) for p in pts}
 
+    # Runs from one weather centre lean the same way: one voice when asking "do the models agree?"
+    centre = {m["id"]: m.get("provider", m["id"]) for m in cfg["ensemble_models"] + cfg["deterministic_models"]}
+
     # Scenario pool for the rating: every deterministic run and ensemble member is a
     # possible future, weighted like the blend for that day's tier.
     def scenario_pool(d, p):
@@ -478,7 +567,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
         pool = []
         for m, w in dw.items():
             P, Sm = det[m][p], det[m].get("summit", det[m][p])
-            pool.append({"w": dshare * w, "kind": "det", "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
+            pool.append({"w": dshare * w, "kind": "det", "src": centre.get(m, m), "snow": P["snow"], "rain": P["rain"], "temp": P["temp"],
                          "wind": P["wind"], "cloud": P["cloud"], "cloud_low": P["cloud_low"], "vis": P["vis"],
                          "gust": Sm["gust"], "w700": Sm["w700"], "wind_s": Sm["wind"],
                          "ghi": P["ghi"], "dni": P["dni"], "dhi": P["dhi"], "rh": P.get("rh")})
@@ -490,7 +579,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
             w700 = (det[par].get("summit", det[par][p]).get("w700") if par in det else None)
             pairs = [(mm, sums[k] if k < len(sums) else mm) for k, mm in enumerate(mids) if covers(mm["snow"])]
             for mm, sm in pairs:
-                pool.append({"w": eshare * w / len(pairs), "kind": "ens", "snow": mm["snow"], "rain": mm["rain"],
+                pool.append({"w": eshare * w / len(pairs), "kind": "ens", "src": centre.get(par or e, e), "snow": mm["snow"], "rain": mm["rain"],
                              "temp": mm["temp"], "wind": mm["wind"], "cloud": mm["cloud"], "gust": sm["gust"],
                              "wind_s": sm["wind"], "ghi": mm.get("ghi"), "rh": mm.get("rh"), "w700": w700})
         return pool
@@ -636,7 +725,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
                 sn, pr = day_sum(dd[p]["snow"], w, 24), day_sum(dd[p]["precip"], w, 24)
                 if pr is None:
                     continue
-                tt = [dd[p]["temp"][i] for i in day_idx.get(d, []) if dd[p]["temp"][i] is not None]
+                tt = [dd[p]["temp"][i] - lean[p] * fade[i] for i in day_idx.get(d, []) if dd[p]["temp"][i] is not None]   # as the model had it
                 ap["models"].setdefault(mid, {})[d] = [r1(sn), r1(pr), r1(max(tt)) if tt else None,
                                                         r1(min(tt)) if tt else None]
         archive["points"][p] = ap
@@ -650,7 +739,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
         "hourly": hourly_out, "models_hourly": models_hourly,
         "days": days_out, "recent": recent, "snow_obs": snow_obs, "plume": plume, "storm_watch": storms,
         "models": model_meta, "ensembles": ens_meta, "errors": errors, "stale": stale,
-        "weights": cfg["weights"],
+        "weights": cfg["weights"], "temp_fix": lean,
     }
 
 
@@ -817,11 +906,12 @@ def main():
     if not det:
         print("No deterministic data (fresh or cached <18 h); keeping the previous site.", file=sys.stderr)
         sys.exit(1)
-    report = None if args.no_base else resort_report(args.history)
+    report = None if args.no_base else resort_report(args.history, now.astimezone(ZoneInfo(cfg["timezone"])))
     base = base_from(report)
     print(f"base depth: {base}", file=sys.stderr)
     out = build(cfg, det, ens, errors, now, stale, base=base, report=report, pillow=load_pillow(args.history),
-                last_snow=last_snow_day(report, args.history), cam_readings=cams.all_readings(args.history))
+                last_snow=last_snow_day(report, args.history), cam_readings=cams.all_readings(args.history),
+                sensors=load_sensors(args.history, now))
     out["base"] = base
     archive = out.pop("_archive")
     os.makedirs(os.path.dirname(args.out), exist_ok=True)

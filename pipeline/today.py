@@ -246,7 +246,7 @@ def outlook_text(light, left, fog_up=False):
     dim = [s["h"] for s in left if s.get("dim") and s["h"] < 12]
     bits = [line, sky, f"Dim until about {clock(max(dim) + 1)}, while the sun is still low." if dim and not worst else ""]
     if max(s["wind_top"] for s in left) >= 50:
-        bits.append("Upper lifts may go on wind hold.")
+        bits.append("Upper lifts may close because of wind.")
     return " ".join(b for b in bits if b)
 
 
@@ -287,7 +287,7 @@ def views(C, now_utc):
             out.append(f"{word} everywhere the webcams look.")
         elif at:
             out.append(f"{word} at {', '.join(at[:-1]) + ' and ' if at[1:] else ''}{at[-1]}.")
-    return {"at": L["at"], "text": " ".join(out), "fog_up": any(P.get(k, {}).get("sky") == "fog" for k in ("angel", "standish"))}
+    return {"at": L["at"], "text": " ".join(out), "village": (P.get("village") or {}).get("sky"), "fog_up": any(P.get(k, {}).get("sky") == "fog" for k in ("angel", "standish"))}
 
 
 def build(site, now_utc):
@@ -311,6 +311,9 @@ def build(site, now_utc):
         at = dt.datetime.fromisoformat(sky["at_utc"].replace("Z", "+00:00"))
         if (now_utc - at).total_seconds() / 60 <= CAM_FRESH_MIN:
             cam = {"at": sky["at"], "sky": v.get("sky"), "snowing": v.get("snowing")}
+    V = None if roll else views(C, now_utc)
+    if V and V["village"] and (not cam or V["at"] > cam["at"]):      # the half-hour reading is newer
+        cam = {"at": V["at"], "sky": V["village"], "snowing": (cam or {}).get("snowing")}
 
     slots = []
     for h in SLOTS:
@@ -319,7 +322,7 @@ def build(site, now_utc):
         snow, cloud = M["snow"][i + 1] or 0, mean(M["cloud"]) or 0
         see = (M.get("see") or [None] * len(T))[i + 1]
         winds = [max(S["gust"][k] or 0, 0.8 * (S["w700"][k] or 0)) for k in (i, i + 1)]
-        slots.append({"h": h, "snow": round(snow, 1), "cloud": round(cloud), "see": see_grade(see, cloud, snow),
+        slots.append({"h": h, "snow": round(snow, 1), "rain": round(M["rain"][i + 1] or 0, 1), "cloud": round(cloud), "see": see_grade(see, cloud, snow),
                       "temp": round(mean(M["temp"])), "feels": round(mean(M["feels"])),
                       "temp_top": round(mean(S["temp"])),
                       "chair_top": round(chair_chill(S, i)),
@@ -350,6 +353,8 @@ def build(site, now_utc):
         snow["before_cm"] = round(sum(x or 0 for x in M["snow"][now_i + 1:ix[f"{day}T09:00"] + 1]), 1)
     else:
         snow["fell_cm"] = round(sum(x or 0 for x in M["snow"][ix[f"{day}T06:00"]:now_i + 1]), 1)
+    since = ix.get((dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat() + "T17:00")
+    down = 0 if roll or since is None else sum(x or 0 for x in M["snow"][since + 1:min(now_i, ix[f"{day}T09:00"]) + 1])
     snow["head"], snow["text"] = snow_text(snow, day, now_l, night)
     before = round(snow.get("before_cm", 0))
     if before >= 2 and snow["state"] == "dry":
@@ -359,15 +364,27 @@ def build(site, now_utc):
     # Measured overnight snow first, once this morning's report is in
     rep = (load(site, "obs.json") or {}).get("resort") or {}
     got = (rep.get("upper") or {}).get("overnight")
-    if not night and got and got >= 1 and (rep.get("updated_iso") or "")[:10] == day:
+    fell = ""
+    if not roll and got is not None and (rep.get("updated_iso") or "")[:10] == day:
         snow["overnight_cm"] = got
-        snow["text"] = f"{round(got)} cm overnight. {snow['text']}".strip()
+        fell = f"{round(got)} cm overnight" if got >= 1 else ""
+    elif not roll and down >= 1 and now_l.hour < 12:      # no report yet this morning
+        fell = f"About {round(down)} cm overnight"
+    if fell and round(got if "overnight_cm" in snow else down) >= 2:      # new snow is the headline
+        snow["head"], snow["text"] = fell, f"{snow['head']}. {snow['text']}".strip()
+    elif fell:
+        snow["text"] = f"{fell}. {snow['text']}".strip()
+    # Rain on the ski day outranks everything else
+    wet = [s["h"] for s in slots if s["rain"] >= 0.2 and not s["past"]]
+    if wet:
+        said = "" if snow["head"].startswith("No ") else f"{snow['head']}. "
+        snow["head"], snow["text"] = f"Rain {span(wet[0], wet[-1] + 1)}" if len(wet) > 1 else f"Rain around {clock(wet[0])}", f"{said}{snow['text']}".strip()
+        snow["state"] = "rain"
     light = dict(zip(("head", "text"), light_text(left, rest=left[0]["h"] >= 11)))
     wind = max(s["wind_top"] for s in left)
     cold = min(left, key=lambda s: s["feels"])
     warm = max(left, key=lambda s: s["feels"])
     d = next((x for x in F["days"] if x["date"] == day), {})
-    V = None if roll else views(C, now_utc)
     return {
         "generated_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "lifts_open": LIFTS_OPEN, "lifts_close": LIFTS_CLOSE,
         "outlook": outlook_text(light, left, bool(V and V["fog_up"])), "best": best_windows(left),

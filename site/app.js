@@ -26,7 +26,6 @@ const SKY_SVG = {
 };
 const skyIcon = (k) => (SKY_SVG[k] ? `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${SKY_SVG[k]}</svg>` : "");
 const useIcon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-const WARN_SVG = `<svg class="hold" viewBox="0 0 24 24" aria-label="Lift hold risk"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="currentColor"/><path d="M12 9v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#fff"/></svg>`;
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -81,10 +80,13 @@ const confDots = (c) => {
 };
 
 // ---------------------------------------------------------------- render
+// The clock at Sunshine, whatever zone the phone is in: "2026-12-21T08:35:00.000Z" (Alberta stays on UTC-6)
+const nowL = () => new Date(Date.now() - 6 * 36e5).toISOString();
 function renderHeader() {
   $("#resort-name").textContent = F.resort.name;
-  const g = F.generated_local;
-  $("#updated").textContent = `Updated ${dayShort(g)} ${fmtHour(hourOf(g))}`;
+  const g = F.generated_local, old = Math.floor((Date.now() - Date.parse(F.generated_utc)) / 36e5);
+  // Hourly updates: more than 3 hours means they have stopped, so say so
+  $("#updated").innerHTML = old >= 3 ? `<span class="stale">Forecast is ${old < 48 ? `${old} hours` : `${Math.floor(old / 24)} days`} old</span>` : `Updated ${dayShort(g)} ${fmtHour(hourOf(g))}`;
 }
 
 function renderRecent() {
@@ -129,7 +131,7 @@ function newSnowLine(d) {
   const s = d.points[ELEV].snow || {};
   if (s.p50 == null) return "";
   const lo = Math.round(s.p10 ?? s.p50), hi = Math.round(s.p90 ?? s.p50);
-  return `<div class="conf-line">New snow that day: ${hi < 1 ? "none" : `${Math.round(s.p50)} cm${hi > lo ? ` (likely ${lo}–${hi})` : ""}`}</div>`;
+  return `<div class="conf-line">New snow that day: ${hi < 1 ? "none" : `${Math.round(s.p50)} cm${hi > lo ? ` (likely ${lo}–${hi})` : ""}`}${d.confidence ? ` · ${confDots(d.confidence)} ${d.confidence.level.toLowerCase()} confidence` : ""}</div>`;
 }
 
 function feelsLine(P) {
@@ -154,7 +156,7 @@ const useSpoil = (id, t) => `<span title="${t}"><svg class="hi" aria-hidden="tru
 // highest score. (Snow-amount confidence isn't used: it says how sure the snow total
 // is, not how sure the day is to be good.)
 function bestDays() {
-  const late = hourOf(F.generated_local) >= 15;
+  const late = +nowL().slice(11, 13) >= 15;
   const cand = upcoming().filter((d) => d.lead <= 7 && !(late && d.lead === 0));
   const anyGreat = cand.some((d) => (d.rating.p_great || 0) >= 0.15);
   const v = (d) => (anyGreat ? (d.rating.p_great || 0) + d.rating.score / 1e4 : d.rating.score);
@@ -173,7 +175,7 @@ function detailHTML(d) {
   const W = R.weights || { fresh: 30, wind: 20, vis: 20, temp: 15, surface: 15 };
   const parts = [["Fresh snow", R.parts.fresh, W.fresh], ["Visibility", R.parts.vis, W.vis], ["Wind", R.parts.wind, W.wind], ["Temperature", R.parts.temp, W.temp], ["Surface", R.parts.surface, W.surface]];
   return `<div class="ddetail">
-    ${C ? `<div class="conf-line">${confDots(C)} ${C.level} confidence · ${isRange(d) ? `likely score ${rangeTxt(d)}` : R.label}</div>` : ""}
+    ${C ? `<div class="conf-line"><b>${isRange(d) ? `Likely score ${rangeTxt(d)}` : R.label}</b></div>` : ""}
     ${newSnowLine(d)}
     ${feelsLine(d.points[ELEV])}
     <ul class="reasons">${R.reasons.map((x) => `<li>${x}</li>`).join("") || "<li>Nothing notable</li>"}</ul>
@@ -182,7 +184,7 @@ function detailHTML(d) {
 }
 
 function renderDays() {
-  const days = upcoming();
+  const days = upcoming().filter((d) => d.lead < 14);
   const S = F.storm_watch;
   const stormP = Object.fromEntries(((S && S.days) || []).map((x) => [x.date, x.p15]));
   const wrap = $("#days");
@@ -204,7 +206,6 @@ function renderDays() {
       const [bg, ink] = stormShade(sp);
       chip = `<span class="chip" style="background:${bg};color:${ink}" title="Storm potential: ${Math.round(sp * 100)}% chance of ${S.storm_cm}+ cm over the 3 days around this day">Storm ${Math.round(sp * 100)}%</span>`;
     }
-    const hold = d.rating.flags.includes("lift-hold") ? WARN_SVG : "";
     const open = d.date === state.day;
     const bar = P.tmin != null && P.tmax != null
       ? `<span class="bar" aria-hidden="true"><i style="left:${pct(P.tmin)}%;right:${(100 - pct(P.tmax)).toFixed(1)}%;background:linear-gradient(90deg,${tempColor(P.tmin)},${tempColor(P.tmax)})"></i></span>`
@@ -213,7 +214,7 @@ function renderDays() {
       <div class="dn"><b>${dayName(d)}</b><small>${dateShort(d.date)} ${confDots(d.confidence)}</small></div>
       <div class="sk">${skyIcon(d.sky)}</div>
       <div class="sc">${scoreMark(d)}</div>
-      <div class="sn"><div class="amt">${snowTxt}${hold}</div>${chip}${spoil ? `<div class="spoil">${spoil}</div>` : ""}</div>
+      <div class="sn"><div class="amt">${snowTxt}</div>${chip}${spoil ? `<div class="spoil">${spoil}</div>` : ""}</div>
       <div class="tt"><span class="trange" aria-label="High ${deg(P.tmax)}, low ${deg(P.tmin)}"><span class="lo">${deg(P.tmin)}</span>${bar}<span class="hi">${deg(P.tmax)}</span></span>${P.feels_lift != null ? `<small class="fl">feels ${deg(P.feels_lift)}</small>` : ""}</div>
     </button>${open ? detailHTML(d) : ""}`;
   }).join("");
@@ -221,10 +222,10 @@ function renderDays() {
   // Headlines: best bet in the next 7 days, and any storm potential
   const [best, second] = bestDays();
   let h = best ? `<span class="line best">${ring(best.rating.score, true)}<span><small>Best bet · next 7 days</small><b>${dayName(best)}</b> ${dateShort(best.date)}${second ? `<small class="nb2">Next best: ${nextBest(best, second)}</small>` : ""}</span></span>` : "";
-  const storms = (S && S.storms) || [];
+  const storms = ((S && S.storms) || []).filter((st) => days.length && st.start <= days[days.length - 1].date && st.end >= days[0].date);
   for (const st of storms) {
     const open = stormOpen === st.start;
-    h += `<button type="button" class="line storm" data-st="${st.start}" aria-expanded="${open}"><span class="sicon">${useIcon("i-flake")}</span><span class="txt"><small>Storm potential</small><b>${dayShort(st.start)}–${dayShort(st.end)}, ${dateShort(st.start)}–${ymd(st.end)[2]}</b>${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span><svg class="chev" aria-hidden="true"><use href="#i-next"/></svg></button>`;
+    h += `<button type="button" class="line storm" data-st="${st.start}" aria-expanded="${open}"><span class="sicon">${useIcon("i-flake")}</span><span class="txt"><small>Storm potential</small><b>${dateSpan(st.start, st.end)}</b>${Math.round(st.p15 * 100)}% chance of ${S.storm_cm}+ cm, ~${r0(st.med)} cm</span><svg class="chev" aria-hidden="true"><use href="#i-next"/></svg></button>`;
   }
   const openSt = storms.find((st) => st.start === stormOpen);
   if (openSt) {
@@ -237,8 +238,13 @@ function renderDays() {
   }));
 
   wrap.querySelectorAll(".drow").forEach((b) => b.addEventListener("click", () => {
+    const top = b.getBoundingClientRect().top;
     state.day = state.day === b.dataset.d ? null : b.dataset.d;
     renderDays();
+    // The day above may have closed: keep the tapped row under the finger, and the focus on it
+    const row = wrap.querySelector(`.drow[data-d="${b.dataset.d}"]`);
+    row.focus({ preventScroll: true });
+    window.scrollBy({ top: row.getBoundingClientRect().top - top, behavior: "instant" });
   }));
 }
 
@@ -330,7 +336,7 @@ const DAYS = 7;
 function renderSnowTotals() {
   const P = F.plume;
   const k7 = Math.min(P.blend.length - 1, (DAYS * 24) / P.step_h);
-  const k14 = P.blend.length - 1;
+  const k14 = Math.min(P.blend.length - 1, (14 * 24) / P.step_h);
   const tile = (lbl, k) => {
     const b = P.blend[k];
     const lo = Math.min(P.p10[k] ?? b, b), hi = Math.max(P.p90[k] ?? b, b);
@@ -504,7 +510,7 @@ function setupScoreInfo() {
       box.innerHTML = `<p>How good a day is likely to be for skiing, out of 100.</p>
         <div class="si-tiers">${tiers.map(([v, n, r]) => `<span>${ring(v)}<b>${n}</b>${r ? ` ${r}` : ""}</span>`).join("")}</div>
         <p class="si-parts">Fresh snow ${W.fresh} · Wind ${W.wind} · Visibility ${W.vis} · Temperature ${W.temp} · Surface ${W.surface}</p>
-        <p class="si-tip spoil">${useSpoil("i-wind", "Windy")} ${useSpoil("i-flat", "Flat light")} mark what could spoil a day. Tap a day for its breakdown.</p>
+        <p class="si-tip spoil">${useSpoil("i-wind", "Windy")} ${useSpoil("i-flat", "Flat light")} mark what could spoil a day. The dots beside the date show how sure the snow amount is. Tap a day for its breakdown.</p>
         <p class="si-parts">Wind that may stop lifts, whiteouts, rain and deep cold hold a day's score down. From day ${RANGE_LEAD} you see a likely range, not one score.</p>`;
     }
     box.hidden = !open;
@@ -527,14 +533,14 @@ const LEVEL = { "Easiest": ["green", "Easiest"], "More Difficult": ["blue", "Mor
 const LEVEL_ORDER = ["Easiest", "More Difficult", "Most Difficult", "Experts Only"];
 const statusChip = (st) => {
   const k = (st || "").toLowerCase();
-  return `<span class="st ${k}"><span class="dot"></span>${st || "–"}</span>`;
+  return `<span class="st ${esc(k)}"><span class="dot"></span>${esc(st || "–")}</span>`;
 };
 function shortLift(n) {
   return n.replace(/ (Luxury )?(Express |Fixed Grip )?(Quad|Six Pack|Conveyor)$/i, (m) => (/Conveyor/i.test(m) ? " (carpet)" : ""));
 }
 function stampFor(iso) {
   if (!iso) return "";
-  const today = (F && F.generated_local ? F.generated_local : iso).slice(0, 10);
+  const today = nowL().slice(0, 10);
   const when = iso.slice(0, 10) === today ? "" : `${dayShort(iso)} `;
   const hh = hourOf(iso), mm = iso.slice(14, 16);
   return `${when}${hh % 12 || 12}:${mm} ${hh < 12 ? "am" : "pm"}`;
@@ -600,7 +606,7 @@ function renderNow() {
       w != null ? `wind up top ~${Math.round(w)} km/h` : "",
       sky && SNOWING_TXT[v.snowing] ? SNOWING_TXT[v.snowing] : "",
       sky && sky.assiniboine && sky.assiniboine.shown && PEAKS_TXT[sky.assiniboine.distant_peaks] ? PEAKS_TXT[sky.assiniboine.distant_peaks] : ""].filter(Boolean);
-    if (F) items.push(`<div class="now-item"><small>Right now</small><b>${esc(head)}</b><span>${extra.map(esc).join(" · ")}</span></div>`);
+    if (F) items.push(`<div class="now-item"><small>Right now${ct && ct.village ? ` · ${stampFor(ct.village.time)}` : ""}</small><b>${esc(head)}</b><span>${extra.map(esc).join(" · ")}</span></div>`);
   }
   if (fresh(L && L.lines, 45)) {
     const lifts = L.lines.lifts || {};
@@ -637,7 +643,7 @@ function renderCrowds() {
   // Bars from ordered [label, value] pairs; values printed (hover titles don't work on phones)
   const bars = (pairs, fmt = (v) => v) => {
     const max = Math.max(1, ...pairs.map(([, v]) => v));
-    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><em>${fmt(v)}</em><i style="height:${Math.max(4, (100 * v) / max)}%"></i><span>${k}</span></div>`).join("")}</div>`;
+    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><em>${fmt(v)}</em><i style="height:${Math.max(3, Math.round((48 * v) / max))}px"></i><span>${k}</span></div>`).join("")}</div>`;
   };
   let h = "";
   // Best times to ski: half hours usually quietest / busiest (overall busyness 1-10)
@@ -683,7 +689,15 @@ function groomedWhen(g) {
 function renderOpen() {
   const L = LIFTS;
   if (!L) { $("#open-tiles").innerHTML = `<p class="note">Lift status not available yet.</p>`; return; }
-  const S = L.summary;
+  const S = L.summary, now = nowL(), day = now.slice(0, 10), hm = now.slice(11, 16);
+  const wasOpen = new Set([...document.querySelectorAll("#run-areas details[open]")].map((d) => d.dataset.a));
+  // Overnight Sunshine's page still says "Open" for the day before
+  const shut = hm < "09:00" || hm >= "16:30";
+  const note = hm < "09:00" ? "Lifts aren’t running yet. This is the last list from yesterday; today’s is usually out by about 9 am."
+    : L.checked_local < `${day}T09:00` ? `Not updated since ${stampFor(L.checked_local)}.`
+    : shut ? "Lifts have closed for the day. This is today’s list." : "";
+  $("#lifts-note").textContent = note; $("#lifts-note").hidden = !note;
+  $("#tab-open").classList.toggle("shut", shut);
   $("#lifts-time").textContent = `Sunshine · checked ${stampFor(L.checked_local)}`;
   const tile = (lbl, a, b) => `<div class="tile"><div class="lbl">${lbl}</div><div class="val">${a}${b != null ? `<span class="of"> / ${b}</span>` : ""}</div>${b ? `<span class="tbar" aria-hidden="true"><i style="width:${Math.round((a / b) * 100)}%"></i></span>` : ""}</div>`;
   $("#open-tiles").innerHTML = tile("Lifts", S.lifts_open, S.lifts_total) + tile("Runs", S.trails_open, S.trails_total) + tile("Groomed", S.groomed, null);
@@ -691,8 +705,8 @@ function renderOpen() {
   if (gt) { gt.textContent = groomedWhen(L.groomed_seen); gt.hidden = !gt.textContent; }
 
   const lifts = [...L.lifts].sort((a, b) => (a.status === "Open" ? 0 : 1) - (b.status === "Open" ? 0 : 1) || a.name.localeCompare(b.name));
-  $("#lift-list").innerHTML = lifts.map((x) => `<div class="orow ${(x.status || "").toLowerCase()}">
-      <div class="nm">${shortLift(x.name)}</div><div class="hrs">${x.hours || ""}</div>${statusChip(x.status)}</div>`).join("");
+  $("#lift-list").innerHTML = lifts.map((x) => `<div class="orow ${esc((x.status || "").toLowerCase())}">
+      <div class="nm">${esc(shortLift(x.name))}</div><div class="hrs">${esc(x.hours)}</div>${statusChip(x.status)}</div>`).join("");
 
   $("#run-areas").innerHTML = L.areas.map((a, k) => {
     const open = a.trails.filter((t) => t.status === "Open");
@@ -701,9 +715,9 @@ function renderOpen() {
     const row = (t) => {
       const [cls, lbl] = LEVEL[t.level] || ["", t.level || ""];
       return `<div class="run ${t.status === "Open" ? "" : "closed"}"><span class="lvl ${cls}" title="${lbl}" aria-label="${lbl}"></span>
-        <span>${t.name}</span><span class="grm">${t.groomed ? "Groomed" : ""}</span>${t.status === "Open" ? "<span></span>" : statusChip(t.status)}</div>`;
+        <span>${esc(t.name)}</span><span class="grm">${t.groomed ? "Groomed" : ""}</span>${t.status === "Open" ? "<span></span>" : statusChip(t.status)}</div>`;
     };
-    return `<details class="area" ${k === 0 ? "" : ""}><summary><span>${a.name}</span><span class="cnt">${open.length} of ${a.trails.length} open</span><span class="abar" aria-hidden="true"><i style="width:${a.trails.length ? Math.round((open.length / a.trails.length) * 100) : 0}%"></i></span></summary>
+    return `<details class="area"${wasOpen.has(a.name) ? " open" : ""} data-a="${esc(a.name)}"><summary><span>${esc(a.name)}</span><span class="cnt">${open.length} of ${a.trails.length} open</span><span class="abar" aria-hidden="true"><i style="width:${a.trails.length ? Math.round((open.length / a.trails.length) * 100) : 0}%"></i></span></summary>
       ${open.sort(byLevel).map(row).join("")}
       ${closed.length ? `<button class="toggle-closed" data-k="${k}">Show ${closed.length} closed</button><div class="closed-list" id="closed-${k}" hidden>${closed.sort(byLevel).map(row).join("")}</div>` : ""}
     </details>`;
@@ -728,21 +742,24 @@ function esc(x) { return String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp
 // Weather-event tiles: line icon on a tint of the matching series colour
 const WX_ICON = {
   storm: ["i-flake", "var(--snow)"], snow: ["i-flake", "var(--snow)"], cold: ["i-therm", "var(--feels)"],
-  wind: ["i-wind", "var(--accent)"], warm: ["i-therm", "var(--temp)"], clear: ["i-sun", "var(--sun)"], flat_light: ["i-mtn", "var(--text-secondary)"],
+  wind: ["i-wind", "var(--accent)"], warm: ["i-therm", "var(--temp)"], clear: ["i-sun", "var(--sun)"], flat_light: ["i-flat", "var(--text-secondary)"],
 };
 const wxTile = (k) => { const [id, c] = WX_ICON[k] || ["i-list", "var(--text-secondary)"]; return `<div class="ic" style="--k:${c}" aria-hidden="true">${useIcon(id)}</div>`; };
 function dateSpan(a, b) {
   const ok = (x) => /^\d{4}-\d{2}-\d{2}/.test(x || "");
   if (!ok(a)) return esc(a);
   if (!ok(b) || b === a) return `${dayShort(a)} ${dateShort(a)}`;
-  return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${ymd(b)[2]}`;
+  return `${dayShort(a)}–${dayShort(b)}, ${dateShort(a)}–${a.slice(0, 7) === b.slice(0, 7) ? ymd(b)[2] : dateShort(b)}`;
 }
 // Environment Canada alerts for Sunshine / Banff, at the top of the Summary page.
 // Warnings get their risk colour (yellow/orange/red); watches, advisories and statements are amber.
 function renderAlerts() {
   const box = $("#wx-alerts");
-  const list = (ALERTS && ALERTS.alerts) || [];
+  const list = ((ALERTS && ALERTS.alerts) || []).filter((a) => !a.ends_local || a.ends_local.slice(0, 16) > nowL().slice(0, 16));
   box.hidden = !list.length;
+  const key = JSON.stringify(list);
+  if (key === box.dataset.key) return;   // unchanged: leave any opened details open
+  box.dataset.key = key;
   if (!list.length) { box.innerHTML = ""; return; }
   const boiler = /^(Please continue to monitor|To report severe weather|###)/i;
   box.innerHTML = list.map((a) => {
@@ -805,6 +822,12 @@ function renderSummary() {
     return `<div class="ev"><div class="d">${on ? `<span class="dw">On</span><span class="dd now">now</span>` : ok ? `<span class="dw">${dayShort(e.date)}</span><span class="dd">${dd}</span><span class="dm">${MON[m - 1]}</span>` : `<span class="dm">${esc(e.date)}</span>`}</div>
       <div><div class="t">${esc(e.title)}</div><div class="n">${[on ? span[0].toUpperCase() + span.slice(1) : span, e.time, e.note].filter(Boolean).map(esc).join(" · ")}</div></div></div>`;
   }).join("");
+  const more = ev.length - 6;
+  $("#ai-events").classList.toggle("cap", more > 1 && !state.allEvents);
+  if (more > 1 && !state.allEvents) {
+    $("#ai-events").insertAdjacentHTML("beforeend", `<button type="button" class="toggle-closed">Show ${more} more</button>`);
+    $("#ai-events .toggle-closed").addEventListener("click", () => { state.allEvents = true; renderSummary(); });
+  }
 }
 
 // Today card and ski plan (today.js)
@@ -830,7 +853,7 @@ const LIVE = [
   ["fiQYxVCs_1I", "Village from Wardens Cabin"], ["o6_BZMJWZKc", "Goat's Eye Base"],
   ["MoqbQfOSTF8", "Standish & Strawberry"], ["JjV6H58JjN0", "Aurora Cam"],
 ];
-const CAM_REFRESH_MS = 120000;
+const CAM_REFRESH_MS = 300000;
 const camUrl = (id, size) => `${CAM_HOST}${id}${size}?t=${Math.floor(Date.now() / 60000)}`;
 function camAgo(lm) {
   const d = lm ? new Date(lm) : null;
@@ -849,10 +872,10 @@ async function loadCam(img, url, timeEl) {
     const prev = img.dataset.obj;
     img.src = img.dataset.obj = URL.createObjectURL(blob);
     if (prev) setTimeout(() => URL.revokeObjectURL(prev), 1000);
-    if (timeEl) timeEl.textContent = camAgo(r.headers.get("last-modified"));
+    if (timeEl && img.isConnected) timeEl.textContent = camAgo(r.headers.get("last-modified"));   // not if another camera was opened meanwhile
   } catch (e) {
     img.src = url;   // fall back to a plain image load (no time stamp)
-    if (timeEl) timeEl.textContent = "";
+    if (timeEl && img.isConnected) timeEl.textContent = "";
   }
 }
 let camsBuilt = false, camsAt = 0;
@@ -908,7 +931,7 @@ const TABS = ["summary", "forecast", "open", "radar"];
 function showTab(name) {
   if (name === "map") name = "radar";   // old links
   if (name === "lifts" || name === "mountain" || name === "cams") name = "open";
-  const t = TABS.includes(name) ? name : (SUM ? "summary" : "forecast");
+  const t = TABS.includes(name) ? name : "summary";
   document.querySelectorAll("nav.seg button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
   for (const x of TABS) $(`#tab-${x}`).hidden = t !== x;
   hideTip();
@@ -928,10 +951,21 @@ function renderAll() {
   }
 }
 
+// "Today" and "now" by the clock at Sunshine, not by when the file was made
+function rebase() {
+  const now = nowL();
+  for (const d of F.days) d.lead = Math.round((Date.parse(d.date) - Date.parse(now.slice(0, 10))) / 864e5);
+  const i = F.times.indexOf(`${now.slice(0, 13)}:00`);
+  if (i >= 0) F.now_index = i;
+}
+
 async function getJSON(url) {
-  const r = await fetch(`${url}?t=${Math.floor(Date.now() / 600000)}`);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  const r = await fetch(`${url}?t=${Math.floor(Date.now() / 600000)}`, { signal: c.signal });
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return r.json();
+  const x = await r.json();
+  clearTimeout(t);
+  return x;
 }
 
 // Auto-update: phones may keep an old copy of the page for a while. On every open,
@@ -942,6 +976,7 @@ async function ensureLatest() {
   try {
     const r = await fetch(`version.txt?t=${Date.now()}`, { cache: "no-store" });
     const live = (await r.text()).trim();
+    if (!r.ok || !/^[0-9a-f]{7,40}$/.test(live)) return;   // an error page, not a build id
     // The page itself can be stale too (an old cached index.html running newer scripts),
     // so compare the build in the page's own script tag as well, and reload with a
     // query string that bypasses the cached page.
@@ -952,6 +987,50 @@ async function ensureLatest() {
       location.replace(`${location.pathname}?v=${live}${location.hash}`);
     }
   } catch (e) { /* offline: keep what we have */ }
+}
+
+// ---------------------------------------------------------------- loading and refreshing
+const REFRESH_MS = 10 * 60000;
+let fetchedAt = 0, busy = false, drawnHour = "";
+const attempt = (name, f) => { try { f(); } catch (e) { console.error(`${name} failed`, e); } };
+async function refresh(first) {
+  if (busy || (first !== true && document.visibilityState !== "visible")) return;
+  if (first !== true && Date.now() - fetchedAt < REFRESH_MS) {
+    // Nothing to fetch, but the hour or the day may have turned
+    if (nowL().slice(0, 13) !== drawnHour) draw(); else if (new Date().getUTCMinutes() % 5 === 0) drawToday();
+    return;
+  }
+  busy = true;
+  try {
+    const get = (n) => getJSON(`data/${n}.json`).catch(() => null);
+    const small = ["summary", "alerts", "today"].map(get), rest = ["obs", "lifts", "cams"].map(get);
+    // The big file: only when there's a newer one (today.json says which forecast it came from)
+    const need = async () => {
+      const d = await small[2];
+      return !F || !d || !d.forecast_local || d.forecast_local !== F.generated_local || Date.now() - Date.parse(F.generated_utc) > 70 * 60000;
+    };
+    const [f, s, a, t] = await Promise.all([first === true ? get("forecast") : need().then((y) => (y ? get("forecast") : null)), ...small]);
+    F = f || F; SUM = s || SUM; ALERTS = a || ALERTS; TODAY = t || TODAY;
+    if (first === true && !f) $("#updated").innerHTML = `<span class="err">Couldn’t load the forecast. Trying again soon.</span>`;
+    if (first === true) {
+      document.body.classList.remove("wait");
+      draw();
+      if (!SUM && !location.hash) showTab("forecast");
+    }
+    const [o, l, c] = await Promise.all(rest);
+    OBS = o || OBS; LIFTS = l || LIFTS; CAMOBS = c || CAMOBS;
+    // No network yet (a phone waking up): try again in a minute
+    if (F && (f || s || t || l)) fetchedAt = Date.now();
+    draw();
+  } finally { busy = false; }
+}
+function draw() {
+  drawnHour = nowL().slice(0, 13);
+  if (F) { rebase(); attempt("header", renderHeader); }
+  attempt("alerts", renderAlerts); attempt("summary", renderSummary);
+  drawToday();
+  attempt("lifts", renderOpen); attempt("now", renderNow); attempt("crowds", renderCrowds);
+  if (F && !$("#tab-forecast").hidden) renderAll();   // charts need a visible container to size
 }
 
 async function main() {
@@ -969,43 +1048,15 @@ async function main() {
     document.documentElement.dataset.theme = dark ? "light" : "dark";
     try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch {}
   });
-  try {
-    F = await getJSON("data/forecast.json");
-  } catch (e) {
-    $("#updated").innerHTML = `<span class="err">Could not load forecast: ${e.message}</span>`;
-    return;
-  }
-  OBS = await getJSON("data/obs.json").catch(() => null);
-  try { renderHeader(); } catch (e) { console.error(e); }
   document.querySelectorAll("nav.seg button").forEach((b) => b.addEventListener("click", () => {
     history.replaceState(null, "", `#${b.dataset.tab === "open" ? "mountain" : b.dataset.tab}`);
     showTab(b.dataset.tab);
   }));
-  SUM = await getJSON("data/summary.json").catch(() => null);
-  ALERTS = await getJSON("data/alerts.json").catch(() => null);
-  try { renderAlerts(); } catch (e) { console.error("renderAlerts failed", e); }
-  try { renderSummary(); } catch (e) { console.error("renderSummary failed", e); }
-  TODAY = await getJSON("data/today.json").catch(() => null);
-  drawToday();
-  // Keep "now", past hours and today / tomorrow right while the page stays open
-  setInterval(drawToday, 300000);
-  // Back to an app left open: fetch what changes during the day (closures, plan, outlook)
-  let fetched = Date.now();
-  document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState !== "visible") return;
-    drawToday();
-    if (Date.now() - fetched < 600000) return;
-    fetched = Date.now();
-    const get = async (name, old) => (await getJSON(`data/${name}.json`).catch(() => null)) || old;
-    [TODAY, SUM, LIFTS, ALERTS] = await Promise.all([get("today", TODAY), get("summary", SUM), get("lifts", LIFTS), get("alerts", ALERTS)]);
-    for (const f of [renderAlerts, renderSummary, drawToday, renderOpen]) try { f(); } catch (e) { console.error("refresh failed", e); }
-  });
-  showTab(location.hash.slice(1));
-  LIFTS = await getJSON("data/lifts.json").catch(() => null);
-  try { renderOpen(); } catch (e) { console.error("renderOpen failed", e); }
-  drawToday();   // now with live open / closed
-  CAMOBS = await getJSON("data/cams.json").catch(() => null);
-  try { renderNow(); renderCrowds(); } catch (e) { console.error("webcam readings failed", e); }
+  showTab(location.hash.slice(1) || "summary");   // the right tab at once; cards fill in as data lands
+  await refresh(true);
+  // Left open, or reopened: keep "today" and "now" right by the clock, and fetch what's new
+  setInterval(refresh, 60000);
+  document.addEventListener("visibilitychange", () => refresh());
   let w = window.innerWidth;
   window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; if (!$("#tab-forecast").hidden) renderAll(); } });
 }

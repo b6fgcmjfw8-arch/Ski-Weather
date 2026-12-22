@@ -10,6 +10,14 @@ Exact cm at day 12 would be false precision.
 ## Elevation
 - **Temperature:** Open-Meteo's `elevation` parameter applies a lapse-rate
   correction. It breaks down in Arctic inversions; see the v2 inversion flag.
+  On top of that, every temperature is moved by the usual gap between the blend
+  and Sunshine's own sensors over the past week (`temp_lean` in `build.py`): the
+  Village sensors for base and Village, those above 2,550 m for the summit. In
+  December 2026 the models ran about 1.6 °C cold at the Village and 2-3 °C cold up
+  top, day and night. At most 2.5 °C, less with few days of readings, in full for
+  5 days and easing to half by day 10. Snowfall is not touched, and the archive
+  keeps the models' own numbers. Sunshine's sensors stamp readings an hour behind
+  Alberta time (`SENSOR_LAG`); the stored history keeps their own stamps.
 - **Precipitation** is not adjusted for elevation. Each point uses its own grid
   cell, and the coarse global models under-do orographic snow on the
   Continental Divide.
@@ -63,7 +71,7 @@ Rain at the Village caps the day at 30. Labels: Epic 88+, Great 78+, Good 62+, F
 **Measured past snow:** before scoring, the Village's past model snow is scaled to Sunshine's mid-mountain report: its 24 h total for the 24 h before the report, and its 7-day total minus that for the six days before (models still set the timing within each window; factor limited to ×0.25–×4). Report older than 36 h or missing: the Village snow pillow's daily water gain × the models' snow-to-water ratio. Future snow is the models'.
 
 **Day caps:** rain 30; unburied crust 50/60 (see below); cold: lift-hour feels-like −24 → no cap, −27 → 55, −32 → 40 (a brutally cold day isn't saved by sun).
-**Wind that stops lifts:** felt wind (mean of the 3 windiest lift hours) 50 → no cap, 55 → 72, 60 → 60, 70 → 45, 85+ → 30. The `lift-hold` flag needs two lift hours at 55+ in 30% of scenarios. Set from one hold day (18 Dec 2026: ~58 km/h, five main chairs on standby), so kept moderate; revisit as windy days are logged.
+**Wind that stops lifts:** felt wind (mean of the 3 windiest lift hours) 50 → no cap, 55 → 72, 60 → 60, 70 → 45, 85+ → 30. The `lift-hold` flag needs two lift hours at 55+ in 30% of scenarios. Set from one hold day (18 Dec 2026: ~58 km/h, five main chairs on standby), so kept moderate; revisit as windy days are logged. It also needs at least two weather centres to agree (ensemble members share their parent's ridge wind), and is only raised within 3 days.
 **Whiteout:** the day's visibility part 0.35 → no cap, 0.2 → 75, 0 → 58 (most of the mountain is above treeline).
 **Frostbite flag:** upper-mountain wind chill (summit temperature, half the ridge-top felt wind, +3 °C for moving between lifts) ≤ −28 (high at ≤ −40).
 **Chance of great / epic:** smoothed, each scenario counts by Φ((score − 78) / 6). **Long range:** from 8 days out a day is only Great (or Epic) when that chance is at least 50%; otherwise the score is held at 77 (87).

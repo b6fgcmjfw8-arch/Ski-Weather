@@ -56,7 +56,7 @@ FACTS
 
 RUNS AND PLANS
 - Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back. Difficulty and grooming are shown next to your text, so don't repeat them.
-- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until after 11. With new snow: soft edges and trees for experts, groomed runs for beginners.
+- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until it has eased. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
 - Steps are 30 minutes to 2.5 hours long and never run through lunch. Leave time to get between lifts ("travel") and 40 minutes for lunch between 11:00 and 14:00. The page adds the way there itself, so don't describe it.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
@@ -66,7 +66,7 @@ RUNS AND PLANS
 - "bail_out" is one sentence: where to go if the light, wind, cold or legs give out.
 - "newly_opened_terrain" gives a lift and the first hour it suits: experts want that first. Make it the first step, or the step that starts at that hour, before lunch; when cold or light holds it back, say so in that step.
 - At least one step in each plan should be there because of something true only on this day (new snow, light, sun, a run just opened).
-- For an expert glade, mention skiing it with a partner. Never call terrain safe, and never promise that a lift keeps running: say "more sheltered". Never mention Delirium Dive or Wild West.
+- For an expert glade, mention skiing it with a partner; after about 20 cm or more in two days, say once that tree wells are deep and to keep your partner in sight. Never call terrain safe, and never promise that a lift keeps running: say "more sheltered". Never mention Delirium Dive or Wild West.
 - "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose, and say "likely" if you mention it.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
@@ -434,6 +434,8 @@ def basis(site):
 def due(prev, site, now):
     """Reason to write now, or None."""
     now_l = now.astimezone(TZ)
+    if now_l.month in (6, 7, 8, 9, 10):      # lifts closed: nothing to write about
+        return None
     bad = (prev or {}).get("failed") or {}
     if bad.get("date") == now_l.date().isoformat() and bad.get("n", 0) >= MAX_FAILS:
         return None

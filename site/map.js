@@ -29,6 +29,7 @@ const SNOW_STEPS = [[0.1, "#00007f"], [0.25, "#0000c4"], [0.5, "#0015fd"], [1, "
 
 let L = null;               // Leaflet global, loaded on first open
 let map = null;
+let opening = false, builtAt = 0;
 const overlays = [];
 const st = { frames: [], i: 0, playing: false, timer: null, cache: new Map(), mode: "radar", byMode: {}, center: null };
 
@@ -238,18 +239,27 @@ function nowIndex() {
 
 export async function openMap(center) {
   const box = document.getElementById("map-box");
-  if (map) { map.invalidateSize(); return; }
+  if (map) {
+    map.invalidateSize();
+    // Opened again later: fetch new radar images instead of showing an old "now"
+    if (Date.now() - builtAt > 600000) { st.byMode = {}; st.cache.clear(); await setMode(st.mode); }
+    return;
+  }
+  if (opening) return;
+  opening = true;
   loading("Loading map…");
   try {
     L = await loadLeaflet();
   } catch (e) {
-    box.innerHTML = `<p class="note">Couldn't load the map.</p>`;
+    opening = false;
+    loading("Couldn't load the map. Try again later.");
+    document.querySelector("#map-loading .spin").hidden = true;
     return;
   }
   map = L.map(box, { zoomControl: true, attributionControl: true }).setView([center.lat - 0.2, center.lon], 7);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 12, minZoom: 4,
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Radar & forecast © <a href="https://eccc-msc.github.io/open-data/licence/readme_en/">Environment Canada</a>',
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Radar & forecast © <a href="https://eccc-msc.github.io/open-data/en/licence/">Environment Canada</a>',
   }).addTo(map);
   L.circleMarker([center.lat, center.lon], { radius: 6, color: "#fff", weight: 2, fillColor: "#1b64be", fillOpacity: 1 })
     .addTo(map).bindTooltip("Sunshine Village", { permanent: true, direction: "right", offset: [8, 0], className: "map-label" });
@@ -273,6 +283,7 @@ export async function openMap(center) {
 // Radar timeline or a snow-total map; frames are fetched once per mode
 async function setMode(mode) {
   play(false);
+  if (!st.byMode[mode]) builtAt = Date.now();
   st.mode = mode;
   document.querySelectorAll(".map-modes [data-mm]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mm === mode)));
   document.querySelector("#map-loading .spin").hidden = false;

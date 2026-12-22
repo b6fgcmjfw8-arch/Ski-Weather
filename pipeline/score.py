@@ -82,7 +82,7 @@ def track_surface(H):
 
 
 # Bump when the scoring method changes, so score history can be compared like with like.
-SCORE_VERSION = "2026-12-22"
+SCORE_VERSION = "2026-12-22b"
 
 
 # ------------------------------------------------------------------ rating
@@ -119,6 +119,7 @@ LABELS = [(88, "Epic"), (78, "Great"), (62, "Good"), (45, "Fair"), (0, "Poor")]
 GREAT = 78
 # Lift holds. On 18 Dec 2026, the only hold day on record so far, felt wind of ~58 km/h put five
 # main chairs on standby. Kept moderate on purpose; revisit as more windy days are logged.
+HOLD_DAYS = 3        # further out than this, a possible wind closure isn't worth a mention
 HOLD_KMH = 55                # two lift hours at this felt wind: upper lifts may go on hold
 HOLD_CAP = [(50, 100), (55, 72), (60, 60), (70, 45), (85, 30)]   # felt wind -> highest day score
 WHITEOUT_CAP = [(0.0, 58), (0.2, 75), (0.35, 100)]   # day's visibility -> highest day score (most runs are above treeline)
@@ -480,6 +481,11 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
         while len(lo_hi) < 2 and c >= (0.25, 0.75)[len(lo_hi)] - 1e-9:
             lo_hi.append(round(t))
     p_hold = share(lambda r: r["hold"])
+    # Members of one ensemble share their parent model's ridge wind, so one windy model can look
+    # like half the futures: count the separate models behind it
+    src = [(sc.get("src"), r["hold"]) for sc, (_, r) in zip([s for s in pool or [] if s["w"] > 0], scens)]
+    fam = {k: [h for q, h in src if q == k] for k in {q for q, _ in src}}
+    hold_models = sum(sum(v) * 2 >= len(v) for v in fam.values())
     p_rain = share(lambda r: r["rain"] >= 1)
     p10 = share(lambda r: r["fresh"] >= 10)
     p5 = share(lambda r: r["fresh"] >= 5)
@@ -528,9 +534,9 @@ def ski_rating(d, cfg, hourly, times, day_idx, daily_dist, surface, now_i, pool=
             reasons.append(f"breezy up top (~{wmed:.0f} km/h)")
         elif wmed < 25:
             reasons.append("light wind")
-    if p_hold >= 0.3:
+    if p_hold >= 0.3 and hold_models >= min(2, len(fam) or 1) and lead_d <= HOLD_DAYS:
         flags.append("lift-hold")
-        reasons.append("upper lifts may go on hold")
+        reasons.append("upper lifts may close because of wind")
 
     if flat >= 0.5:
         reasons.append("flat light likely" + (" (ski the trees)" if (fresh_med or 0) >= 10 else ""))
