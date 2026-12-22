@@ -59,6 +59,7 @@ RUNS AND PLANS
 - Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. In midwinter Goat's Eye is an afternoon mountain, while the Divide has sun from late morning; short laps low down in deep cold, with the long open chairs left until it has eased. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
 - Steps are 30 minutes to 2.5 hours long and never run through lunch. Leave time to get between lifts ("travel") and 40 minutes for lunch between 11:00 and 14:00. The page adds the way there itself, so don't describe it.
+- The page shows steps only as Morning, Lunch and Afternoon, never your times. Don't put clock times in a step's or lunch's reason; say "early", "late morning" or "once it warms up" instead.
 - Each step has a backup on a different lift for when that lift stops, suited to the same hours. Never back up one wind-prone lift with another: use Wolverine, Jackrabbit or Wawa.
 - Lunch is in the Village, or at Goat's Eye base when the skiing around it is there. Name no restaurant.
 - Runs that opened in the last few days may still have thin cover, above all in trees.
@@ -98,7 +99,7 @@ SCHEMA = _obj({
     "plan_steps": {"type": "array", "description": "All three plans, in order of time within each level.", "items": _obj({
         "level": _LEVEL, "from": _s("24 h HH:MM"), "to": _s("24 h HH:MM"),
         "lift": _s("Exact lift name."), "runs": _RUNS,
-        "why": _s("Max 16 words: why this lift and these runs at this hour."),
+        "why": _s("Max 16 words: why this lift and these runs then. No clock times."),
         "backup_lift": _s("Exact name of a different lift."), "backup_runs": _RUNS,
     })},
     "plan_notes": {"type": "array", "description": "One per level.", "items": _obj({
