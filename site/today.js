@@ -34,9 +34,7 @@ function merge(day, sum) {
   const steps = (L) => {
     const S = L.steps.map((s) => ({ at: s.from, lift: s.lift, runs: s.runs, why: s.why, go: s.go, go2: s.go2,
       instead: s.backup && s.backup.runs.length ? `${helpers.shortLift(s.backup.lift)} lift, ${s.backup.runs.map((r) => r.name).join(" or ")}.` : "", alt: s.backup }));
-    if (L.lunch && L.lunch.at && S.length) S.push({ at: L.lunch.at, title: L.lunch.place === "Goat's Eye" ? "Goat’s Eye base" : "The Village", why: L.lunch.why, go: L.lunch.go, go2: L.lunch.go2 });
     S.sort((a, b) => a.at.localeCompare(b.at));
-    if (S.length && !S[0].lift) S[0].go = S[0].go2 = "";      // lunch first: no stop before to give directions from
     return S;
   };
   return {
@@ -177,9 +175,8 @@ function renderPlan(c) {
   const P = (T.plan || {})[level], label = LEVELS.find(([k]) => k === level)[1];
   if (!P || !P.steps.length) { $("#plan-body").innerHTML = `<p class="note">${c.closed ? "Lifts have closed for the day." : `No ${label.toLowerCase()} runs suggested: too few lifts or runs suited when this was written. The Mountain tab shows what’s open now.`}</p>`; return; }
   const gone = [];
-  // Shown by part of the day, split by lunch; the planned times only decide when the morning is over
-  const L = P.steps.findIndex((s) => !s.lift), pm = (s, i) => (L >= 0 ? i > L : mins(s.at) >= 720);
-  const first = P.steps.findIndex((s, i) => s.lift && pm(s, i));
+  // Shown by part of the day; the planned times only decide when the morning is over
+  const pm = (s) => mins(s.at) >= 720, first = P.steps.findIndex(pm);
   const cur = first > 0 && c.m != null && c.m >= mins(P.steps[first].at) ? first : 0;
   // Directions start from where the stop before leaves you, or its replacement when that was used
   let swapped = false;
@@ -199,7 +196,7 @@ function renderPlan(c) {
     const go = skip && alt ? way(s.alt) : way(s);
     if (s.lift) swapped = !!(skip && alt);
     const st = c.closed || i < cur ? "past" : "";
-    const part = !s.lift ? "Lunch" : pm(s, i) ? "Afternoon" : "Morning", again = s.lift && i > 0 && P.steps[i - 1].lift && pm(P.steps[i - 1], i - 1) === pm(s, i);
+    const part = pm(s) ? "Afternoon" : "Morning", again = i > 0 && pm(P.steps[i - 1]) === pm(s);
     return `<li class="step ${st}"><div class="at">${again ? `<span class="sr">${part}</span>` : part}</div>
       <div class="bd"><div class="lf">${esc(s.lift ? helpers.shortLift(s.lift) : s.title)}${down ? `<span class="shut-tag">Lift ${down} now</span>` : ""}</div>
       ${go && !skip && st !== "past" ? `<div class="go">${esc(go)}</div>` : ""}

@@ -25,7 +25,6 @@ OPEN_AT, CLOSE_AT = "09:30", "16:30"
 DEPENDABLE = {"Wolverine Express Quad", "Jackrabbit Fixed Grip Quad", "Wawa Fixed Grip Quad"}   # low and tucked away
 UNHEATED_HIGH = {"Goat's Eye Express Quad", "Great Divide Express Quad"}   # long, open, no bubble or seat heat
 DEEP_COLD = -32                         # wind chill on those chairs: too cold at any hour
-LUNCH_MIN = 40
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
 DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee|\b(keeps?|stays?) (running|turning|spinning)|won't (close|stop|go on hold)", re.I)
 BAN_TEXT = "wording: don't call anything safe, promise that a lift keeps running, or mention gated zones"
@@ -263,7 +262,7 @@ def fit_times(plan, today, now_l):
     start = start_hour(today, now_l)
     for level in LEVELS:
         p = plan["levels"][level]
-        lunch, prev = _h(p["lunch"].get("at")), None
+        prev = None
         for s in p["steps"]:
             a, b = _h(s["from"]), _h(s["to"])
             if a is None or b is None:
@@ -271,7 +270,7 @@ def fit_times(plan, today, now_l):
                 continue
             soonest = start
             if prev:
-                soonest = prev["b"] + gap(prev["lift"], s["lift"], p["lunch"] if lunch is not None and prev["b"] - 0.3 <= lunch <= a else None)
+                soonest = prev["b"] + gap(prev["lift"], s["lift"])
             if a < soonest:
                 new = -(-round(soonest * 60) // 5) * 5 / 60      # up to the next 5 minutes
                 if b - new >= 0.5 and new - a <= 0.75:
@@ -280,13 +279,9 @@ def fit_times(plan, today, now_l):
     return plan
 
 
-def gap(from_lift, to_lift, lunch=None):
-    """Hours between two steps: getting there, and lunch on the way."""
-    a, b = area(from_lift), area(to_lift)
-    if not lunch:
-        return travel(a, b) / 60
-    spot = "goat" if "goat" in (lunch.get("place") or "").lower() else "village"
-    return (travel(a, spot) + travel(spot, b) + LUNCH_MIN) / 60
+def gap(from_lift, to_lift):
+    """Hours to get from one step to the next."""
+    return travel(area(from_lift), area(to_lift)) / 60
 
 
 def start_hour(today, now_l):
@@ -346,10 +341,7 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
                 unfit(n, f, level, x, light_at(today, max(start, 11), 15), 11, terr) is None
                 for n, f in cands[level].items() for x in f["lifts"]):
             add(f"{level}.plan", f"write about {want} steps from {t(start)}")
-        prev, lunch = None, _h((p.get("lunch") or {}).get("at"))
-        if lunch is not None and not 10.9 <= lunch <= 14.1:
-            add(f"{level}.lunch", "lunch should be between 11:00 and 14:00, or ''")
-            lunch = None
+        prev = None
         for k, s in enumerate(steps):
             where = f"{level}.{k}"
             a, b = _h(s.get("from")), _h(s.get("to"))
@@ -359,11 +351,9 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
             if prev:
                 if prev["lift"] == s["lift"]:
                     add(where, "same lift as the step before; change lifts or merge the steps")
-                eat = lunch is not None and prev["b"] - 0.3 <= lunch <= a
-                need = gap(prev["lift"], s["lift"], p["lunch"] if eat else None)
+                need = gap(prev["lift"], s["lift"])
                 if a - prev["b"] < need - 0.09:
-                    add(where, f"needs to start about {round(need * 60)} min after the step before ends at {t(prev['b'])}"
-                               f" (getting there{' and lunch' if eat else ''})")
+                    add(where, f"needs to start about {round(need * 60)} min after the step before ends at {t(prev['b'])} (getting there)")
             if where not in bad:
                 prev = {"lift": s["lift"], "b": b}
             pick(where, level, s["lift"], s["runs"], a, b, s["why"])
@@ -376,11 +366,7 @@ def check(plan, cands, terr, today, now_l, levels=None, fresh_lifts=None):
         if level == "expert" and fresh_lifts and steps and not any(
                 s["lift"] in fresh_lifts and (_h(s["from"]) or 24) <= fresh_lifts[s["lift"]] + 0.75 for s in steps):
             x, h = min(fresh_lifts.items(), key=lambda kv: kv[1])
-            add("expert.new", f"newly opened terrain off {x} suits from {t(h)}: go there by then, before lunch")
-        if lunch is not None and steps and any(_h(s["from"]) and _h(s["to"]) and _h(s["from"]) + 0.01 < lunch < _h(s["to"]) - 0.01 for s in steps):
-            add(f"{level}.lunch", "lunch falls in the middle of a step")
-        if DAY_TEXT_BAN.search((p.get("lunch") or {}).get("why") or ""):
-            add(f"{level}.lunch", BAN_TEXT)
+            add("expert.new", f"newly opened terrain off {x} suits from {t(h)}: go there by then")
         if DAY_TEXT_BAN.search(p.get("bail_out") or ""):
             add(f"{level}.bail_out", BAN_TEXT)
         hard = [n for n, r in RUN_LEVEL.items() if n in (p.get("bail_out") or "") and r > CAP[level] and n not in LIFT_WORDS]
@@ -411,8 +397,6 @@ def prune(plan, bad, today):
         p["steps"] = steps
         if hit(f"{level}.bail_out"):
             p["bail_out"] = ""
-        if hit(f"{level}.lunch") or not steps:
-            p["lunch"] = {"at": "", "place": "", "why": ""}
     return plan
 
 
@@ -420,6 +404,8 @@ def way(at, lift, early=False):
     """How to get to a lift from an area (None = start of the day), or '' when it's obvious."""
     here = area(lift)
     if at is None:      # the gondola ends in the Village
+        if here in ("divide", "teepee"):
+            return TRAVEL[("village", here)][1]
         return TRAVEL[("village", "lower")][1] if lift.startswith("Jackrabbit") else FIRST.get(here, "") if early else ""
     if at == "village" and lift.startswith("Wolverine"):
         return TO_WOLVERINE
@@ -435,15 +421,8 @@ def decorate(plan, cands):
     tag = lambda lvl, n: {"name": n, "level": cands[lvl][n]["level"], "groomed": cands[lvl][n]["groomed"]}  # noqa: E731
     for level in LEVELS:
         P = plan["levels"][level]
-        lunch = P["lunch"]
-        spot = "goat" if "goat" in (lunch.get("place") or "").lower() else "village"
         at = at2 = None            # where the stop before leaves you, and where its backup does
-        eaten = not lunch.get("at")
         for s in P["steps"]:
-            if not eaten and lunch["at"].zfill(5) <= s["from"].zfill(5):
-                # Lunch before the first stop (written around noon): we don't know where they are
-                lunch["go"], lunch["go2"] = (TRAVEL[(x, spot)][1] if x and x != spot else "" for x in (at, at2))
-                at, at2, eaten = spot, spot, True
             early, bk = s["from"].zfill(5) < "10:45", s.get("backup")
             s["go"], s["go2"] = way(at, s["lift"], early), way(at2, s["lift"], early)
             if bk:
