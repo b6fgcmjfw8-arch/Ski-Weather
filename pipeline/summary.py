@@ -122,7 +122,7 @@ SCHEMA = _obj({
         "type": "array",
         "description": "One for every event in <events>, by its id.",
         "items": _obj({"id": {"type": "integer"},
-                       "note": _s("Max 8 words: what a skier would want to know that the title and time don't say, e.g. '$120 ticket in costume'. '' if nothing.")}),
+                       "note": _s("Max 8 words: what a skier would want to know that the title and time don't say, e.g. '$120 ticket in costume'. Only what its text says: never add or guess a place. '' if nothing.")}),
     },
 })
 
