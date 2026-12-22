@@ -1,0 +1,377 @@
+{
+ "headline": "Cold sunny morning, Goat's Eye after lunch",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "49 cm in the past week up top, 3 of it Tuesday, over a 105 cm base. Cold has kept it dry: soft groomers, and powder left in the trees."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Mostly sunny, but upper chairs feel like \u221235 at 9 am, easing to \u221228 by 1 pm. Cover your face. Tree wells are deep; ski trees with a partner. A holiday, so expect it busy."
+  },
+  {
+   "lead": "Next few days",
+   "text": "High pressure holds through the weekend with grey, flat-light days and seasonal cold. Little snow until perhaps early January, low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-24",
+   "end_date": "2026-12-24",
+   "kind": "snow",
+   "title": "Light flurries",
+   "detail": "About 2 cm, breezy up top, flat light"
+  },
+  {
+   "start_date": "2026-12-25",
+   "end_date": "2026-12-28",
+   "kind": "flat_light",
+   "title": "Grey spell",
+   "detail": "Mostly cloudy, little snow, high confidence"
+  },
+  {
+   "start_date": "2027-01-01",
+   "end_date": "2027-01-06",
+   "kind": "snow",
+   "title": "Snow chances return",
+   "detail": "A few cm some days, low confidence"
+  }
+ ],
+ "best_day": "Wednesday: last sunny day before grey, with soft snow left.",
+ "plan": {
+  "date": "2026-12-23",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "The Dell Valley",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "10:00",
+      "to": "12:15",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Meadow Park",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Cottontail",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Larch Glade",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "15:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Kid's Play",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "Highway One",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Packers",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "09:30",
+      "to": "11:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Bluebell",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "11:15",
+      "to": "12:15",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Short and Sweet",
+         "level": "More Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Sunshine Coast",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wildfire",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "15:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "Yellowhead North",
+        "level": "More Difficult",
+        "groomed": false
+       },
+       {
+        "name": "World Cup Downhill",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "09:30",
+      "to": "11:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine Liftline",
+         "level": "Most Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Trapper's Trail",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine Liftline",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Goat Chicken Gully",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "11:15",
+      "to": "12:15",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Gladerunner",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Rolling Thunder",
+        "level": "Most Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "15:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Shaken Not Stirred",
+         "level": "Most Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Tin Can Trees",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "conditions": "49 cm in the past week up top, 3 of it Tuesday, over a 105 cm base. Cold has kept it dry: soft groomers, and powder left in the trees. Mostly sunny, but upper chairs feel like \u221235 at 9 am, easing to \u221228 by 1 pm. Cover your face. Tree wells are deep; ski trees with a partner. A holiday, so expect it busy. High pressure holds through the weekend with grey, flat-light days and seasonal cold. Little snow until perhaps early January, low confidence.",
+ "events": [
+  {
+   "date": "2026-12-01",
+   "end": "2026-12-31",
+   "title": "Cram the Cabin",
+   "time": "",
+   "note": "Free coffee for a food donation"
+  },
+  {
+   "date": "2026-12-24",
+   "end": "2026-12-24",
+   "title": "Christmas Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2026-12-25",
+   "end": "2026-12-25",
+   "title": "Santa Skis for Charity",
+   "time": "",
+   "note": "$120 ticket in costume"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s anthems, hip hop, pop"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-27",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Ask about cold-weather battery range"
+  },
+  {
+   "date": "2026-12-27",
+   "end": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic beats and dance classics"
+  },
+  {
+   "date": "2026-12-28",
+   "end": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull at the base"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": ""
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s anthems, hip hop, pop"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Ask about cold-weather battery range"
+  }
+ ],
+ "basis": {
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2026-12-23",
+ "format": 5,
+ "generated_utc": "2026-12-22T22:23:33Z",
+ "generated_local": "2026-12-22T16:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 43855,
+  "output": 3476,
+  "calls": 2
+ },
+ "n_today": 6
+}
