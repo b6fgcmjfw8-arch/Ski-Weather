@@ -732,5 +732,92 @@
    "usd": 0.0447,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-23T11:05",
+  "at_utc": "2026-12-23T17:05:23Z",
+  "mode": "lines",
+  "images": [
+   "goats_eye",
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 3,
+    "level": "short",
+    "maze_fill_pct": 5,
+    "chairs": "unknown",
+    "confidence": "medium"
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 5,
+    "level": "short",
+    "maze_fill_pct": 10,
+    "chairs": "unknown",
+    "confidence": "low"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 12,
+    "level": "short",
+    "maze_fill_pct": 20,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 7,
+    "crowd": "quiet",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "clear",
+    "people_in_view": 110,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "light": {
+   "village": {
+    "sky": "partly_cloudy",
+    "snowing": "no",
+    "confidence": "medium"
+   },
+   "goats_eye": {
+    "sky": "overcast",
+    "snowing": "no",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -18.0,
+   "temp_village_at": "2026-12-23T10:20",
+   "temp_top_c": -19.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -19.8,
+   "fc_feels_c": -22.9,
+   "fc_wind_up_top_kmh": 31,
+   "fc_cloud_pct": 47,
+   "fc_snow_cm_h": 0.0
+  },
+  "busyness": 4,
+  "busyness_reason": "Short lines at Standish and Goat's Eye; steady village traffic",
+  "usage": {
+   "in": 9175,
+   "out": 391,
+   "usd": 0.0445,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
