@@ -647,7 +647,7 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #today-card[hidden], #plan-card[hidden], #day-note[hidden] { display: none; }
 
-/* Drive from Calgary (511 Alberta), last paragraph of Conditions */
+/* Drive from Calgary (511 Alberta), in Conditions */
 .drive small { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
 .drive small a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .drive.stop { padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--warning) 16%, transparent); }

@@ -779,7 +779,7 @@ function renderAlerts() {
   }).join("");
 }
 
-// The drive from Calgary as 511 Alberta reports it: the last paragraph of Conditions, marked
+// The drive from Calgary as 511 Alberta reports it: in Conditions, just above "Next few days", marked
 // yellow for a closure or crash. Left out once it's too old to mean anything.
 function driveHTML() {
   const R = ROADS, stop = (R && R.notices) || [];
@@ -810,8 +810,11 @@ function renderSummary() {
   // One short paragraph (current format); older summaries fall back to their "today" text
   const old = [].concat(SUM.today || SUM.now || []).join(" ");
   // Write-up: short paragraphs [{lead, text}], or one plain paragraph (older summaries)
-  $("#ai-conditions").innerHTML = (Array.isArray(SUM.writeup) && SUM.writeup.length
-    ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`).join("") : `<p>${esc(SUM.conditions || old)}</p>`) + driveHTML();
+  const paras = Array.isArray(SUM.writeup) && SUM.writeup.length
+    ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`) : [`<p>${esc(SUM.conditions || old)}</p>`];
+  const next = (SUM.writeup || []).findIndex((p) => /^next few days/i.test(p.lead));
+  paras.splice(next < 0 ? paras.length : next, 0, driveHTML());
+  $("#ai-conditions").innerHTML = paras.join("");
   $("#ai-ahead").innerHTML = bullets(SUM.ahead);
   // The same best bet as the Forecast tab. The written reason is used while it's still about that day.
   const [b1, b2] = F ? bestDays() : [];
