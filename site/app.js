@@ -4,7 +4,7 @@ import { renderToday } from "./today.js?v=__V__";
 const $ = (s) => document.querySelector(s);
 const ELEV = "mid"; // everything is shown for the Village (2,160 m)
 const state = { day: null };
-let F, OBS, LIFTS, SUM, CAMOBS, ALERTS, TODAY;
+let F, OBS, LIFTS, SUM, CAMOBS, ALERTS, TODAY, ROADS;
 
 // ---------------------------------------------------------------- icons (inline SVG, themed by CSS)
 const CLOUD = (dy = 0, cls = "cl") => `<g transform="translate(0 ${dy})"><circle class="${cls}" cx="8" cy="14.6" r="4.4"/><circle class="${cls}" cx="13.2" cy="11.4" r="5.6"/><circle class="${cls}" cx="18" cy="15" r="3.9"/><rect class="${cls}" x="8" y="14" width="10" height="5" rx="1"/></g>`;
@@ -779,6 +779,22 @@ function renderAlerts() {
   }).join("");
 }
 
+// The drive from Calgary as 511 Alberta reports it. Hidden once it's too old to mean anything.
+function renderRoads() {
+  const box = $("#roads"), R = ROADS;
+  const ok = R && Date.now() - Date.parse(R.checked_utc) < 4 * 36e5 && (R.line || (R.notices || []).length);
+  box.hidden = !ok;
+  if (!ok) { box.innerHTML = ""; return; }
+  const stop = (R.notices || []).length > 0;
+  box.className = `roads${stop ? " stop" : ""}`;
+  box.innerHTML = `<svg class="hi" aria-hidden="true"><use href="#${stop ? "i-alert" : "i-car"}"/></svg>
+    <div><b class="t">Drive from Calgary</b>
+    ${(R.notices || []).map((n) => `<p class="n">${esc(n)}</p>`).join("")}
+    ${R.line ? `<p>${esc(R.line)}</p>` : ""}
+    ${R.snow ? `<p>${esc(R.snow)}</p>` : ""}
+    <p class="m">${R.updated_local ? `Reported ${esc(stampFor(R.updated_local))} · ` : ""}<a href="${esc(R.source)}" target="_blank" rel="noopener">511 Alberta</a></p></div>`;
+}
+
 function renderSummary() {
   const fields = ["#ai-conditions", "#ai-ahead", "#ai-best"];
   if (!SUM) {
@@ -1004,14 +1020,14 @@ async function refresh(first) {
   busy = true;
   try {
     const get = (n) => getJSON(`data/${n}.json`).catch(() => null);
-    const small = ["summary", "alerts", "today"].map(get), rest = ["obs", "lifts", "cams"].map(get);
+    const small = ["summary", "alerts", "today", "roads"].map(get), rest = ["obs", "lifts", "cams"].map(get);
     // The big file: only when there's a newer one (today.json says which forecast it came from)
     const need = async () => {
       const d = await small[2];
       return !F || !d || !d.forecast_local || d.forecast_local !== F.generated_local || Date.now() - Date.parse(F.generated_utc) > 70 * 60000;
     };
-    const [f, s, a, t] = await Promise.all([first === true ? get("forecast") : need().then((y) => (y ? get("forecast") : null)), ...small]);
-    F = f || F; SUM = s || SUM; ALERTS = a || ALERTS; TODAY = t || TODAY;
+    const [f, s, a, t, r] = await Promise.all([first === true ? get("forecast") : need().then((y) => (y ? get("forecast") : null)), ...small]);
+    F = f || F; SUM = s || SUM; ALERTS = a || ALERTS; TODAY = t || TODAY; ROADS = r || ROADS;
     if (first === true && !f) $("#updated").innerHTML = `<span class="err">Couldn’t load the forecast. Trying again soon.</span>`;
     if (first === true) {
       document.body.classList.remove("wait");
@@ -1028,7 +1044,7 @@ async function refresh(first) {
 function draw() {
   drawnHour = nowL().slice(0, 13);
   if (F) { rebase(); attempt("header", renderHeader); }
-  attempt("alerts", renderAlerts); attempt("summary", renderSummary);
+  attempt("alerts", renderAlerts); attempt("roads", renderRoads); attempt("summary", renderSummary);
   drawToday();
   attempt("lifts", renderOpen); attempt("now", renderNow); attempt("crowds", renderCrowds);
   if (F && !$("#tab-forecast").hidden) renderAll();   // charts need a visible container to size

@@ -45,7 +45,7 @@ jobs:
           for f in forecast.json obs.json verification.json; do
             curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f"
           done
-          for f in summary.json score_stats.json cams.json alerts.json today.json lifts.json; do   # optional; lifts.json is kept if Sunshine's page can't be read
+          for f in summary.json score_stats.json cams.json alerts.json today.json roads.json lifts.json; do   # optional; lifts.json is kept if Sunshine's page can't be read
             curl -fsSL --retry 4 --retry-delay 5 --retry-all-errors "$BASE/data/$f?t=$(date +%s)" -o "site/data/$f" || rm -f "site/data/$f"
           done
 
@@ -55,6 +55,13 @@ jobs:
       - name: Environment Canada weather alerts
         continue-on-error: true
         run: python -m pipeline.alerts --site site
+
+      - name: Road conditions, Calgary to Sunshine (511 Alberta)
+        continue-on-error: true
+        env:
+          ALBERTA_511_KEY: ${{ secrets.ALBERTA_511_KEY }}
+        run: |
+          python -m pipeline.roads --site site
 
       - name: Install (no keys in this step)
         continue-on-error: true
