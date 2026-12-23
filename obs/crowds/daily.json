@@ -203,8 +203,8 @@
   "temp_c": -17.6,
   "feels_c": -20,
   "wind_up_top_kmh": 36,
-  "day_score": 78,
-  "sky": null,
+  "day_score": 77,
+  "sky": "sunny",
   "measured_village_mean_c": -18.0,
   "measured_coldest_c": -19.0
  }
