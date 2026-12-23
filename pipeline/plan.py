@@ -283,6 +283,11 @@ def smooth(f):
     return f["groomed"] or (f.get("groomed_days_ago", 99) <= GROOMED_DAYS and f.get("snow_since_cm", 0) < FRESH_CM)
 
 
+def frozen_hours(today):
+    """Hours when unfit() turns down the high unheated chairs for the cold."""
+    return [s["h"] for s in today["hours"] if s.get("chair_top") is not None and s["chair_top"] <= DEEP_COLD]
+
+
 def heated_hours(today):
     """Hours so cold up top that the heated chairs are the ones to ride, with little wind to stop them."""
     return [s["h"] for s in today["hours"] if s.get("chair_top") is not None and s["chair_top"] <= VERY_COLD

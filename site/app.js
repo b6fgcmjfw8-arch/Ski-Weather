@@ -662,7 +662,7 @@ function renderCrowds() {
     if (span >= 1) h += `<div class="c-h">Best times to ski</div><p class="c-days"><b>Usually quietest:</b> ${runs((v) => v <= lo + 0.3 * span)}<br><b>Usually busiest:</b> ${runs((v) => v >= hi - 0.25 * span)}</p>`;
   }
   const wk = Object.entries(C.by_weekday || {});
-  if (wk.length) h += `<div class="c-h">Busyness by day of week <small>100 = a normal day · holidays left out</small></div>${bars(wk)}`;
+  if (wk.length >= 3) h += `<div class="c-h">Busyness by day of week <small>100 = a normal day · holidays left out</small></div>${bars(wk)}`;
   for (const [lift, slots] of Object.entries(C.by_time || {})) {
     const byHour = new Map();
     for (const [slot, v] of Object.entries(slots).sort()) {
@@ -675,7 +675,8 @@ function renderCrowds() {
     h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day <small>${lift === "jackrabbit" ? "skiers in view" : lift === "village" ? "people in view" : "people in line"}${top ? ` · busiest around ${fmtHour(+top[0].slice(0, 2))}` : ""}</small></div>${bars(pairs)}`;
   }
   const d = (x) => `${x.dow} ${dateShort(x.date)}${x.type === "holiday" ? " (holiday)" : ""}`;
-  if ((C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, 3).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, 3).map(d).join(", ")}</p>`;
+  const nTop = Math.min(3, Math.floor(C.n_days / 2));   // never the same day on both lists
+  if (nTop && (C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, nTop).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, nTop).map(d).join(", ")}</p>`;
   $("#crowds").innerHTML = h;
 }
 

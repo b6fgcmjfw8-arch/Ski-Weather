@@ -56,7 +56,7 @@ FACTS
 
 RUNS AND PLANS
 - Choose only from "allowed_runs" for that level, spelled exactly, using one of the lifts listed for that run. The lists are already filtered for open status, difficulty and an easy enough way there and back.
-- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. "goats_eye_timing" says whether Goat's Eye goes in the morning or the afternoon; the Divide has sun from late morning. In the hours under "ride_heated_chairs", intermediates and experts go to the heated chairs first, with Wolverine as the place to warm up, and leave the Goat's Eye and Great Divide chairs until it has eased; beginners stay on the short lower chairs. In deep cold with wind, everyone stays low. With new snow: soft edges and trees for experts, groomed runs for beginners.
+- Match the run to the light, wind and cold in the hours you suggest it: trees and lower lifts in flat light, snow or wind; high, open runs when the light is good; sun by the run's "sun" hours, and only when the sky is clear enough then. "goats_eye_timing" says whether Goat's Eye goes in the morning or the afternoon; the Divide has sun from late morning. In the hours under "ride_heated_chairs", intermediates and experts go to the heated chairs first, with Wolverine as the place to warm up, and leave the Goat's Eye and Great Divide chairs until it has eased; beginners stay on the short lower chairs. No step on a chair under "too_cold_for" may overlap the hours listed there, backups included. In deep cold with wind, everyone stays low. With new snow: soft edges and trees for experts, groomed runs for beginners.
 - A plan is 3 steps for a full day (2 if under about 4 hours are left, 1 if under 2), each on a different lift from the step before, in an order that makes sense on the mountain (see "getting_around"). The hardest run goes in the middle, not last. Beginner days are gentle: start later in deep cold, finish near the Village or ride the gondola down.
 - Steps are 30 minutes to 2.5 hours long. On a full day, end the morning by about 12:15 and start the afternoon after 12:30. Leave time to get between lifts ("travel").
 - The page shows only the run names, under Morning and Afternoon: no times, reasons or directions.
@@ -271,7 +271,12 @@ def condense(site, hist=None, now=None, prev=None):
         firm = next((((d["points"]["summit"].get("surface") or {}).get("crust") or (d["points"]["mid"].get("surface") or {}).get("crust"))
                      for d in (F or {}).get("days") or [] if d["date"] == D["date"]), False)
         D["goat"] = planner.goat_time(D, out["ski_day"].get("day_type") in ("weekend", "holiday"), bool(firm))
-        out["goats_eye_timing"] = {"best": D["goat"]["when"], "because": D["goat"]["because"]}
+        out["goats_eye_timing"] = {"best": D["goat"]["when"], "because": D["goat"]["because"],
+                                   **({"start_between": {"morning": "opening and 11:00", "afternoon": "12:30 and 14:30"}[D["goat"]["when"]]}
+                                      if D["goat"]["when"] in ("morning", "afternoon") else {})}
+        # the exact hours the checker turns down, so the first draft gets them right (a redo doubles the cost)
+        if (ice := planner.frozen_hours(D)):
+            out["too_cold_for"] = {"chairs": sorted(planner.UNHEATED_HIGH), "hours": [f"{h}:00-{h + 1}:00" for h in ice]}
         if (cold := planner.heated_hours(D)):
             out["ride_heated_chairs"] = {"hours": [f"{h}:00" for h in cold], "chairs": sorted(planner.HEATED),
                                          "because": f"feels like {planner.VERY_COLD} or colder up top, with little wind"}

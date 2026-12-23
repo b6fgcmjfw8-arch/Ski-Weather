@@ -647,7 +647,8 @@ def summarise(readings, now_utc, status=None):
         "n_days": len(days),
         "busyness_by_time": by_slot_busy,
         "quietest_days": days[:5], "busiest_days": days[::-1][:5],
-        "by_weekday": {d: round(st.mean(by_dow[d])) for d in DOW if d in by_dow},
+        # one Friday says nothing about Fridays: wait for two of a weekday
+        "by_weekday": {d: round(st.mean(by_dow[d])) for d in DOW if len(by_dow.get(d, ())) >= 2},
         "by_weekday_n": {d: len(by_dow[d]) for d in DOW if d in by_dow},
         # times of day with at least 3 readings (one-off readings make noisy bars)
         "by_time": {lift: t for lift, t in ((lift, {s: round(st.mean(v), 1) for s, v in sorted(slots.items()) if len(v) >= 3})
