@@ -204,12 +204,13 @@
    "14:23": 5,
    "14:35": 4,
    "15:05": 4,
-   "15:35": 3
+   "15:35": 3,
+   "16:05": 3
   },
   "busyness": 4.2,
   "peak": 5,
   "peak_at": "12:05",
-  "n_readings": 15,
+  "n_readings": 16,
   "n_core": 10,
   "fresh_snow_24h_cm": 0,
   "overnight_cm": 0,
@@ -218,7 +219,7 @@
   "wind_up_top_kmh": 37,
   "day_score": 78,
   "sky": "sunny",
-  "measured_village_mean_c": -15.8,
+  "measured_village_mean_c": -15.7,
   "measured_coldest_c": -19.0
  }
 }
