@@ -779,20 +779,13 @@ function renderAlerts() {
   }).join("");
 }
 
-// The drive from Calgary as 511 Alberta reports it. Hidden once it's too old to mean anything.
-function renderRoads() {
-  const box = $("#roads"), R = ROADS;
-  const ok = R && Date.now() - Date.parse(R.checked_utc) < 4 * 36e5 && (R.line || (R.notices || []).length);
-  box.hidden = !ok;
-  if (!ok) { box.innerHTML = ""; return; }
-  const stop = (R.notices || []).length > 0;
-  box.className = `roads${stop ? " stop" : ""}`;
-  box.innerHTML = `<svg class="hi" aria-hidden="true"><use href="#${stop ? "i-alert" : "i-car"}"/></svg>
-    <div><b class="t">Drive from Calgary</b>
-    ${(R.notices || []).map((n) => `<p class="n">${esc(n)}</p>`).join("")}
-    ${R.line ? `<p>${esc(R.line)}</p>` : ""}
-    ${R.snow ? `<p>${esc(R.snow)}</p>` : ""}
-    <p class="m">${R.updated_local ? `Reported ${esc(stampFor(R.updated_local))} · ` : ""}<a href="${esc(R.source)}" target="_blank" rel="noopener">511 Alberta</a></p></div>`;
+// The drive from Calgary as 511 Alberta reports it: the last paragraph of Conditions, marked
+// yellow for a closure or crash. Left out once it's too old to mean anything.
+function driveHTML() {
+  const R = ROADS, stop = (R && R.notices) || [];
+  if (!R || Date.now() - Date.parse(R.checked_utc) > 4 * 36e5 || !(R.line || stop.length)) return "";
+  return `<p class="drive${stop.length ? " stop" : ""}"><b>Drive from Calgary<i>.</i></b> ${stop.length ? `<strong>${esc(stop.join(" "))}</strong> ` : ""}${esc([R.line, R.snow].filter(Boolean).join(" "))}
+    <small>${R.updated_local ? `Reported ${esc(stampFor(R.updated_local))} · ` : ""}<a href="${esc(R.source)}" target="_blank" rel="noopener">511 Alberta</a></small></p>`;
 }
 
 function renderSummary() {
@@ -800,7 +793,7 @@ function renderSummary() {
   if (!SUM) {
     $("#ai-headline").textContent = "Summary not available yet.";
     for (const id of fields) $(id).innerHTML = "";
-    $("#ai-conditions").textContent = "It's written automatically a few times a day.";
+    $("#ai-conditions").innerHTML = `<p>It's written automatically a few times a day.</p>${driveHTML()}`;
     $("#ai-time").textContent = "";
     $("#ai-wx").innerHTML = "";
     $("#ai-wx-card").hidden = true;
@@ -817,8 +810,8 @@ function renderSummary() {
   // One short paragraph (current format); older summaries fall back to their "today" text
   const old = [].concat(SUM.today || SUM.now || []).join(" ");
   // Write-up: short paragraphs [{lead, text}], or one plain paragraph (older summaries)
-  $("#ai-conditions").innerHTML = Array.isArray(SUM.writeup) && SUM.writeup.length
-    ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`).join("") : `<p>${esc(SUM.conditions || old)}</p>`;
+  $("#ai-conditions").innerHTML = (Array.isArray(SUM.writeup) && SUM.writeup.length
+    ? SUM.writeup.map((p) => `<p><b>${esc(p.lead)}<i>.</i></b> ${esc(p.text)}</p>`).join("") : `<p>${esc(SUM.conditions || old)}</p>`) + driveHTML();
   $("#ai-ahead").innerHTML = bullets(SUM.ahead);
   // The same best bet as the Forecast tab. The written reason is used while it's still about that day.
   const [b1, b2] = F ? bestDays() : [];
@@ -1044,7 +1037,7 @@ async function refresh(first) {
 function draw() {
   drawnHour = nowL().slice(0, 13);
   if (F) { rebase(); attempt("header", renderHeader); }
-  attempt("alerts", renderAlerts); attempt("roads", renderRoads); attempt("summary", renderSummary);
+  attempt("alerts", renderAlerts); attempt("summary", renderSummary);
   drawToday();
   attempt("lifts", renderOpen); attempt("now", renderNow); attempt("crowds", renderCrowds);
   if (F && !$("#tab-forecast").hidden) renderAll();   // charts need a visible container to size
