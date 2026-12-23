@@ -31,11 +31,12 @@ from . import plan as planner
 
 TZ = ZoneInfo("America/Edmonton")
 MODEL = "claude-opus-5-5"
-# Early plan; after the morning snow and grooming reports; midday; tomorrow. The site updates
-# at :23, so these run at 6:23, 9:23, 12:23 and 16:23.
-WRITE_AT = ("06:10", "09:10", "12:10", "16:15")
+# Early plan; after the morning snow and grooming reports; midday; tomorrow; tomorrow again with
+# the evening forecast. The site updates at :23, so these run at 6:23, 9:23, 12:23, 16:23 and 21:23.
+WRITE_AT = ("06:10", "09:10", "12:10", "16:15", "21:10")
 MAX_FAILS = 5                        # a failed call can still cost money: give up for the day
-MIN_GAP_H, MAX_PER_DAY = 1.8, 6      # for rewrites between those times
+MIN_GAP_H, MAX_PER_DAY = 0.9, 8      # for rewrites between those times, when something big changes
+BIG_SNOW_CM, BIG_SCORE = 5, 10       # new snow by opening, or the ski day's score, moved this much
 FORMAT = 5                           # bump when the schema changes: an older summary is replaced at once
 
 SYSTEM = """You write for a personal ski site for Banff Sunshine Village (Village 2,160 m, top of the lifts about 2,700 m, Canadian Rockies). The reader is on a phone, often before leaving home or on a chairlift. You are a well-informed local friend: warm, plain, specific and honest.
@@ -426,7 +427,10 @@ def generate(site, hist=None, prev=None, now=None):
 def basis(site):
     """What the text depends on that can change between the set times."""
     A, L = load(site, "alerts.json") or {}, load(site, "lifts.json") or {}
-    return {"alerts": sorted({a["name"] for a in A.get("alerts") or []}),
+    D, F = load(site, "today.json") or {}, load(site, "forecast.json") or {}
+    day = next((d for d in F.get("days") or [] if d["date"] == D.get("date")), {})
+    return {"day": D.get("date"), "fresh_cm": (D.get("snow") or {}).get("fresh_cm"), "score": (day.get("rating") or {}).get("score"),
+            "alerts": sorted({a["name"] for a in A.get("alerts") or []}),
             "down": sorted(x["name"] for x in L.get("lifts") or [] if x.get("status") != "Open")}
 
 
@@ -460,8 +464,16 @@ def due(prev, site, now):
         hhmm = now_l.strftime("%H:%M")
         used = {s["lift"] for p in P["levels"].values() for s in p["steps"] if s["to"] > hhmm}
         down = used & set(is_["down"]) - set(was.get("down") or [])
-        if len(down) >= 2:
+        if down:
             return f"lifts in the plan went down: {sorted(down)}"
+        back = (set(was.get("down") or []) - set(is_["down"])) & {x for x in planner.terrain()["lifts"] if "Conveyor" not in x}
+        if back and hhmm <= "13:30":
+            return f"lifts opened: {sorted(back)}"
+    # the snow or the whole outlook moved: not overnight, when nobody reads it and 6:23 is coming
+    if was.get("day") == is_["day"] and "06:00" <= now_l.strftime("%H:%M") <= "21:59":
+        for k, big, what in (("fresh_cm", BIG_SNOW_CM, "cm of new snow by opening"), ("score", BIG_SCORE, "score for the ski day")):
+            if was.get(k) is not None and is_[k] is not None and abs(is_[k] - was[k]) >= big:
+                return f"{what} went from {was[k]} to {is_[k]}"
     return None
 
 

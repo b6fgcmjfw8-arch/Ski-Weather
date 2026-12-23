@@ -276,6 +276,8 @@ def in_season(now_l):
 
 
 NIGHT_BOARD_HOURS = (21, 0, 3)   # overnight (8 pm-5 am): every 3 h; otherwise hourly
+# When lines build and ease: the hourly job (:23) reads too, between the lift job's :05 and :35
+KEY_TIMES, KEY_GAP_MIN = (("09:30", "11:40"), ("13:00", "15:00")), 10
 MIN_GAP_MIN = {"hourly": 40, "lines": 25}   # skip if the last reading of this kind is newer (publish runs, backups)
 
 
@@ -623,10 +625,14 @@ def summarise(readings, now_utc, status=None):
         slots_by_day.setdefault(d, set()).add(slot)
     full = {d for d, ss in slots_by_day.items()
             if len(ss) >= 8 and min(ss) <= "10:30" and max(ss) >= "14:00"}
-    per_day = {}
+    # each half hour counts once, however many readings it got
+    half = {}
     for d, slot, lift, p in obs:
         if d in full:
-            per_day.setdefault(d, []).append(p / norm[lift])
+            half.setdefault((d, lift, slot), []).append(p / norm[lift])
+    per_day = {}
+    for (d, _, _), v in half.items():
+        per_day.setdefault(d, []).append(st.mean(v))
     days = sorted(({"date": d, "dow": DOW[dt.date.fromisoformat(d).weekday()], "type": day_type(d),
                     "busy": round(100 * st.mean(v))} for d, v in per_day.items()), key=lambda x: x["busy"])
     by_dow = {}
@@ -682,7 +688,11 @@ def daily_records(readings, score_log=None):
             sky.setdefault(r["at"][:10], []).append(v.get("sky"))
     out = {}
     for d, rs in sorted(days.items()):
-        core = [b for t, b in rs if "10:00" <= t <= "15:00"]
+        slots = {}      # each half hour counts once, however many readings it got
+        for t, b in rs:
+            if "10:00" <= t <= "15:00":
+                slots.setdefault(f"{t[:3]}{'00' if t[3:] < '30' else '30'}", []).append(b)
+        core = [st.mean(v) for v in slots.values()]
         pk = max(rs, key=lambda x: x[1])
         e = (score_log or {}).get(d, {})
         sc = e.get("final") or e.get("day_of") or {}
@@ -729,7 +739,10 @@ def main():
     status = _load(spath, {})
     last = max((r.get("at_utc") or "" for r in all_readings(args.history)
                 if r.get("mode") == args.mode and r.get("images")), default="")
-    recent = last and (now - dt.datetime.fromisoformat(last.replace("Z", "+00:00"))) < dt.timedelta(minutes=MIN_GAP_MIN[args.mode])
+    gap, hhmm = MIN_GAP_MIN[args.mode], now.astimezone(TZ).strftime("%H:%M")
+    if args.mode == "lines" and any(a <= hhmm <= b for a, b in KEY_TIMES):
+        gap = KEY_GAP_MIN
+    recent = last and (now - dt.datetime.fromisoformat(last.replace("Z", "+00:00"))) < dt.timedelta(minutes=gap)
     if recent:
         print(f"cams: {args.mode}: last reading {last} is recent; skipping", file=sys.stderr)
     elif os.environ.get("ANTHROPIC_API_KEY"):

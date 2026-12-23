@@ -82,7 +82,7 @@ def track_surface(H):
 
 
 # Bump when the scoring method changes, so score history can be compared like with like.
-SCORE_VERSION = "2026-12-22b"
+SCORE_VERSION = "2026-12-23"
 
 
 # ------------------------------------------------------------------ rating
@@ -126,7 +126,10 @@ WHITEOUT_CAP = [(0.0, 58), (0.2, 75), (0.35, 100)]   # day's visibility -> highe
 RAIN_CAP = 30
 SNOW_DAY_CM = 5              # this much in 24 h refreshes the surface
 SURFACE_AGE = [(4, 1.0), (9, 0.8), (14, 0.65)]   # days since then -> surface: grooming and traffic firm it up
-VIS_KT = [(0.25, 0.4), (0.45, 0.6), (0.6, 0.8), (0.75, 1.0)]   # clearness (sunshine / clear-sky) -> visibility: shadows need direct sun
+# Both set from a week of webcam sky readings (17-22 Dec 2026), on purpose only part of the way:
+# snow in the air always meant flat light, and thin or broken cloud was scored almost like sun.
+VIS_KT = [(0.25, 0.4), (0.5, 0.6), (0.7, 0.8), (0.85, 1.0)]   # clearness (sunshine / clear-sky) -> visibility: shadows need direct sun
+VIS_SNOW = [(0.05, 1.0), (0.3, 0.6), (0.7, 0.4), (1.0, 0.2)]  # snowfall, cm/h -> the best visibility can be
 COLD_CAP = [(-32, 40), (-27, 55), (-24, 100)]   # lift-hour feels-like (C) -> highest day score
 FROSTBITE, FROSTBITE_HIGH = -28, -40           # wind chill on the upper chairs, for the flag
 FRESH_DAY_W = [fresh_weight(12 + 24 * k) for k in range(5)]   # taper per 24 h bucket (~.98/.79/.50/.21/.02)
@@ -145,7 +148,7 @@ WEIGHTS = {"fresh": 30, "wind": 20, "vis": 20, "temp": 15, "surface": 15}
 def hour_visibility(snow, cloud, cloud_low, vis, rh, ghi, elev):
     """How well you can see the snow in one hour, 0 (whiteout or fog) to 1 (clear shadows).
 
-    Whiteout: 1+ cm/h or fog / socked-in low cloud. Otherwise flat light judged from how much
+    Whiteout: 1+ cm/h or fog / socked-in low cloud. Lighter snowfall caps it. Otherwise flat light judged from how much
     sunshine gets through (clearness: thin high cloud stays bright, thick grey doesn't). Low
     sun or no radiation: fall back to cloud cover.
     """
@@ -153,16 +156,17 @@ def hour_visibility(snow, cloud, cloud_low, vis, rh, ghi, elev):
         (cloud_low is None and vis is None and rh is not None and rh >= 97 and cloud is not None and cloud > 90)
     if snow >= 1.0 or fog:
         return 0.0
+    cap = interp(snow, VIS_SNOW)
     kt = clearness(ghi, elev)
     if kt is not None:
-        return interp(kt, VIS_KT)
+        return min(cap, interp(kt, VIS_KT))
     if cloud is not None and cloud > 85:
-        return 0.4       # overcast: flat light up high
+        return min(cap, 0.4)       # overcast: flat light up high
     if cloud is not None and cloud > 60:
-        return 0.75      # mostly cloudy
+        return min(cap, 0.75)      # mostly cloudy
     if cloud is not None and cloud >= 40:
-        return 0.9
-    return 1.0
+        return min(cap, 0.9)
+    return cap
 
 
 def _wmean(pairs):
