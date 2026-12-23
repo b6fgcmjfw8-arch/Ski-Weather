@@ -1045,5 +1045,58 @@
    "usd": 0.0445,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-23T12:23",
+  "at_utc": "2026-12-23T18:23:32Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "angel",
+   "standish",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 0,
+   "inches": 0,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Snow below lowest marks; board plate visible, likely bare.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "sunny",
+   "snowing": "no",
+   "confidence": "high"
+  },
+  "angel": {
+   "shown": true,
+   "sky": "sunny",
+   "snowing": "no",
+   "blowing_snow": "none",
+   "confidence": "high"
+  },
+  "standish": {
+   "shown": true,
+   "sky": "sunny",
+   "snowing": "no",
+   "blowing_snow": "none",
+   "confidence": "high"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "partly_hidden",
+   "confidence": "high"
+  },
+  "usage": {
+   "in": 8703,
+   "out": 244,
+   "usd": 0.0397,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
