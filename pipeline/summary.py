@@ -37,6 +37,9 @@ WRITE_AT = ("06:10", "09:10", "12:10", "16:15", "21:10")
 MAX_FAILS = 5                        # a failed call can still cost money: give up for the day
 MIN_GAP_H, MAX_PER_DAY = 0.9, 8      # for rewrites between those times, when something big changes
 BIG_SNOW_CM, BIG_SCORE = 5, 10       # new snow by opening, or the ski day's score, moved this much
+# On the day itself: Sunshine's 5 am snow number is corrected between 7:30 and 8:20 (12-24 Dec 2026:
+# 1 -> 7, 3 -> 8 and 7 -> 10 cm on the snowy mornings), so the 8:23 run is the first with the real one.
+MORNING_SNOW_CM = 3
 FORMAT = 5                           # bump when the schema changes: an older summary is replaced at once
 
 SYSTEM = """You write for a personal ski site for Banff Sunshine Village (Village 2,160 m, top of the lifts about 2,700 m, Canadian Rockies). The reader is on a phone, often before leaving home or on a chairlift. You are a well-informed local friend: warm, plain, specific and honest.
@@ -430,6 +433,7 @@ def basis(site):
     D, F = load(site, "today.json") or {}, load(site, "forecast.json") or {}
     day = next((d for d in F.get("days") or [] if d["date"] == D.get("date")), {})
     return {"day": D.get("date"), "fresh_cm": (D.get("snow") or {}).get("fresh_cm"), "score": (day.get("rating") or {}).get("score"),
+            "groomed_on": ((L.get("groomed_seen") or {}).get("at") or "")[:10] or None,
             "alerts": sorted({a["name"] for a in A.get("alerts") or []}),
             "down": sorted(x["name"] for x in L.get("lifts") or [] if x.get("status") != "Open")}
 
@@ -469,9 +473,12 @@ def due(prev, site, now):
         back = (set(was.get("down") or []) - set(is_["down"])) & {x for x in planner.terrain()["lifts"] if "Conveyor" not in x}
         if back and hhmm <= "13:30":
             return f"lifts opened: {sorted(back)}"
+        # the day's groomed list is usually up by 9:05; when it's late, the 9:23 plan used yesterday's
+        if hhmm <= "11:45" and was.get("groomed_on") and was["groomed_on"] < now_l.date().isoformat() == is_["groomed_on"]:
+            return "today's groomed list came in"
     # the snow or the whole outlook moved: not overnight, when nobody reads it and 6:23 is coming
     if was.get("day") == is_["day"] and "06:00" <= now_l.strftime("%H:%M") <= "21:59":
-        for k, big, what in (("fresh_cm", BIG_SNOW_CM, "cm of new snow by opening"), ("score", BIG_SCORE, "score for the ski day")):
+        for k, big, what in (("fresh_cm", MORNING_SNOW_CM if is_["day"] == now_l.date().isoformat() else BIG_SNOW_CM, "cm of new snow by opening"), ("score", BIG_SCORE, "score for the ski day")):
             if was.get(k) is not None and is_[k] is not None and abs(is_[k] - was[k]) >= big:
                 return f"{what} went from {was[k]} to {is_[k]}"
     return None
