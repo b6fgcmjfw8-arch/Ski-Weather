@@ -906,5 +906,144 @@
    "usd": 0.0447,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-24T11:23",
+  "at_utc": "2026-12-24T17:23:30Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "angel",
+   "standish"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 5,
+   "inches": 2,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Snow surface near lowest marks; drifting around sticks.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "moderate",
+   "confidence": "high"
+  },
+  "angel": {
+   "shown": true,
+   "sky": "fog",
+   "snowing": "light",
+   "blowing_snow": "none",
+   "confidence": "medium"
+  },
+  "standish": {
+   "shown": true,
+   "sky": "fog",
+   "snowing": "moderate",
+   "blowing_snow": "none",
+   "confidence": "medium"
+  },
+  "assiniboine": {
+   "shown": false,
+   "distant_peaks": "unknown",
+   "confidence": "low"
+  },
+  "usage": {
+   "in": 7471,
+   "out": 465,
+   "usd": 0.0392,
+   "model": "claude-opus-5-5"
+  }
+ },
+ {
+  "at": "2026-12-24T11:23",
+  "at_utc": "2026-12-24T17:23:39Z",
+  "mode": "lines",
+  "images": [
+   "goats_eye",
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 15,
+    "level": "short",
+    "maze_fill_pct": 15,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 20,
+    "level": "short",
+    "maze_fill_pct": 20,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 5,
+    "level": "short",
+    "maze_fill_pct": 5,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 14,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "reduced",
+    "people_in_view": 110,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "light": {
+   "village": {
+    "sky": "flat_light",
+    "snowing": "light",
+    "confidence": "medium"
+   },
+   "goats_eye": {
+    "sky": "flat_light",
+    "snowing": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -13.0,
+   "temp_village_at": "2026-12-23T23:59",
+   "temp_top_c": -11.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -11.6,
+   "fc_feels_c": -16.9,
+   "fc_wind_up_top_kmh": 50,
+   "fc_cloud_pct": 78,
+   "fc_snow_cm_h": 0.2
+  },
+  "busyness": 4,
+  "busyness_reason": "Short lines at main lifts, steady traffic in snowy weekday conditions",
+  "usage": {
+   "in": 9175,
+   "out": 397,
+   "usd": 0.0446,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
