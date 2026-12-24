@@ -102,8 +102,10 @@ def sentence(st):
         s = st.get(p)
         if not s or s["cond"] not in WORDS:
             continue
-        if segs and segs[-1]["cond"] == s["cond"]:
+        bare = {"Bare Dry", "Bare Wet"}         # wet or dry isn't worth a stretch of its own
+        if segs and (segs[-1]["cond"] == s["cond"] or {segs[-1]["cond"], s["cond"]} <= bare):
             segs[-1]["parts"].append(p)
+            segs[-1]["cond"] = max(segs[-1]["cond"], s["cond"], key=COND.index)
             segs[-1]["more"] = segs[-1]["more"] | s["more"]
             segs[-1]["poor"] |= s["poor"]
         else:
