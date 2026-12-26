@@ -1,0 +1,343 @@
+{
+ "headline": "Wind and flat light: stay low in trees",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "4 cm in the past 24 hours up top, 2 of it overnight, and 36 cm in the past week on a 127 cm base. Soft in the trees, wind-pressed higher up."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Grey and flat all afternoon with strong wind up high, so upper chairs may go on hold. Wolverine, Jackrabbit and Wawa are more sheltered. Borderline and Standish opened recently; cover may be thin."
+  },
+  {
+   "lead": "Next few days",
+   "text": "High pressure brings a quiet spell with near-normal temperatures and lighter winds by midweek. Next real snow chance is next weekend, low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-28",
+   "end_date": "2026-12-28",
+   "kind": "wind",
+   "title": "Windy up top",
+   "detail": "Around 50 km/h, upper lift holds possible"
+  },
+  {
+   "start_date": "2026-12-29",
+   "end_date": "2026-12-29",
+   "kind": "clear",
+   "title": "Calmer, brighter",
+   "detail": "Light wind, sun with cloudy periods, fairly confident"
+  },
+  {
+   "start_date": "2027-01-02",
+   "end_date": "2027-01-02",
+   "kind": "snow",
+   "title": "Snow chance",
+   "detail": "About half chance of 5+ cm, medium confidence"
+  }
+ ],
+ "best_day": "Saturday: light wind and a fair chance of fresh snow",
+ "plan": {
+  "date": "2026-12-26",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Larch Glade",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Cottontail",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "14:15",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Kid's Play",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Kid's Play",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Forget Me Not",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "14:30",
+      "to": "15:45",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Cottontail",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Tin Can Alley",
+        "level": "More Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Wawa Bowl",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "14:15",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Short and Sweet",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Roller Coaster",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "14:35",
+      "to": "15:50",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Jackrabbit",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Wolverine Liftline",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "12:45",
+      "to": "14:15",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Trapper's Trail",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Tin Can Trees",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Star Trek",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "14:35",
+      "to": "15:50",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Goat Chicken Gully",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "conditions": "4 cm in the past 24 hours up top, 2 of it overnight, and 36 cm in the past week on a 127 cm base. Soft in the trees, wind-pressed higher up. Grey and flat all afternoon with strong wind up high, so upper chairs may go on hold. Wolverine, Jackrabbit and Wawa are more sheltered. Borderline and Standish opened recently; cover may be thin. High pressure brings a quiet spell with near-normal temperatures and lighter winds by midweek. Next real snow chance is next weekend, low confidence.",
+ "events": [
+  {
+   "date": "2026-12-01",
+   "end": "2026-12-31",
+   "title": "Cram the Cabin",
+   "time": "",
+   "note": "Bring food donation, free coffee or cocoa"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-26",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s anthems, hip hop and pop"
+  },
+  {
+   "date": "2026-12-26",
+   "end": "2026-12-27",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather range"
+  },
+  {
+   "date": "2026-12-27",
+   "end": "2026-12-27",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic beats and dance classics"
+  },
+  {
+   "date": "2026-12-28",
+   "end": "2026-12-28",
+   "title": "DJ Talon Doak Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "House beats and mashups"
+  },
+  {
+   "date": "2026-12-28",
+   "end": "2026-12-28",
+   "title": "Red Bull Takes Over the Base",
+   "time": "",
+   "note": "Free Red Bull at the base"
+  },
+  {
+   "date": "2026-12-29",
+   "end": "2026-12-30",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic beats and dance classics"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "DJ Talon Doak Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "House beats and mashups"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": "Night show on the slopes"
+  },
+  {
+   "date": "2027-01-01",
+   "end": "2027-01-01",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic beats and dance classics"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s anthems, hip hop and pop"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather range"
+  },
+  {
+   "date": "2027-01-08",
+   "end": "2027-01-08",
+   "title": "Elvis Presley's Birthday",
+   "time": "",
+   "note": "Ticket discount in full Elvis outfit"
+  }
+ ],
+ "basis": {
+  "day": "2026-12-26",
+  "fresh_cm": 2.0,
+  "score": 67,
+  "groomed_on": "2026-12-26",
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2027-01-02",
+ "format": 5,
+ "generated_utc": "2026-12-26T18:23:42Z",
+ "generated_local": "2026-12-26T12:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 16230,
+  "output": 2269,
+  "calls": 1
+ },
+ "n_today": 4
+}

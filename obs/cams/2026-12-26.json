@@ -1219,5 +1219,58 @@
    "usd": 0.0447,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-26T12:23",
+  "at_utc": "2026-12-26T18:23:36Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "angel",
+   "standish",
+   "assiniboine"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 10,
+   "inches": 4,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "low",
+   "note": "Drifted snow buries board; lowest marks ~10cm/4in visible.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "overcast",
+   "snowing": "no",
+   "confidence": "medium"
+  },
+  "angel": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "no",
+   "blowing_snow": "none",
+   "confidence": "medium"
+  },
+  "standish": {
+   "shown": true,
+   "sky": "overcast",
+   "snowing": "no",
+   "blowing_snow": "none",
+   "confidence": "high"
+  },
+  "assiniboine": {
+   "shown": true,
+   "distant_peaks": "partly_hidden",
+   "confidence": "high"
+  },
+  "usage": {
+   "in": 8703,
+   "out": 251,
+   "usd": 0.0398,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
