@@ -419,5 +419,92 @@
   "usage": {
    "usd": 0
   }
+ },
+ {
+  "at": "2026-12-26T09:35",
+  "at_utc": "2026-12-26T15:35:24Z",
+  "mode": "lines",
+  "images": [
+   "goats_eye",
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 0,
+    "level": "none",
+    "maze_fill_pct": 0,
+    "chairs": "unknown",
+    "confidence": "medium"
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 15,
+    "level": "short",
+    "maze_fill_pct": 20,
+    "chairs": "unknown",
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 4,
+    "level": "short",
+    "maze_fill_pct": 5,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "empty",
+    "skiers_in_view": 1,
+    "crowd": "quiet",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "clear",
+    "people_in_view": 60,
+    "crowd": "moderate",
+    "confidence": "medium"
+   }
+  },
+  "light": {
+   "village": {
+    "sky": "overcast",
+    "snowing": "no",
+    "confidence": "medium"
+   },
+   "goats_eye": {
+    "sky": "overcast",
+    "snowing": "no",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -11.0,
+   "temp_village_at": "2026-12-26T09:20",
+   "temp_top_c": -12.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -11.7,
+   "fc_feels_c": -15.6,
+   "fc_wind_up_top_kmh": 32,
+   "fc_cloud_pct": 74,
+   "fc_snow_cm_h": 0.0
+  },
+  "busyness": 3,
+  "busyness_reason": "Short lines at Strawberry, Goat's Eye empty, moderate plaza crowd",
+  "usage": {
+   "in": 9175,
+   "out": 394,
+   "usd": 0.0446,
+   "model": "claude-opus-5-5"
+  }
  }
 ]

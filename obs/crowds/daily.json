@@ -300,8 +300,32 @@
   "feels_c": -13,
   "wind_up_top_kmh": 41,
   "day_score": 75,
-  "sky": "overcast",
+  "sky": "partly_cloudy",
   "measured_village_mean_c": -8.8,
   "measured_coldest_c": -11.0
+ },
+ "2026-12-26": {
+  "dow": "Sat",
+  "type": "holiday",
+  "busy_from": null,
+  "busy_until": null,
+  "quiet_again_at": null,
+  "busyness_by_time": {
+   "09:35": 3
+  },
+  "busyness": null,
+  "peak": 3,
+  "peak_at": "09:35",
+  "n_readings": 1,
+  "n_core": 0,
+  "fresh_snow_24h_cm": 3.0,
+  "overnight_cm": 2.1,
+  "temp_c": -9.4,
+  "feels_c": -13,
+  "wind_up_top_kmh": 52,
+  "day_score": 67,
+  "sky": null,
+  "measured_village_mean_c": -11.0,
+  "measured_coldest_c": -12.0
  }
 }
