@@ -593,5 +593,144 @@
    "usd": 0.0447,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-27T10:24",
+  "at_utc": "2026-12-27T16:24:27Z",
+  "mode": "hourly",
+  "images": [
+   "storm_board",
+   "village",
+   "angel",
+   "standish"
+  ],
+  "storm_board": {
+   "readable": true,
+   "cm": 14,
+   "inches": 5.5,
+   "obstruction": "none",
+   "fresh_clearing": false,
+   "confidence": "medium",
+   "note": "Snow meets sticks below lowest marks, uneven drift.",
+   "sticks_agree": true
+  },
+  "village": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "light",
+   "confidence": "medium"
+  },
+  "angel": {
+   "shown": true,
+   "sky": "flat_light",
+   "snowing": "light",
+   "blowing_snow": "none",
+   "confidence": "medium"
+  },
+  "standish": {
+   "shown": true,
+   "sky": "fog",
+   "snowing": "moderate",
+   "blowing_snow": "unknown",
+   "confidence": "medium"
+  },
+  "assiniboine": {
+   "shown": false,
+   "distant_peaks": "unknown",
+   "confidence": "low"
+  },
+  "usage": {
+   "in": 7471,
+   "out": 251,
+   "usd": 0.0349,
+   "model": "claude-opus-5-5"
+  }
+ },
+ {
+  "at": "2026-12-27T10:24",
+  "at_utc": "2026-12-27T16:24:34Z",
+  "mode": "lines",
+  "images": [
+   "goats_eye",
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 8,
+    "level": "short",
+    "maze_fill_pct": 10,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 20,
+    "level": "moderate",
+    "maze_fill_pct": 40,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 15,
+    "level": "short",
+    "maze_fill_pct": 25,
+    "chairs": "people_loading",
+    "confidence": "high"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 17,
+    "crowd": "moderate",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "reduced",
+    "people_in_view": 150,
+    "crowd": "busy",
+    "confidence": "medium"
+   }
+  },
+  "light": {
+   "village": {
+    "sky": "flat_light",
+    "snowing": "light",
+    "confidence": "medium"
+   },
+   "goats_eye": {
+    "sky": "flat_light",
+    "snowing": "light",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -8.0,
+   "temp_village_at": "2026-12-27T10:20",
+   "temp_top_c": -9.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -8.7,
+   "fc_feels_c": -13.3,
+   "fc_wind_up_top_kmh": 42,
+   "fc_cloud_pct": 91,
+   "fc_snow_cm_h": 0.0
+  },
+  "busyness": 5,
+  "busyness_reason": "Busy Village plaza; moderate lines at Strawberry and Standish, Goat's short",
+  "usage": {
+   "in": 9175,
+   "out": 401,
+   "usd": 0.0447,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
