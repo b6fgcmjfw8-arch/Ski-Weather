@@ -292,5 +292,31 @@
    "usd": 0.0224,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-27T08:35",
+  "at_utc": "2026-12-27T14:35:22Z",
+  "mode": "lines",
+  "images": [],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   },
+   "jackrabbit": {
+    "running": false
+   },
+   "village": {
+    "running": false
+   }
+  },
+  "usage": {
+   "usd": 0
+  }
  }
 ]
