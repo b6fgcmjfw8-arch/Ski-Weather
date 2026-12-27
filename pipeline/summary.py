@@ -53,7 +53,7 @@ FACTS
 - Measured beats modelled. For new snow use the resort's report; webcam and storm board only add to it.
 - "still_to_come" is snow not yet fallen; don't add it to what is already on the ground, and don't call old snow fresh.
 - An Environment Canada alert covers a large region. Say it is in effect and until when; never quote its snow amounts as Sunshine's.
-- Quote wind chill on the upper chairs when it is -28 or colder, with when it eases. "upper_chairs_feel_like_C" is the one figure for cold up top on every day.
+- When the upper chairs feel like -23 or colder in the hours left to ski, say so in "mountain" with the number (e.g. "upper chairs feel like -24, so dress warm"), and when it eases if it does. At -28 or colder, tell people to cover all skin. "upper_chairs_feel_like_C" is the one figure for cold up top on every day.
 - Mention something that opened recently only while it is news. Say it "opened", never "reopened".
 - Say nothing about lift lines except at Strawberry, Standish and Goat's Eye, and say it as "so far this season". No line or people counts.
 - Flag low confidence briefly for days more than about 5 out.
