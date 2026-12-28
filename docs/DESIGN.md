@@ -153,3 +153,11 @@ Leaflet (vendored, `site/vendor/leaflet`) over OpenStreetMap tiles, centred on S
 - **Reported snow:** resort-reported snow tends to run above model snow.
 - **Time windows:** everything is aligned to America/Edmonton, with 06:00
   reporting windows.
+
+## Weekly review log
+**27 Dec 2026** (20-27 Dec: 48 daylight webcam readings, 35 write-ups, 336 runs, none failed)
+- **Light on the Today card** (`see_grade`): cloud alone made it "flat" from 80%. Now from 85%, and only with weak sun (under 75% of clear-sky). False "flat" hours 9 -> 2, real ones missed unchanged (6), better on odd and even days alike. The owner also found 26 Dec's light good when the site said flat.
+- **Wind holds in the write-up:** mentioned daily, though 23-27 Dec had no clear wind hold at 37-46 km/h. Now said from 45 km/h (was 35). Backups are still sheltered from 35. "The time to go high" is dropped when the good hours have 50+ km/h up top.
+- **Redos:** four of the seven checked were for a backup lift. The code now picks a valid one (`mend_backups`) instead of paying for a second answer.
+- **Text:** no ticket deals in the write-up; fewer stock lines.
+- **Scoring: no change.** Scores one day ahead were within 9 points of the final ones (20-27 Dec, average 4). Biggest miss: 27 Dec, about 3 cm forecast the evening before and 11 (Village) to 17 cm (top) reported. Watching: cold with wind (see CLAUDE.md, 26 Dec), and days with felt wind over 50.

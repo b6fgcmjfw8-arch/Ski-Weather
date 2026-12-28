@@ -56,6 +56,8 @@ FACTS
 - When the upper chairs feel like -23 or colder in the hours left to ski, say so in "mountain" with the number (e.g. "upper chairs feel like -24, so dress warm"), and when it eases if it does. At -28 or colder, tell people to cover all skin. "upper_chairs_feel_like_C" is the one figure for cold up top on every day.
 - Mention something that opened recently only while it is news. Say it "opened", never "reopened".
 - Say nothing about lift lines except at Strawberry, Standish and Goat's Eye, and say it as "so far this season". No line or people counts.
+- Mention wind holds only when "wind_hold_risk" is likely or possible; when it is low, at most say it is breezy up top. "wind_rule" is for choosing backups, not a forecast.
+- Ticket deals and events belong in event_notes, never in the write-up.
 - Flag low confidence briefly for days more than about 5 out.
 
 RUNS AND PLANS
@@ -73,7 +75,7 @@ RUNS AND PLANS
 - "groomed_days_ago" and "snow_since_cm" are for runs off the current groomed list: several days with little snow means it is likely bumpy or skied out, a good few cm since means soft snow over a smoother base. Use it to choose.
 - If "run_list" says the list is from the day before, don't say a run is open or groomed on the ski day.
 
-STYLE. Short, plain sentences. Concrete numbers where they help. No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places. Give each number (a wind chill, a snow total) and each piece of news (a lift that opened) once on the whole page, where it matters most. Also: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
+STYLE. Short, plain sentences. Concrete numbers where they help. Lead each part with what is different about this day. Don't carry whole sentences over from "previous_text", and don't list the sheltered lifts every time (the suggested runs already use them). No filler, no hype, no jargon, no exclamation marks. Never say the same thing in two places. Give each number (a wind chill, a snow total) and each piece of news (a lift that opened) once on the whole page, where it matters most. Also: the page already shows an hour-by-hour strip and a line on when the snow stops, so the write-up should not repeat hourly timing. No lift or run counts. Canadian spelling, metric units, times like "1 pm". Ratings (0-100) are for your judgement; don't quote them."""
 
 _STR = {"type": "string"}
 
@@ -166,7 +168,7 @@ def condense(site, hist=None, now=None, prev=None):
                        "upper_chairs_feel_like_C": s["chair_top"], "wind_up_top_kmh": s["wind_top"]}
                       for s in D["hours"] if not s["past"]],
             "wind_hold_risk": "likely" if D["wind"]["top_kmh"] >= planner.HOLD_LIKELY else
-                              "possible" if D["wind"]["top_kmh"] >= planner.HOLD_POSSIBLE else "low",
+                              "possible" if D["wind"]["top_kmh"] >= planner.HOLD_WORTH_SAYING else "low",
         }
     if A and A.get("alerts"):
         out["environment_canada_alerts"] = [
@@ -389,6 +391,9 @@ def generate(site, hist=None, prev=None, now=None):
     if cands and D:
         out = planner.fit_times(out, D, now_l)
         problems = planner.check(out, cands, terr, D, now_l, D.get("new_terrain"))
+        if any(k.endswith(".backup") for k in problems):
+            out = planner.mend_backups(out, problems, cands, terr, D)
+            problems = planner.check(out, cands, terr, D, now_l, D.get("new_terrain"))
         if problems:
             print(f"summary: plan problems, asking for a fix: {json.dumps(problems)}", file=sys.stderr)
             msgs += [{"role": "assistant", "content": raw},
@@ -397,6 +402,7 @@ def generate(site, hist=None, prev=None, now=None):
             try:
                 resp, fixed, _ = ask()
                 fixed = planner.fit_times(fixed, D, now_l)
+                fixed = planner.mend_backups(fixed, planner.check(fixed, cands, terr, D, now_l, D.get("new_terrain")), cands, terr, D)
                 left = planner.check(fixed, cands, terr, D, now_l, D.get("new_terrain"))
                 if len(left) <= len(problems):
                     out, problems = fixed, left

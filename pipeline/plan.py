@@ -32,6 +32,7 @@ CALM = 25                               # km/h up top: above this the cold is bi
 GROOMED_DAYS = 2                        # groomed this recently still counts as smooth
 DEEP_COLD = -32                         # wind chill on those chairs: too cold at any hour
 HOLD_LIKELY, HOLD_POSSIBLE = 50, 35     # summit wind, km/h: exposed chairs (18 Dec 2026: 5 on hold at ~58)
+HOLD_WORTH_SAYING = 45                  # the write-up warns from here: 37-46 brought no clear wind hold 23-27 Dec 2026
 DAY_TEXT_BAN = re.compile(r"\bsafe(ly|st)?\b|delirium|wild west|\bguarantee|\b(keeps?|stays?) (running|turning|spinning)|won't (close|stop|go on hold)", re.I)
 BAN_TEXT = "wording: don't call anything safe, promise that a lift keeps running, or mention gated zones"
 NEW_MIN = 3                             # that many new runs off one lift count as newly opened terrain
@@ -430,6 +431,23 @@ def check(plan, cands, terr, today, now_l, fresh_lifts=None):
         if DAY_TEXT_BAN.search(text or ""):
             add(where, BAN_TEXT)
     return bad
+
+
+def mend_backups(plan, bad, cands, terr, today):
+    """Swap backups the checker turned down for ones it accepts, so they never cost a second AI call.
+    Easiest-to-reach first: a lift near the step's own, then smooth runs."""
+    for level in LEVELS:
+        for k, s in enumerate(plan["levels"][level]["steps"]):
+            a, b = _h(s.get("from")), _h(s.get("to"))
+            if f"{level}.{k}.backup" not in bad or a is None or b is None:
+                continue
+            wx = light_at(today, a, b)
+            fits = [(gap(s["lift"], x), not smooth(f), n, x) for n, f in cands[level].items() if n not in s["runs"]
+                    for x in f["lifts"] if x != s["lift"] and unfit(n, f, level, x, wx, a, terr, backup=True) is None]
+            if fits:
+                _, _, n, x = min(fits)
+                s["backup"] = {"lift": x, "runs": [n]}
+    return plan
 
 
 def prune(plan, bad, today):

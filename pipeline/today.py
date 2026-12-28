@@ -49,12 +49,13 @@ def span(a, b):
 
 
 def see_grade(see, cloud, snow):
-    """good / fair / flat / poor. Stricter than the score's visibility scale: checked against a
-    week of webcam readings, the models' sunshine is too generous under heavy cloud, and
-    falling snow always meant flat light."""
+    """good / fair / flat / poor. Stricter than the score's visibility scale: checked against
+    webcam readings, the models' sunshine is too generous under heavy cloud, and falling snow
+    always meant flat light. Thick cloud alone isn't enough: from 80% cloud, 9 of 21 "flat"
+    hours looked fine on the cameras; from 85% with weak sun, 2 of 14 (20-27 Dec 2026)."""
     if (see is not None and see <= 0.05) or snow >= 1.0:
         return "poor"
-    if snow >= SNOWING or (cloud or 0) >= 80 or (see is not None and see < 0.55):
+    if snow >= SNOWING or ((cloud or 0) >= 85 and (see is None or see < 0.75)) or (see is not None and see < 0.55):
         return "flat"
     if snow >= FLURRY or (cloud or 0) >= 50 or (see is not None and see < 0.8):
         return "fair"
@@ -228,7 +229,8 @@ def outlook_text(light, left, fog_up=False):
     head, good = light["head"], kinds.count("good")
     worst = "poor" if kinds.count("poor") >= 2 else "flat" if kinds.count("flat") >= 2 else None
     if head.startswith("Good") and 2 <= good < len(kinds):
-        line = f"{head}: the time to go high."
+        windy = max(s["wind_top"] for s in left if s["see"] == "good") >= 50      # the high chairs may not be turning
+        line = f"{head}." if windy else f"{head}: the time to go high."
         if worst:
             line += " Until then, stay near trees." if kinds[0] != "good" else " After that, stay near trees."
     elif head.startswith("Best light"):
