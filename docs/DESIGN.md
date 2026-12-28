@@ -160,4 +160,4 @@ Leaflet (vendored, `site/vendor/leaflet`) over OpenStreetMap tiles, centred on S
 - **Wind holds in the write-up:** mentioned daily, though 23-27 Dec had no clear wind hold at 37-46 km/h. Now said from 45 km/h (was 35). Backups are still sheltered from 35. "The time to go high" is dropped when the good hours have 50+ km/h up top.
 - **Redos:** four of the seven checked were for a backup lift. The code now picks a valid one (`mend_backups`) instead of paying for a second answer.
 - **Text:** no ticket deals in the write-up; fewer stock lines.
-- **Scoring: no change.** Scores one day ahead were within 9 points of the final ones (20-27 Dec, average 4). Biggest miss: 27 Dec, about 3 cm forecast the evening before and 11 (Village) to 17 cm (top) reported. Watching: cold with wind (see CLAUDE.md, 26 Dec), and days with felt wind over 50.
+- **Scoring: no change.** Scores one day ahead were within 7 points of the final ones (20-27 Dec, average 3, usually a little low). Biggest miss: 27 Dec, about 3 cm forecast the evening before and 11 (Village) to 17 cm (top) reported. Watching: cold with wind (see CLAUDE.md, 26 Dec), and days with felt wind over 50.
