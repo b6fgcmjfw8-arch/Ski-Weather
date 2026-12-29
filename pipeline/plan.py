@@ -176,7 +176,9 @@ def candidates(lifts, terr, today, now_l, new_runs=(), snow=None):
             continue
         need = max(RANK.get(t["level"], 9), REACH.get(r.get("reach_level"), 9), REACH.get(r.get("exit_level"), 9))
         for lvl in LEVELS:
-            on = [x for x in r["lifts"] if x in up and not (lvl == "beginner" and x in NO_GREEN_OFF)]
+            shut = {x for c in terr.get("closed_links") or [] if lvl in c["levels"] and n not in c["except"]
+                    and c["run"] in (n, *r["via"]) for x in c["not_from"]}      # a way across the report doesn't list
+            on = [x for x in r["lifts"] if x in up and x not in shut and not (lvl == "beginner" and x in NO_GREEN_OFF)]
             if need > CAP[lvl] or not on or n in SKIP.get(lvl, ()):
                 continue
             if lvl == "beginner" and not t.get("groomed"):
