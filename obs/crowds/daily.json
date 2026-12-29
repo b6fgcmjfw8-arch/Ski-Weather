@@ -431,7 +431,7 @@
   "dow": "Tue",
   "type": "holiday",
   "busy_from": "09:35",
-  "busy_until": "14:05",
+  "busy_until": "14:23",
   "quiet_again_at": null,
   "busyness_by_time": {
    "09:35": 7,
@@ -446,12 +446,13 @@
    "13:05": 8,
    "13:23": 7,
    "13:35": 8,
-   "14:05": 7
+   "14:05": 7,
+   "14:23": 8
   },
-  "busyness": 7.1,
+  "busyness": 7.2,
   "peak": 8,
   "peak_at": "11:23",
-  "n_readings": 13,
+  "n_readings": 14,
   "n_core": 9,
   "fresh_snow_24h_cm": 0,
   "overnight_cm": 0,
@@ -460,7 +461,7 @@
   "wind_up_top_kmh": 43,
   "day_score": 68,
   "sky": "partly_cloudy",
-  "measured_village_mean_c": -6.2,
+  "measured_village_mean_c": -5.9,
   "measured_coldest_c": -8.0
  }
 }
