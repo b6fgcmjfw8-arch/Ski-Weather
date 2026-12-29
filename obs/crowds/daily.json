@@ -300,7 +300,7 @@
   "feels_c": -13,
   "wind_up_top_kmh": 41,
   "day_score": 75,
-  "sky": "overcast",
+  "sky": "partly_cloudy",
   "measured_village_mean_c": -8.8,
   "measured_coldest_c": -11.0
  },
@@ -419,7 +419,7 @@
   "n_core": 10,
   "fresh_snow_24h_cm": 2.9,
   "overnight_cm": 2.0,
-  "temp_c": -6.7,
+  "temp_c": -6.6,
   "feels_c": -10,
   "wind_up_top_kmh": 59,
   "day_score": 62,
