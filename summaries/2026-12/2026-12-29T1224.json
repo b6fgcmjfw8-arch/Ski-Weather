@@ -1,0 +1,323 @@
+{
+ "headline": "Sunny afternoon: soft trees, firm alpine",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "45 cm in the past week up top, 5 of it on Monday, over a 129 cm base. Trees and sheltered runs ski soft; open alpine is wind-pressed and firmer."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Clearing sky and good light for the afternoon, breezy up top but milder than the morning. Boundary Bowl, Afterburner and Hell's Kitchen opened. Tree wells are deep, so ski trees with a partner."
+  },
+  {
+   "lead": "Next few days",
+   "text": "Quiet and seasonably cold. No real storm in sight; snow may build in mid-January, though that is low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2026-12-31",
+   "end_date": "2026-12-31",
+   "kind": "snow",
+   "title": "Flurries",
+   "detail": "About 1-5 cm, flat light, medium confidence"
+  },
+  {
+   "start_date": "2027-01-01",
+   "end_date": "2027-01-03",
+   "kind": "cold",
+   "title": "Colder spell",
+   "detail": "Upper chairs feel like \u221223, light wind"
+  },
+  {
+   "start_date": "2027-01-13",
+   "end_date": "2027-01-13",
+   "kind": "snow",
+   "title": "Snow may return",
+   "detail": "Up to about 10 cm, low confidence"
+  }
+ ],
+ "best_day": "Tuesday: sunny afternoon with recent snow still soft in the trees",
+ "plan": {
+  "date": "2026-12-29",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "The Dell Valley",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "12:40",
+      "to": "14:15",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Meadow Park",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Kid's Play",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Cottontail",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "14:30",
+      "to": "15:45",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Larch Glade",
+         "level": "Easiest",
+         "groomed": true
+        },
+        {
+         "name": "Forget Me Not",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "South Divide",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Highway One",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:40",
+      "to": "14:15",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Short and Sweet",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "World Cup Downhill",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Red 90",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "14:30",
+      "to": "15:45",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Wawa Bowl",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "Bye Bye Bowl",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "North Divide",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "12:40",
+      "to": "14:15",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine Liftline",
+         "level": "Most Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Tin Can Trees",
+        "level": "Most Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Shaken Not Stirred",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "14:30",
+      "to": "15:45",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Jackrabbit",
+         "level": "Most Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Trapper's Trail",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "conditions": "45 cm in the past week up top, 5 of it on Monday, over a 129 cm base. Trees and sheltered runs ski soft; open alpine is wind-pressed and firmer. Clearing sky and good light for the afternoon, breezy up top but milder than the morning. Boundary Bowl, Afterburner and Hell's Kitchen opened. Tree wells are deep, so ski trees with a partner. Quiet and seasonably cold. No real storm in sight; snow may build in mid-January, though that is low confidence.",
+ "events": [
+  {
+   "date": "2026-12-01",
+   "end": "2026-12-31",
+   "title": "Cram the Cabin",
+   "time": "",
+   "note": "Bring food donation, get free hot drink"
+  },
+  {
+   "date": "2026-12-29",
+   "end": "2026-12-30",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic apr\u00e8s set by Slush Cup DJ"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "DJ Talon Doak Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "House beats and mashups apr\u00e8s set"
+  },
+  {
+   "date": "2026-12-31",
+   "end": "2026-12-31",
+   "title": "New Years Eve Torch Light Parade",
+   "time": "7\u20138 pm",
+   "note": "Torch bearers light the slopes"
+  },
+  {
+   "date": "2027-01-01",
+   "end": "2027-01-01",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic beats and dance classics"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s club anthems and sing-alongs"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather battery range"
+  },
+  {
+   "date": "2027-01-08",
+   "end": "2027-01-08",
+   "title": "Elvis Presley's Birthday",
+   "time": "",
+   "note": "Elvis outfit gets lift ticket discount"
+  }
+ ],
+ "basis": {
+  "day": "2026-12-29",
+  "fresh_cm": 0,
+  "score": 68,
+  "groomed_on": "2026-12-29",
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2026-12-29",
+ "format": 5,
+ "generated_utc": "2026-12-29T18:24:00Z",
+ "generated_local": "2026-12-29T12:24",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 21272,
+  "output": 2210,
+  "calls": 1
+ },
+ "n_today": 3
+}
