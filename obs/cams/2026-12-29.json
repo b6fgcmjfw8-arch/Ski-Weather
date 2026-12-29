@@ -1298,5 +1298,92 @@
    "usd": 0.0398,
    "model": "claude-opus-5-5"
   }
+ },
+ {
+  "at": "2026-12-29T12:35",
+  "at_utc": "2026-12-29T18:35:22Z",
+  "mode": "lines",
+  "images": [
+   "goats_eye",
+   "strawberry_standish",
+   "village_overview",
+   "jackrabbit_unload"
+  ],
+  "lifts": {
+   "goats_eye": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 45,
+    "level": "moderate",
+    "maze_fill_pct": 50,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "strawberry": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 50,
+    "level": "long",
+    "maze_fill_pct": 90,
+    "chairs": "unknown",
+    "confidence": "medium"
+   },
+   "standish": {
+    "running": true,
+    "visible": true,
+    "people_in_line": 45,
+    "level": "long",
+    "maze_fill_pct": 85,
+    "chairs": "people_loading",
+    "confidence": "medium"
+   },
+   "jackrabbit": {
+    "running": true,
+    "visible": true,
+    "chairs_arriving": "unknown",
+    "skiers_in_view": 45,
+    "crowd": "busy",
+    "confidence": "medium"
+   },
+   "village": {
+    "running": true,
+    "visible": true,
+    "visibility": "clear",
+    "people_in_view": 230,
+    "crowd": "busy",
+    "confidence": "medium"
+   }
+  },
+  "light": {
+   "village": {
+    "sky": "sunny",
+    "snowing": "no",
+    "confidence": "high"
+   },
+   "goats_eye": {
+    "sky": "partly_cloudy",
+    "snowing": "no",
+    "confidence": "medium"
+   }
+  },
+  "wx": {
+   "temp_village_c": -6.0,
+   "temp_village_at": "2026-12-29T12:20",
+   "temp_top_c": -6.0,
+   "temp_top_elev_m": 2750,
+   "fc_temp_c": -5.9,
+   "fc_feels_c": -4.6,
+   "fc_wind_up_top_kmh": 41,
+   "fc_cloud_pct": 36,
+   "fc_snow_cm_h": 0.0
+  },
+  "busyness": 7,
+  "busyness_reason": "Strawberry and Standish mazes nearly full; plaza crowded; busy Jackrabbit unload",
+  "usage": {
+   "in": 9175,
+   "out": 404,
+   "usd": 0.0448,
+   "model": "claude-opus-5-5"
+  }
  }
 ]
