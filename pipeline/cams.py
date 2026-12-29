@@ -647,7 +647,7 @@ def summarise(readings, now_utc, status=None):
     for r in readings:
         if r.get("mode") == "lines" and r.get("busyness") and r["at"][:10] in full:
             t = dt.datetime.fromisoformat(r["at"])
-            bslot.setdefault(f"{t.hour:02d}:{'00' if t.minute < 30 else '30'}", []).append(r["busyness"])
+            bslot.setdefault(f"{t.hour:02d}:{'00' if t.minute < 30 else '30'}", []).append(calibrated(r["busyness"]))
     by_slot_busy = {k: round(st.mean(v), 1) for k, v in sorted(bslot.items()) if len(v) >= 3}
     crowds = {
         "n_days": len(days),
@@ -670,8 +670,21 @@ def summarise(readings, now_utc, status=None):
                      "usd_per_month_est": round(usd / span_days * 30, 1)}}
 
 
+# One webcam reading -> how busy it really is. The readings bunch up below the top: the owner, on the
+# hill on 29 Dec 2026, called it 9 of 10 ("I'm not sure the hill can get much busier") when they
+# averaged 7.2. Up to 5 they stand. Only the summaries use this; obs/cams keeps the readings as made.
+BUSY_CAL = [(1, 1.0), (5, 5.0), (6, 6.8), (7, 8.8), (8, 9.5), (10, 10.0)]
+
+
+def calibrated(b):
+    for (x0, y0), (x1, y1) in zip(BUSY_CAL, BUSY_CAL[1:]):
+        if b <= x1:
+            return y0 + (y1 - y0) * (b - x0) / (x1 - x0)
+    return BUSY_CAL[-1][1]
+
+
 def daily_records(readings, score_log=None):
-    """One record per day: busyness 1-10 (mean of readings 10:00-15:00), peak and when, day of
+    """One record per day: busyness 1-10 (calibrated mean of readings 10:00-15:00), peak and when, day of
     week / type, readings count, and the day's conditions (snow, temperature, wind, score, sky)."""
     days, temps = {}, {}
     for r in readings:
@@ -691,7 +704,7 @@ def daily_records(readings, score_log=None):
         slots = {}      # each half hour counts once, however many readings it got
         for t, b in rs:
             if "10:00" <= t <= "15:00":
-                slots.setdefault(f"{t[:3]}{'00' if t[3:] < '30' else '30'}", []).append(b)
+                slots.setdefault(f"{t[:3]}{'00' if t[3:] < '30' else '30'}", []).append(calibrated(b))
         core = [st.mean(v) for v in slots.values()]
         pk = max(rs, key=lambda x: x[1])
         e = (score_log or {}).get(d, {})
@@ -708,8 +721,9 @@ def daily_records(readings, score_log=None):
             "dow": DOW[dt.date.fromisoformat(d).weekday()], "type": day_type(d),
             "busy_from": busy_t[0] if busy_t else None, "busy_until": busy_t[-1] if busy_t else None,
             "quiet_again_at": eased,
-            "busyness_by_time": {t: b for t, b in rs},
-            "busyness": round(st.mean(core), 1) if core else None, "peak": pk[1], "peak_at": pk[0],
+            "busyness_by_time": {t: round(calibrated(b), 1) for t, b in rs},
+            "busyness": round(st.mean(core), 1) if core else None, "peak": round(calibrated(pk[1]), 1), "peak_at": pk[0],
+            "readings_mean": round(st.mean(b for t, b in rs if "10:00" <= t <= "15:00"), 1) if core else None,
             "n_readings": len(rs), "n_core": len(core),
             "fresh_snow_24h_cm": wx.get("snow_24h"), "overnight_cm": wx.get("overnight_cm"),
             "temp_c": wx.get("t_lift"), "feels_c": wx.get("feels_like"), "wind_up_top_kmh": wx.get("wind_felt"),
