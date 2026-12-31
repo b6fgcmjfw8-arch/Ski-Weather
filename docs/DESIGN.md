@@ -18,9 +18,27 @@ Exact cm at day 12 would be false precision.
   5 days and easing to half by day 10. Snowfall is not touched, and the archive
   keeps the models' own numbers. Sunshine's sensors stamp readings an hour behind
   Alberta time (`SENSOR_LAG`); the stored history keeps their own stamps.
-- **Precipitation** is not adjusted for elevation. Each point uses its own grid
-  cell, and the coarse global models under-do orographic snow on the
-  Continental Divide.
+- **Precipitation** is not adjusted for elevation: each point uses its own grid
+  cell. The coarse global models under-do orographic snow on the Continental
+  Divide, so since 31 Dec 2026 each model and ensemble is multiplied by its own
+  factor (`snow_fix` in `config/resort.json`) at the Village and Summit, before
+  blending. The Base is left alone (no measurements there).
+  - **Evidence:** Feb-Mar 2024, 2025 and 2026, day-ahead model water against the
+    gain on Sunshine's snow pillow (243-498 mm on 1 Feb to 418-768 mm on 1 Apr,
+    from Alberta's monthly snowpack PDFs). Measured / forecast: GFS 1.6, ICON
+    1.75, ECMWF 1.76, Meteo-France 1.9, GDPS 2.15, JMA 2.4; RDPS 1.3 but erratic;
+    HRDPS 0.98 and HRRR 1.03, left at 1. The factors make up about 60% of it.
+  - **Test** (14-30 Dec 2026, factors from the earlier winters only, weighted
+    median, ensembles stood in for by their parent model): average daily miss in
+    water fell at every lead, 1.58 to 1.34 mm at 1 day, 2.18 to 1.81 at 2, 2.21 to
+    2.09 at 3, 2.19 to 1.56 at 4; no day over by more than 3 mm. In cm the daily
+    miss hardly moved. Real runs: scores up 0-4 points.
+  - **What it can't do:** 24-28 Dec 2026, when nearly every model missed the
+    pattern (about 6 cm forecast a day ahead, 33 reported). Nor does it touch the snow-to-water ratio, which also
+    ran low that month (about 16:1 measured, 13:1 used): look at it separately.
+  - **Refit on whole winters, not month by month**, and on water, not resort cm.
+    The archive keeps the models' own numbers; its blend is corrected from the
+    runs marked `snow_fix`. Model weights were tested too and left as they were.
 - **Rain vs snow:** split by wet-bulb temperature.
   - At or below 0 °C: all snow.
   - At or above +1.5 °C: all rain.
@@ -161,3 +179,6 @@ Leaflet (vendored, `site/vendor/leaflet`) over OpenStreetMap tiles, centred on S
 - **Redos:** four of the seven checked were for a backup lift. The code now picks a valid one (`mend_backups`) instead of paying for a second answer.
 - **Text:** no ticket deals in the write-up; fewer stock lines.
 - **Scoring: no change.** Scores one day ahead were within 7 points of the final ones (20-27 Dec, average 3, usually a little low). Biggest miss: 27 Dec, about 3 cm forecast the evening before and 11 (Village) to 17 cm (top) reported. Watching: cold with wind (see CLAUDE.md, 26 Dec), and days with felt wind over 50.
+
+**31 Dec 2026** (the owner asked whether the models under-forecast snow, and left the decision to us)
+- **Snow amounts:** yes, mostly structural. Per-model factors added; see *Precipitation* near the top. Scoring itself unchanged, so `SCORE_VERSION` stays.

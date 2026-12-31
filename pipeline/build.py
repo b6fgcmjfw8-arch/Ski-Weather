@@ -368,6 +368,16 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
                 mlist.append(out)
             ens[m["id"]][p] = mlist
 
+    # Coarse models miss much of the snow the Divide wrings out: scale each by its own factor.
+    # Before anything is blended or counted, so amounts, chances and scores all agree.
+    fix = cfg.get("snow_fix") or {}
+    for p in [q for q in pts if q in fix.get("points", ())]:
+        runs = [(det[m][p], f) for m, f in fix.get("det", {}).items() if m in det]
+        runs += [(mm, f) for e, f in fix.get("ens", {}).items() if e in ens for mm in ens[e][p]]
+        for run, f in runs:
+            for k in ("precip", "snow", "rain"):
+                run[k] = [None if v is None else v * f for v in run[k]]
+
     # Day structure ------------------------------------------------------
     dates = sorted({t[:10] for t in times})
     day_idx = {d: [i for i, t in enumerate(times) if t.startswith(d)] for d in dates}
@@ -709,7 +719,7 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
 
     # Archive snapshot for verification: 24 h windows ending 06:00 local on date D
     archive = {"run_utc": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"), "run_local": now_local.strftime("%Y-%m-%dT%H:%M"),
-               "points": {}}
+               "snow_fix": fix.get("since"), "points": {}}
     for p in pts:
         ap = {"blend": {}, "models": {}}
         for d in dates:
@@ -725,6 +735,8 @@ def build(cfg, det_raw, ens_raw, errors, now_utc, stale=None, base=None, report=
                 sn, pr = day_sum(dd[p]["snow"], w, 24), day_sum(dd[p]["precip"], w, 24)
                 if pr is None:
                     continue
+                f = fix["det"].get(mid, 1.0) if p in fix.get("points", ()) else 1.0
+                sn, pr = None if sn is None else sn / f, pr / f     # as the model had it
                 tt = [dd[p]["temp"][i] - lean[p] * fade[i] for i in day_idx.get(d, []) if dd[p]["temp"][i] is not None]   # as the model had it
                 ap["models"].setdefault(mid, {})[d] = [r1(sn), r1(pr), r1(max(tt)) if tt else None,
                                                         r1(min(tt)) if tt else None]
