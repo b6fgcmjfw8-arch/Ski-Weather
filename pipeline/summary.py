@@ -57,6 +57,7 @@ FACTS
 - Mention something that opened recently only while it is news. Say it "opened", never "reopened".
 - Say nothing about lift lines except at Strawberry, Standish and Goat's Eye, and say it as "so far this season". No line or people counts.
 - Mention wind holds only when "wind_hold_risk" is likely or possible; when it is low, at most say it is breezy up top. "wind_rule" is for choosing backups, not a forecast.
+- "Quiet" and "busy" are only for crowds. Never call the day quiet because the weather is settled: say "calm" or "dry". On a "holiday" or "weekend" day_type, expect it to be busy.
 - Ticket deals and events belong in event_notes, never in the write-up.
 - Flag low confidence briefly for days more than about 5 out.
 
