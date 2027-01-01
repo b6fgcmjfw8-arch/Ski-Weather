@@ -1,0 +1,297 @@
+{
+ "headline": "Soft snow, busy holiday, light flattens later",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "39 cm in the past week up top, 3 of it in the last day, on a 135 cm base. Trees ski soft and forgiving; open alpine is firmer and wind-pressed in spots."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Holiday, so expect it busy; Standish lines have peaked around 2 pm so far this season. Light is decent early afternoon, then goes flat. Viking Ridge opened. Upper chairs feel like \u221219, breezy."
+  },
+  {
+   "lead": "Next few days",
+   "text": "Trace flurries Saturday, then dry, calm and a bit colder into Tuesday. The next real snow may come Wednesday to Friday, low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2027-01-02",
+   "end_date": "2027-01-02",
+   "kind": "flat_light",
+   "title": "Grey flurry day",
+   "detail": "Trace to a few cm, overcast, flat light."
+  },
+  {
+   "start_date": "2027-01-03",
+   "end_date": "2027-01-05",
+   "kind": "cold",
+   "title": "Colder and dry",
+   "detail": "Upper chairs feel like \u221225, high confidence."
+  },
+  {
+   "start_date": "2027-01-06",
+   "end_date": "2027-01-08",
+   "kind": "snow",
+   "title": "Snow possible",
+   "detail": "Maybe 10-20 cm, low confidence."
+  },
+  {
+   "start_date": "2027-01-08",
+   "end_date": "2027-01-08",
+   "kind": "wind",
+   "title": "Breezy up top",
+   "detail": "Around 40 km/h, medium confidence."
+  }
+ ],
+ "best_day": "Friday: soft recent snow and the best light of the week.",
+ "plan": {
+  "date": "2027-01-01",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "14:00",
+      "backup": {
+       "lift": "Standish Express Quad",
+       "runs": [
+        {
+         "name": "Creek Run",
+         "level": "Easiest",
+         "groomed": true
+        },
+        {
+         "name": "Prune Pickers Pass",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Kid's Play",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Larch Glade",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "14:15",
+      "to": "15:45",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Cottontail",
+         "level": "Easiest",
+         "groomed": true
+        },
+        {
+         "name": "Kid's Play",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "Red 90",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Highway One",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:30",
+      "to": "13:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Wawa Bowl",
+         "level": "More Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Bluebell",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "13:45",
+      "to": "16:00",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Short and Sweet",
+         "level": "More Difficult",
+         "groomed": true
+        },
+        {
+         "name": "Bluebell",
+         "level": "More Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Super Angel Luxury Express Six Pack",
+      "runs": [
+       {
+        "name": "Viking Ridge",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "South 205",
+        "level": "Most Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:30",
+      "to": "13:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Trees",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Fire Weed",
+        "level": "Most Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Jackrabbit",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "13:45",
+      "to": "16:00",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Star Trek",
+         "level": "Most Difficult",
+         "groomed": false
+        },
+        {
+         "name": "Shaken Not Stirred",
+         "level": "Most Difficult",
+         "groomed": false
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "conditions": "39 cm in the past week up top, 3 of it in the last day, on a 135 cm base. Trees ski soft and forgiving; open alpine is firmer and wind-pressed in spots. Holiday, so expect it busy; Standish lines have peaked around 2 pm so far this season. Light is decent early afternoon, then goes flat. Viking Ridge opened. Upper chairs feel like \u221219, breezy. Trace flurries Saturday, then dry, calm and a bit colder into Tuesday. The next real snow may come Wednesday to Friday, low confidence.",
+ "events": [
+  {
+   "date": "2027-01-01",
+   "end": "2027-01-01",
+   "title": "Chris Brennan Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Electronic and dance classics apr\u00e8s set"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "2000s club anthems, hip hop, pop"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free; ask about cold-weather battery range"
+  },
+  {
+   "date": "2027-01-08",
+   "end": "2027-01-08",
+   "title": "Elvis Presley's Birthday",
+   "time": "",
+   "note": "Ticket discount in full Elvis outfit"
+  }
+ ],
+ "basis": {
+  "day": "2027-01-01",
+  "fresh_cm": 2.0,
+  "score": 85,
+  "groomed_on": "2027-01-01",
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2027-01-01",
+ "format": 5,
+ "generated_utc": "2027-01-01T18:23:43Z",
+ "generated_local": "2027-01-01T12:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 21708,
+  "output": 2409,
+  "calls": 1
+ },
+ "n_today": 3
+}
