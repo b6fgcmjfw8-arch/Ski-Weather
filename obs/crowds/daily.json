@@ -308,7 +308,7 @@
   "feels_c": -13,
   "wind_up_top_kmh": 41,
   "day_score": 75,
-  "sky": "overcast",
+  "sky": "partly_cloudy",
   "measured_village_mean_c": -8.8,
   "measured_coldest_c": -11.0
  },
@@ -560,7 +560,7 @@
   "feels_c": -9,
   "wind_up_top_kmh": 40,
   "day_score": 73,
-  "sky": "overcast",
+  "sky": "flat_light",
   "measured_village_mean_c": -5.7,
   "measured_coldest_c": -10.0
  }
