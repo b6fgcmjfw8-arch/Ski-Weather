@@ -1,0 +1,327 @@
+{
+ "headline": "Soft trees and flat light on a busy Saturday",
+ "writeup": [
+  {
+   "lead": "The snow",
+   "text": "39 cm in the past week up top, 3 of it Friday, on a 135 cm base. Trees hold soft snow; open alpine is firmer. Light flurries add a dusting."
+  },
+  {
+   "lead": "On the mountain",
+   "text": "Holiday Saturday, so expect it busy; Strawberry lines have peaked around 11 am so far this season. Flat light most of the day, with upper chairs feeling like \u221222 early, milder later."
+  },
+  {
+   "lead": "Next few days",
+   "text": "Calm, mostly dry and a bit colder Sunday into Tuesday, then milder. A modest storm is possible Wednesday to Friday, low confidence."
+  }
+ ],
+ "weather_events": [
+  {
+   "start_date": "2027-01-03",
+   "end_date": "2027-01-05",
+   "kind": "cold",
+   "title": "Colder, calm spell",
+   "detail": "Upper chairs feel like \u221223 to \u221224, fairly confident."
+  },
+  {
+   "start_date": "2027-01-06",
+   "end_date": "2027-01-08",
+   "kind": "storm",
+   "title": "Storm possible",
+   "detail": "Around 13 cm possible, low confidence, breezy Wednesday."
+  }
+ ],
+ "best_day": "Saturday: soft trees from a snowy week and light wind.",
+ "plan": {
+  "date": "2027-01-02",
+  "levels": {
+   "beginner": {
+    "steps": [
+     {
+      "lift": "Jackrabbit Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Larch Glade",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Kid's Play",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "10:00",
+      "to": "12:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Cottontail",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Cottontail",
+        "level": "Easiest",
+        "groomed": true
+       },
+       {
+        "name": "Kid's Play",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "12:45",
+      "to": "14:30",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Larch Glade",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Strawberry Express Quad",
+      "runs": [
+       {
+        "name": "Rock Isle Road",
+        "level": "Easiest",
+        "groomed": true
+       }
+      ],
+      "from": "15:00",
+      "to": "16:00",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Meadow Park",
+         "level": "Easiest",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "intermediate": {
+    "steps": [
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Wolverine",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Bluebell",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "09:30",
+      "to": "12:00",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Alley",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Tin Can Alley",
+        "level": "More Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wawa Bowl",
+        "level": "More Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "12:30",
+      "to": "14:30",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Short and Sweet",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Great Divide Express Quad",
+      "runs": [
+       {
+        "name": "South Divide",
+        "level": "More Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "15:00",
+      "to": "16:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Wolverine",
+         "level": "More Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "expert": {
+    "steps": [
+     {
+      "lift": "Wolverine Express Quad",
+      "runs": [
+       {
+        "name": "Trapper's Trail",
+        "level": "Most Difficult",
+        "groomed": true
+       },
+       {
+        "name": "Wolverine Liftline",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "09:30",
+      "to": "11:30",
+      "backup": {
+       "lift": "Wawa Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Tin Can Trees",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Goat's Eye Express Quad",
+      "runs": [
+       {
+        "name": "Goat Chicken Glade",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Eagle Creek",
+        "level": "Most Difficult",
+        "groomed": true
+       }
+      ],
+      "from": "12:00",
+      "to": "14:30",
+      "backup": {
+       "lift": "Jackrabbit Fixed Grip Quad",
+       "runs": [
+        {
+         "name": "Fire Weed",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     },
+     {
+      "lift": "Wawa Fixed Grip Quad",
+      "runs": [
+       {
+        "name": "Star Trek",
+        "level": "Most Difficult",
+        "groomed": false
+       },
+       {
+        "name": "Shaken Not Stirred",
+        "level": "Most Difficult",
+        "groomed": false
+       }
+      ],
+      "from": "15:00",
+      "to": "16:00",
+      "backup": {
+       "lift": "Wolverine Express Quad",
+       "runs": [
+        {
+         "name": "Goat Chicken Gully",
+         "level": "Most Difficult",
+         "groomed": true
+        }
+       ]
+      }
+     }
+    ]
+   }
+  }
+ },
+ "conditions": "39 cm in the past week up top, 3 of it Friday, on a 135 cm base. Trees hold soft snow; open alpine is firmer. Light flurries add a dusting. Holiday Saturday, so expect it busy; Strawberry lines have peaked around 11 am so far this season. Flat light most of the day, with upper chairs feeling like \u221222 early, milder later. Calm, mostly dry and a bit colder Sunday into Tuesday, then milder. A modest storm is possible Wednesday to Friday, low confidence.",
+ "events": [
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-02",
+   "title": "DJ Styler Nazo Live at GOAT Club",
+   "time": "1:30\u20134:30 pm",
+   "note": "Apr\u00e8s set, 2000s anthems and hip hop"
+  },
+  {
+   "date": "2027-01-02",
+   "end": "2027-01-03",
+   "title": "Free EV Test Drives at Banff Sunshine",
+   "time": "Noon\u20134 pm",
+   "note": "Free drives, runs Saturday and Sunday"
+  },
+  {
+   "date": "2027-01-08",
+   "end": "2027-01-08",
+   "title": "Elvis Presley's Birthday",
+   "time": "",
+   "note": "Full Elvis outfit gets ticket discount"
+  }
+ ],
+ "basis": {
+  "day": "2027-01-02",
+  "fresh_cm": 0,
+  "score": 75,
+  "groomed_on": "2027-01-01",
+  "alerts": [],
+  "down": []
+ },
+ "best_date": "2027-01-02",
+ "format": 5,
+ "generated_utc": "2027-01-02T03:23:51Z",
+ "generated_local": "2027-01-01T21:23",
+ "model": "claude-opus-5-5",
+ "usage": {
+  "input": 19234,
+  "output": 1390,
+  "calls": 1
+ },
+ "n_today": 5
+}
