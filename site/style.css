@@ -612,13 +612,29 @@ details.area > summary .abar i { display: block; height: 100%; border-radius: 3p
 .lns .ln.lv3, .lns .ln.lv4 { box-shadow: inset 0 0 0 1.5px var(--serious); }
 .c-h { font-size: 13px; font-weight: 650; margin: 12px 0 4px; }
 .c-h small { font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
-.cbars { display: flex; align-items: flex-end; gap: 4px; height: 70px; }
-.cb { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; min-width: 0; }
-.cb i { display: block; flex: none; width: 100%; max-width: 26px; background: var(--accent); border-radius: 4px 4px 0 0; opacity: 0.8; }
-.cb span { font-size: 10.5px; color: var(--text-secondary); margin-top: 3px; }
-.cb em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
 .lns .ln.off { color: var(--text-secondary); background: transparent; }
-.cbars { height: 84px; }
+/* Crowd scores by day: one hue, four steps, darker (lighter in dark mode) = busier */
+:root { --b0: #cce3fd; --b1: #9dc8f7; --b2: #2370cd; --b3: #0e3d7e; --b-lo: #0f1c2e; --b-hi: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --b0: #1f3757; --b1: #2f5f9c; --b2: #6fb0f7; --b3: #cfe7ff; --b-lo: #ffffff; --b-hi: #0a1221; } }
+:root[data-theme="dark"] { --b0: #1f3757; --b1: #2f5f9c; --b2: #6fb0f7; --b3: #cfe7ff; --b-lo: #ffffff; --b-hi: #0a1221; }
+#crowds .b0 { background: var(--b0); color: var(--b-lo); } #crowds .b1 { background: var(--b1); color: var(--b-lo); }
+#crowds .b2 { background: var(--b2); color: var(--b-hi); } #crowds .b3 { background: var(--b3); color: var(--b-hi); }
+.crow { display: grid; grid-template-columns: 124px 1fr 30px; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+.crow small { font-size: 12px; color: var(--text-secondary); margin-left: 6px; }
+.crow i { height: 8px; border-radius: 4px; background: var(--grid); overflow: hidden; }
+.crow u { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.crow b { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ccal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.ccal em { font-style: normal; font-size: 11px; text-align: center; color: var(--text-secondary); }
+.cd { position: relative; height: 44px; padding-top: 12px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cd small { position: absolute; top: 3px; left: 5px; font-size: 10px; line-height: 1.2; font-weight: 500; }
+.cd.none { background: var(--inset); color: var(--text-secondary); }
+.cd.hol::after { content: ""; position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.ckey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
+.ckey span { display: inline-flex; align-items: center; gap: 5px; } .ckey i { width: 11px; height: 11px; border-radius: 3px; }
+.ckey i.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-secondary); }
+.c-more { margin-top: 10px; } .c-more summary { font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
+#crowds > div:first-child > .c-h { margin-top: 0; }
 .c-days { font-size: 13px; margin: 12px 0 0; line-height: 1.5; }
 
 /* Environment Canada alerts (top of Summary) */
@@ -802,9 +818,8 @@ body.wait main > * { display: none; }
   #tab-open > .col:last-child > .card:first-child { grid-column: 2; grid-row: 3; }
   #lift-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
   #lift-list .orow:nth-child(2) { border-top: 0; }
-  #crowds { columns: 2; column-gap: 36px; }
-  #crowds > * { break-inside: avoid; } #crowds .c-h { break-after: avoid; } #crowds > :first-child { margin-top: 0; }
-  #crowds > .note:only-child { column-span: all; }
+  #crowds { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; }
+  #crowds > div > .c-h:first-child { margin-top: 0; }
   /* Summary: share spare height between blocks instead of leaving it at the bottom */
   #today-card:not([hidden]), #plan-card:not([hidden]) { display: flex; flex-direction: column; }
   #today-card .strip, #today-card .strip + * { margin-top: auto; }

@@ -651,6 +651,8 @@ def summarise(readings, now_utc, status=None):
     by_slot_busy = {k: round(st.mean(v), 1) for k, v in sorted(bslot.items()) if len(v) >= 3}
     crowds = {
         "n_days": len(days),
+        # What the page shows: one 1-10 score per full day. The rest here feeds the write-up.
+        "history": [{"date": d, "type": x["type"], "busy": x["busyness"]} for d, x in daily_records(readings).items() if d in full],
         "busyness_by_time": by_slot_busy,
         "quietest_days": days[:5], "busiest_days": days[::-1][:5],
         # one Friday says nothing about Fridays: wait for two of a weekday

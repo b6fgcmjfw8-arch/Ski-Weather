@@ -632,51 +632,40 @@ function renderNow() {
   $("#now-grid").innerHTML = items.join("");
 }
 const LEVEL_N = { none: 0, short: 1, moderate: 2, long: 3, very_long: 4 };
+// Crowds: how busy each day was (1-10), by kind of day and on a calendar. Lift by lift and hour by
+// hour readings are still collected, but the owner wants only the days here (Jan 2027).
+const BUSY_WORDS = ["Quiet", "Moderate", "Busy", "Very busy"];
+const busyLevel = (v) => (v < 4.5 ? 0 : v < 6 ? 1 : v < 7.5 ? 2 : 3);
 function renderCrowds() {
-  const C = CAMOBS && CAMOBS.crowds;
-  if (!C || !CAMOBS.latest || (!CAMOBS.latest.lines && !C.n_days)) { $("#crowds-card").hidden = true; return; }
-  $("#crowds-card").hidden = false;
-  if (C.n_days < 5) {
-    $("#crowds").innerHTML = `<p class="note">Collecting lift-line readings: ${C.n_days} full day${C.n_days === 1 ? "" : "s"} so far. Busiest and quietest days and times appear after about a week.</p>`;
-    return;
-  }
-  // Bars from ordered [label, value] pairs; values printed (hover titles don't work on phones)
-  const bars = (pairs, fmt = (v) => v) => {
-    const max = Math.max(1, ...pairs.map(([, v]) => v));
-    return `<div class="cbars">${pairs.map(([k, v]) => `<div class="cb"><em>${fmt(v)}</em><i style="height:${Math.max(3, Math.round((48 * v) / max))}px"></i><span>${k}</span></div>`).join("")}</div>`;
-  };
-  let h = "";
-  // Best times to ski: half hours usually quietest / busiest (overall busyness 1-10)
-  const bt = Object.entries(C.busyness_by_time || {});
-  if (bt.length >= 6) {
-    const fmtSlot = (k) => { const hh = +k.slice(0, 2), mm = k.slice(3); return `${hh > 12 ? hh - 12 : hh}${mm === "30" ? ":30" : ""}`; };
-    const lo = Math.min(...bt.map(([, v]) => v)), hi = Math.max(...bt.map(([, v]) => v));
-    const runs = (ok) => {   // group consecutive half hours into "9:30–10:30"
-      const out = []; let cur = null;
-      for (const [k, v] of bt) {
-        if (ok(v)) { if (cur && cur.next === k) { cur.end = k; } else { cur = { start: k, end: k }; out.push(cur); } const [hh, mm] = k.split(":").map(Number); cur.next = `${String(mm === 30 ? hh + 1 : hh).padStart(2, "0")}:${mm === 30 ? "00" : "30"}`; }
-      }
-      return out.map((r) => `${fmtSlot(r.start)}–${fmtSlot(r.next)}`).join(", ");
-    };
-    const span = hi - lo;
-    if (span >= 1) h += `<div class="c-h">Best times to ski</div><p class="c-days"><b>Usually quietest:</b> ${runs((v) => v <= lo + 0.3 * span)}<br><b>Usually busiest:</b> ${runs((v) => v >= hi - 0.25 * span)}</p>`;
-  }
-  const wk = Object.entries(C.by_weekday || {});
-  if (wk.length >= 3) h += `<div class="c-h">Busyness by day of week <small>100 = a normal day · holidays left out</small></div>${bars(wk)}`;
-  for (const [lift, slots] of Object.entries(C.by_time || {})) {
-    const byHour = new Map();
-    for (const [slot, v] of Object.entries(slots).sort()) {
-      const hr = +slot.slice(0, 2);
-      byHour.set(hr, [...(byHour.get(hr) || []), v]);
-    }
-    const pairs = [...byHour.entries()].sort((a, b) => a[0] - b[0])
-      .map(([hr, vs]) => [hr === 12 ? "12p" : hr > 12 ? `${hr - 12}p` : `${hr}a`, Math.round(vs.reduce((a, b) => a + b, 0) / vs.length)]);
-    const top = Object.entries(slots).sort((a, b) => b[1] - a[1])[0];
-    h += `<div class="c-h">${LIFT_NAME[lift] || esc(lift)} through the day <small>${lift === "jackrabbit" ? "skiers in view" : lift === "village" ? "people in view" : "people in line"}${top ? ` · busiest around ${fmtHour(+top[0].slice(0, 2))}` : ""}</small></div>${bars(pairs)}`;
-  }
-  const d = (x) => `${x.dow} ${dateShort(x.date)}${x.type === "holiday" ? " (holiday)" : ""}`;
-  const nTop = Math.min(3, Math.floor(C.n_days / 2));   // never the same day on both lists
-  if (nTop && (C.busiest_days || []).length) h += `<p class="c-days"><b>Busiest:</b> ${C.busiest_days.slice(0, nTop).map(d).join(", ")}<br><b>Quietest:</b> ${C.quietest_days.slice(0, nTop).map(d).join(", ")}</p>`;
+  const H = ((CAMOBS && CAMOBS.crowds) || {}).history || [];
+  $("#crowds-card").hidden = !H.length;
+  if (!H.length) return;
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const row = (k, a) => (a.length ? `<div class="crow"><span>${k}<small>${a.length} day${a.length === 1 ? "" : "s"}</small></span><i><u style="width:${mean(a) * 10}%"></u></i><b>${mean(a).toFixed(1)}</b></div>` : "");
+  const of = (t) => H.filter((x) => x.type === t).map((x) => x.busy);
+  const name = (x) => `${dayShort(x.date)} ${dateShort(x.date)} (${x.busy.toFixed(1)})`;
+  const rank = [...H].sort((a, b) => b.busy - a.busy), n = Math.min(3, Math.floor(H.length / 2));
+  let h = `<div><div class="c-h">Average, out of 10</div>${row("Weekdays", of("weekday"))}${row("Weekends", of("weekend"))}${row("Holidays", of("holiday"))}`;
+  if (n) h += `<p class="c-days"><b>Busiest:</b> ${rank.slice(0, n).map(name).join(", ")}<br><b>Quietest:</b> ${rank.slice(-n).reverse().map(name).join(", ")}</p>`;
+  h += "</div>";
+  // One calendar per month, newest first, only the weeks with a score
+  const by = new Map(H.map((x) => [x.date, x]));
+  const months = [...new Set(H.map((x) => x.date.slice(0, 7)))].reverse().map((ym) => {
+    const [y, m] = ym.split("-").map(Number), first = (new Date(y, m - 1, 1).getDay() + 6) % 7, last = new Date(y, m, 0).getDate();
+    const weeks = [];
+    for (let w = 0; w * 7 - first < last; w++) weeks.push(Array.from({ length: 7 }, (_, k) => w * 7 + k - first + 1));
+    const got = (d) => by.get(`${ym}-${String(d).padStart(2, "0")}`), used = weeks.map((w) => w.some(got));
+    const cells = weeks.slice(used.indexOf(true), used.lastIndexOf(true) + 1).flat().map((d) => {
+      if (d < 1 || d > last) return "<span></span>";
+      const x = got(d);
+      if (!x) return `<span class="cd none"><small>${d}</small></span>`;
+      const say = `${dayShort(x.date)} ${dateShort(x.date)}: ${x.busy.toFixed(1)} out of 10, ${BUSY_WORDS[busyLevel(x.busy)].toLowerCase()}${x.type === "holiday" ? ", holiday period" : ""}`;
+      return `<span class="cd b${busyLevel(x.busy)}${x.type === "holiday" ? " hol" : ""}" role="img" aria-label="${say}" title="${say}"><small>${d}</small>${x.busy.toFixed(1)}</span>`;
+    }).join("");
+    return `<div class="c-h">${MON[m - 1]} ${y}</div><div class="ccal">${["M", "T", "W", "T", "F", "S", "S"].map((d) => `<em aria-hidden="true">${d}</em>`).join("")}${cells}</div>`;
+  });
+  h += `<div>${months.slice(0, 2).join("")}${months.length > 2 ? `<details class="c-more"><summary>Earlier months</summary>${months.slice(2).join("")}</details>` : ""}
+    <div class="ckey">${BUSY_WORDS.map((w, k) => `<span><i class="b${k}"></i>${w}</span>`).join("")}<span><i class="dot"></i>Holiday period</span></div></div>`;
   $("#crowds").innerHTML = h;
 }
 
