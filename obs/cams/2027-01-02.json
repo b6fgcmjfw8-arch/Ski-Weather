@@ -318,5 +318,31 @@
   "usage": {
    "usd": 0
   }
+ },
+ {
+  "at": "2027-01-02T09:05",
+  "at_utc": "2027-01-02T15:05:19Z",
+  "mode": "lines",
+  "images": [],
+  "lifts": {
+   "goats_eye": {
+    "running": false
+   },
+   "strawberry": {
+    "running": false
+   },
+   "standish": {
+    "running": false
+   },
+   "jackrabbit": {
+    "running": false
+   },
+   "village": {
+    "running": false
+   }
+  },
+  "usage": {
+   "usd": 0
+  }
  }
 ]
